@@ -1699,5 +1699,14 @@ function ambilArrayMekanik(w) {
   return hasil;
 }
 </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('Mode Offline Siap'))
+        .catch((err) => console.error('Gagal pasang offline:', err));
+    });
+  }
+</script>
 </body>
 </html>
