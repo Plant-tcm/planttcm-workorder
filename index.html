@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=11c1971d-70dc-4821-a7e3-1260cf2230cd
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work Order Offline - PT Prima Jaya Persada Nusantara</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 12px; color: #333; margin: 0; }
+    .box { max-width: 850px; margin: 10px auto; background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+    h2 { text-align: center; margin: 0 0 4px; color: #001f5b; }
+    .sub { text-align: center; font-size: 12px; color: #666; margin-bottom: 15px; }
+    .sec { background: #e9ecef; padding: 6px 10px; font-weight: bold; margin-top: 14px; border-left: 4px solid #001f5b; font-size: 13px; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 8px; }
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 8px; }
+    label { font-size: 12px; font-weight: bold; display: block; margin-bottom: 3px; }
+    input, select, textarea { width: 100%; padding: 7px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 13px; }
+    input[readonly] { background: #e9ecef; font-weight: bold; color: #001f5b; }
+    .chk { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 6px; margin-top: 8px; font-size: 12px; }
+    .chk label { font-weight: normal; display: flex; align-items: center; gap: 6px; }
+    .chk input { width: auto; }
+    .sign-box { border: 1px solid #ccc; border-radius: 6px; padding: 12px; background: #fafafa; margin-top: 10px; max-width: 260px; text-align: center; position: relative; z-index: 10; }
+    .ttd-wrapper { width: 114px; height: 114px; margin: 6px auto 0; border: 2px dashed #001f5b; border-radius: 4px; background: #ffffff; position: relative; z-index: 20; }
+    #padPutih, #padApproval { display: block; width: 114px; height: 114px; background: #ffffff; cursor: crosshair; touch-action: none; }
+    .btn-hapus-ttd { width: auto; background: #e53e3e; color: white; padding: 6px 14px; font-size: 12px; font-weight: bold; border: none; border-radius: 4px; margin-top: 8px; cursor: pointer; }
+    .row { display: flex; align-items: center; gap: 6px; margin-top: 8px; text-align: left; }
+    .row span { font-size: 12px; font-weight: bold; min-width: 60px; }
+    .btn-save { width: 100%; background: #001f5b; color: #fff; padding: 12px; border: none; border-radius: 5px; font-size: 15px; font-weight: bold; margin-top: 20px; cursor: pointer; }
+    .btn-save:disabled { background: #7f8fa6; cursor: not-allowed; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #001f5b; color: #fff; }
+    .badge-status { padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 11px; display: inline-block; }
+    .st-pending { background: #fff3cd; color: #856404; }
+    .st-approved { background: #d4edda; color: #155724; }
+    .st-rejected { background: #f8d7da; color: #721c24; }
+    .btn-mini { border: none; padding: 5px 9px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: bold; cursor: pointer; margin: 2px 0; }
+    .offline-pill { display: inline-block; background: #198754; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-top: 4px; }
+    @media print {
+      body * { visibility: hidden; }
+      #areaPrint, #areaPrint * { visibility: visible; }
+      #areaPrint { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div id="popupLoadingSync" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); z-index:999999; align-items:center; justify-content:center; flex-direction:column; font-family:sans-serif;">
+  <div style="background:#fff; padding:26px 32px; border-radius:12px; text-align:center; box-shadow:0 8px 25px rgba(0,0,0,0.3); max-width:300px; width:85%;">
+    <div style="width:44px; height:44px; border:5px solid #e9ecef; border-top:5px solid #0d6efd; border-radius:50%; animation:putarSpinner 0.8s linear infinite; margin:0 auto 14px auto;"></div>
+    <div id="judulLoadingSync" style="font-weight:bold; font-size:16px; color:#001f5b; margin-bottom:6px;">Sedang Menyinkronkan...</div>
+    <div id="pesanLoadingSync" style="font-size:13px; color:#555;">Mohon tunggu sebentar, jangan tutup halaman ini.</div>
+  </div>
+</div>
+<style>
+  @keyframes putarSpinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+
+<div id="loginOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#f4f6f9; z-index:9999; display:flex; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
+  <div style="background:#fff; padding:30px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1); width:100%; max-width:380px; font-family:sans-serif;">
+    <div style="text-align:center; margin-bottom:22px; border-bottom:1px solid #eee; padding-bottom:15px;">
+      <div style="font-size:16px; font-weight:bold; color:#0d6efd;">PT Prima Jaya Persada Nusantara</div>
+      <div style="font-size:13px; font-weight:600; color:#444; margin-top:4px;">Job Site TCM</div>
+      <div style="font-size:12px; color:#666; margin-top:2px;">Plant Departemen</div>
+      <span class="offline-pill">MODE OFFLINE READY</span>
+    </div>
+    <div style="margin-bottom:15px;">
+      <label style="display:block; margin-bottom:5px; font-size:14px; color:#555;">Username</label>
+      <input type="text" id="inputUsername" placeholder="Masukkan username" autocomplete="off" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
+    </div>
+<div style="margin-bottom:20px;">
+  <label style="display:block; margin-bottom:5px; font-size:14px; color:#555;">Password</label>
+  <div style="position:relative; display:flex; align-items:center;">
+    <input type="password" id="inputPassword" placeholder="Masukkan password" autocomplete="off" style="width:100%; padding:10px 40px 10px 10px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
+    <button type="button" onclick="togglePassword()" id="btnTogglePass" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:16px; color:#666;">👁️</button>
+  </div>
+</div>    <div id="loginError" style="color:#d93025; font-size:13px; margin-bottom:12px; display:none; text-align:center;"></div>
+    <button type="button" id="btnLogin" onclick="prosesLogin()" style="width:100%; padding:11px; background:#0d6efd; color:#fff; border:none; border-radius:6px; font-size:15px; font-weight:bold; cursor:pointer;">Masuk</button>
+    <div style="text-align:center; margin-top:16px; font-size:11px; color:#666; background:#f8f9fa; padding:8px; border-radius:6px;">
+      <strong>Versi Offline by Plant TCM Dept</strong><br>
+    </div>
+  </div>
+</div>
+<div id="dashboardMenu" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#f4f6f9; z-index:9998; display:none; align-items:center; justify-content:center; padding:15px; box-sizing:border-box; overflow-y:auto;">
+  <div style="background:#fff; padding:30px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1); width:100%; max-width:440px; font-family:sans-serif;">
+    <div style="text-align:center; margin-bottom:20px; border-bottom:2px solid #0d6efd; padding-bottom:15px;">
+      <div style="font-size:17px; font-weight:bold; color:#0d6efd; letter-spacing:0.4px;">PT PRIMA JAYA PERSADA NUSANTARA</div>
+      <div style="font-size:14px; font-weight:600; color:#333; margin-top:4px;">Job Site TCM</div>
+      <div style="font-size:13px; color:#666; margin-top:2px;">Plant Departement (Offline)</div>
+    </div>
+    <div style="background:#eef4ff; padding:10px 14px; border-radius:6px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+      <span>Halo, <strong id="displayUserName">-</strong> (<span id="displayUserRole">-</span>)</span>
+      <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; font-size:12px;">Logout</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <button type="button" onclick="sinkronDataDariSheet(true)" style="padding:12px 16px; background:#0dcaf0; color:#000; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
+        <span>🔄 Sync Data Unit, Lokasi & User</span>
+        <span>↻</span>
+      </button>
+   <button type="button" id="btnUploadGS" onclick="kirimSemuaKeGoogleSheet()" style="padding:12px 16px; background:#fd7e14; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
+     <span>☁️ Kirim Data Offline ke Google Sheets</span>
+     <span id="badgeBelumSync" style="background:#fff; color:#fd7e14; padding:2px 8px; border-radius:50px; font-size:12px;">0</span>
+   </button>
+      <button type="button" id="menuReport" onclick="bukaFormReport()" style="padding:14px 16px; background:#0d6efd; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
+        <span>1. Report Work Order</span><span>➔</span>
+      </button>
+      <button type="button" id="menuApproval" onclick="cekAksesApproval()" style="padding:14px 16px; background:#198754; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
+        <span>2. Approval Work Order</span>
+        <span style="display:flex; align-items:center; gap:10px;">
+          <span id="badgePending" style="display:none; background:#dc3545; color:#fff; font-size:12px; font-weight:bold; padding:2px 8px; border-radius:50px;">0</span>
+          <span>➔</span>
+        </span>
+      </button>
+      <button type="button" id="menuHistory" onclick="bukaHalaman('history')" style="padding:14px 16px; background:#6c757d; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
+        <span>3. Historical Work Order</span><span>➔</span>
+      </button>
+      <button type="button" onclick="exportSemuaCSV()" style="padding:12px 16px; background:#0f5132; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+        <span>📥 Export Semua Data ke CSV (Excel)</span><span>⬇</span>
+      </button>
+    </div>
+    <div style="text-align:center; margin-top:22px; font-size:12px; color:#888; font-style:italic;">Versi Offline by PLANT</div>
+  </div>
+</div>
+
+<div id="modalAkses" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; display:none; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
+  <div style="background:#fff; padding:26px 24px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.2); width:100%; max-width:340px; text-align:center; font-family:sans-serif;">
+    <div style="width:54px; height:54px; background:#fdecea; color:#d93025; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto; font-size:26px; font-weight:bold;">🔒</div>
+    <h4 style="margin:0 0 8px 0; color:#222; font-size:17px;">Akses Dibatasi</h4>
+    <p style="margin:0 0 20px 0; color:#555; font-size:14px; line-height:1.4;">Anda tidak memiliki akses, hanya <strong>GL up</strong>.</p>
+    <button type="button" onclick="document.getElementById('modalAkses').style.display='none'" style="width:100%; padding:10px; background:#0d6efd; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer;">Mengerti</button>
+  </div>
+</div>
+
+<div id="navAtas" style="max-width:850px; margin:10px auto 0 auto; display:none; justify-content:space-between; align-items:center; font-family:sans-serif; padding:0 4px;">
+  <button type="button" onclick="kembaliKeMenu()" style="background:#6c757d; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">← Kembali ke Menu Utama</button>
+  <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">Logout</button>
+</div>
+
+<div id="pageReport" class="box" style="display:none;">
+  <h2>PT PRIMA JAYA PERSADA NUSANTARA</h2>
+  <div class="sub">WORK ORDER &nbsp; Reg. No: PJPN/PLT/TCM/FR/2025/001</div>
+  <form id="formWO" onsubmit="kirimForm(event)">
+    <div class="g3">
+      <div><label>Nomor WO</label><input type="text" id="nomorWO" readonly></div>
+      <div><label>Tanggal</label><input type="date" id="tanggal" required></div>
+      <div><label>Lokasi</label><select id="lokasi" required><option value="">-- Pilih Lokasi --</option></select></div>
+      <div><label>Nomor Unit</label><select id="nomorUnit" required><option value="">-- Pilih Nomor Unit --</option></select></div>
+      <div><label>HM Unit</label><input type="text" id="hmUnit"></div>
+      <div><label>Shift</label><select id="shift"><option>Siang</option><option>Malam</option></select></div>
+      <div><label>Jam BD Unit (24 Jam)</label><input type="text" id="jamBD" oninput="formatJam(this)" placeholder="--:--" maxlength="5"></div>
+      <div><label>Jam Start Action (24 Jam)</label><input type="text" id="jamStart" oninput="formatJam(this)" placeholder="--:--" maxlength="5"></div>
+      <div><label>Jam RFU Unit (24 Jam)</label><input type="text" id="jamRFU" oninput="formatJam(this)" placeholder="--:--" maxlength="5"></div>
+      <div><label>Status Unit</label><select id="statusUnit" required><option value="">-- Pilih Status --</option><option value="RFU">RFU</option><option value="BD">BD</option></select></div>
+    </div>
+    <div class="sec">Man Power</div>
+    <div class="g2" style="margin-top: 8px;">
+      <div class="row" style="margin-top:0;"><span style="min-width:22px;">1.</span><input type="text" id="mp1" placeholder="Nama Man Power 1"></div>
+      <div class="row" style="margin-top:0;"><span style="min-width:22px;">2.</span><input type="text" id="mp2" placeholder="Nama Man Power 2"></div>
+      <div class="row" style="margin-top:0;"><span style="min-width:22px;">3.</span><input type="text" id="mp3" placeholder="Nama Man Power 3"></div>
+      <div class="row" style="margin-top:0;"><span style="min-width:22px;">4.</span><input type="text" id="mp4" placeholder="Nama Man Power 4"></div>
+      <div class="row" style="margin-top:0;"><span style="min-width:22px;">5.</span><input type="text" id="mp5" placeholder="Nama Man Power 5"></div>
+    </div>
+
+    <div class="sec">Type Breakdown & Action</div>
+    <div class="g2">
+      <div><label>Type Breakdown</label><select id="typeBreakdown"><option>SCM</option><option>SCM CLOSE</option><option>USM</option><option>USM CLOSE</option></select></div>
+<div><label>Action</label><select id="actionType"><option>Repair</option><option>Replace</option><option>Service</option><option>Greasing</option><option>Washing</option><option>Daily Check</option><option>Other</option></select></div>
+
+    </div>
+
+    <div class="sec">Component</div>
+    <div class="chk" id="compList">
+      <label><input type="radio" name="component" value="Engine System" required>Engine System</label>
+      <label><input type="radio" name="component" value="Clutch System">Clutch System</label>
+      <label><input type="radio" name="component" value="Transmission System">Transmission System</label>
+      <label><input type="radio" name="component" value="Steering System">Steering System</label>
+      <label><input type="radio" name="component" value="Under Carriage System">Under Carriage System</label>
+      <label><input type="radio" name="component" value="Main Frame And Guard">Main Frame And Guard</label>
+      <label><input type="radio" name="component" value="Brake System">Brake System</label>
+      <label><input type="radio" name="component" value="Suspension System">Suspension System</label>
+      <label><input type="radio" name="component" value="Hydraulic System">Hydraulic System</label>
+      <label><input type="radio" name="component" value="Swing System">Swing System</label>
+      <label><input type="radio" name="component" value="Attachment / Work Equipment">Attachment / Work Equipment</label>
+      <label><input type="radio" name="component" value="Optional Accessories">Optional Accessories</label>
+      <label><input type="radio" name="component" value="Electrical System">Electrical System</label>
+      <label><input type="radio" name="component" value="Pneumatic System">Pneumatic System</label>
+      <label><input type="radio" name="component" value="Traveling System">Traveling System</label>
+      <label><input type="radio" name="component" value="Final Drive System">Final Drive System</label>
+      <label><input type="radio" name="component" value="Differential">Differential</label>
+      <label><input type="radio" name="component" value="Other">Other</label>
+      <label><input type="radio" name="component" value="Maintenance">Maintenance</label>
+    </div>
+
+    <div class="sec">Problem Unit</div>
+    <textarea id="problemUnit" rows="2"></textarea>
+    <div class="sec">Detail Action</div>
+    <textarea id="detailAction" rows="2"></textarea>
+    <div class="sec">Part Replacement Backlog</div>
+    <textarea id="partReplacement" rows="2" placeholder="Nama Part | Part Number | Qty | Satuan | Ket"></textarea>
+    <div class="sec">Plan Backlog Next Progress</div>
+    <textarea id="planBacklog" rows="2" placeholder="Nama Part | Part Number | Qty | Satuan | Ket"></textarea>
+
+    <div style="margin-top: 18px;">
+      <div style="background: #f1f3f5; border-left: 4px solid #0d2c54; padding: 8px 12px; font-weight: bold; color: #0d2c54; margin-bottom: 10px;">Dokumentasi Foto Pekerjaan</div>
+      <div style="border: 2px dashed #adb5bd; border-radius: 8px; padding: 14px; text-align: center; background: #fafbfc;">
+        <input type="file" id="inputFotoWO" accept="image/*" multiple style="display: none;" onchange="prosesPilihFoto(this)">
+        <button type="button" onclick="document.getElementById('inputFotoWO').click()" style="background: #0d6efd; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer;">+ Pilih / Ambil Foto Pekerjaan</button>
+        <div style="font-size: 11px; color: #6c757d; margin-top: 6px;">Bisa pilih lebih dari 1 foto sekaligus. Foto otomatis dikompres agar hemat memori.</div>
+      </div>
+      <div id="previewFotoContainer" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;"></div>
+    </div>
+
+    <div class="sec">Pengesahan</div>
+    <div class="sign-box">
+      <div style="font-weight:bold;text-align:center;margin-bottom:6px;color:#001f5b">Dilakukan oleh,</div>
+      <div class="ttd-wrapper"><canvas id="padPutih" width="114" height="114"></canvas></div>
+      <div id="infoTTD" style="font-size:11px;color:#001f5b;margin-top:4px;font-weight:bold;">Tahan klik / sentuh kotak untuk mulai coret</div>
+      <button type="button" class="btn-hapus-ttd" onclick="hapusTandaTangan()">Hapus Tanda Tangan</button>
+      <div class="row"><span>Nama :</span><input type="text" id="nama1" required></div>
+      <div class="row"><span>Jabatan :</span><input type="text" id="jabatan1" required></div>
+    </div>
+    <button type="submit" class="btn-save" id="btnSubmit">Simpan Work Order (Offline)</button>
+  </form>
+</div>
+
+<div id="pageApproval" class="box" style="display:none;">
+  <h2>APPROVAL WORK ORDER (OFFLINE)</h2>
+  <div class="sub">Daftar Work Order berstatus PENDING di perangkat ini</div>
+  <div class="table-wrap">
+    <table>
+<thead><tr><th>No. WO & Tgl</th><th>Unit & Lokasi</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Aksi Approval</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
+      <tbody id="tbodyApproval"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="pageHistory" class="box" style="display:none;">
+  <h2>HISTORICAL WORK ORDER (OFFLINE)</h2>
+  <div class="sub">Semua riwayat Work Order tersimpan di browser perangkat</div>
+  <div id="tabSectionHistory" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+    <input type="text" id="cariHistory" placeholder="Cari No WO, Unit, Lokasi, Problem..." oninput="renderTabelHistory()" style="flex:2; min-width:180px;">
+    <select id="filterStatusHistory" onchange="renderTabelHistory()" style="flex:1; min-width:120px;">
+      <option value="">Semua Status</option>
+      <option value="PENDING">PENDING</option>
+      <option value="APPROVED">APPROVED</option>
+      <option value="REJECTED">REJECTED</option>
+    </select>
+    <button type="button" onclick="exportSemuaCSV()" style="background:#198754; color:#fff; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer;">Export CSV</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+<thead><tr><th>No. WO</th><th>Tanggal</th><th>Unit / Lokasi</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Status</th><th>Cetak / Hapus</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
+      <tbody id="tbodyHistory"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="modalApproveBox" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10001; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
+  <div style="background:#fff; padding:20px; border-radius:10px; max-width:340px; width:100%; text-align:center;">
+    <h3 style="margin:0 0 8px; color:#001f5b;">Pengesahan Approval</h3>
+    <div style="font-size:12px; color:#555; margin-bottom:8px;">Tanda Tangan GL / Supervisor:</div>
+    <div class="ttd-wrapper"><canvas id="padApproval" width="114" height="114"></canvas></div>
+    <button type="button" class="btn-hapus-ttd" onclick="hapusTTDApproval()">Hapus TTD</button>
+    <div class="row"><span>Nama :</span><input type="text" id="namaApprover"></div>
+    <div class="row"><span>Jabatan :</span><input type="text" id="jabatanApprover" value="Group Leader"></div>
+    <div style="display:flex; gap:8px; margin-top:15px;">
+      <button type="button" onclick="simpanApprovalOffline()" style="flex:1; background:#198754; color:#fff; border:none; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer;">Approve</button>
+      <button type="button" onclick="document.getElementById('modalApproveBox').style.display='none'" style="flex:1; background:#6c757d; color:#fff; border:none; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer;">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalNotif" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:10002; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+  <div style="background:#ffffff; padding:24px 20px; border-radius:10px; max-width:340px; width:100%; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.25);">
+    <div id="ikonModal" style="font-size:42px; margin-bottom:8px;">✔</div>
+    <h3 id="judulModal" style="margin:0 0 8px; color:#001f5b; font-size:18px;">Berhasil!</h3>
+    <p id="isiModal" style="font-size:14px; color:#444444; white-space:pre-line; line-height:1.5; margin:0 0 20px;"></p>
+    <button type="button" onclick="tutupModal()" style="background:#001f5b; color:#ffffff; border:none; padding:11px 20px; border-radius:6px; font-size:14px; font-weight:bold; cursor:pointer; width:100%;">OK, Mengerti</button>
+  </div>
+</div>
+
+<div id="areaPrint" style="display:none;"></div>
+<script>
+  const DB_KEY = "DB_WORK_ORDER_PJPN_OFFLINE_V1";
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyyOU70mzibCD1qx9aYhWpZ7qJETUEhzbJMyRsqAG0LaD6izDqQvkSB2MA-_dfwlysn4g/exec"; // <-- Ganti dengan URL /exec Anda
+
+  var DAFTAR_USER_OFFLINE = JSON.parse(localStorage.getItem("MASTER_USER")) || [
+    { user: "01225029", pass: "01225029@", nama: "Yoyok Yulianto", role: "ALL", section: "Planner Track" },
+    { user: "01226024", pass: "01226024@", nama: "Siswanto", role: "USER", section: "Mekanik 1 Wheel" }
+  ];
+
+  var DATA_LOKASI = JSON.parse(localStorage.getItem("MASTER_LOKASI")) || [
+    "Workshop", "Hauling", "Blok 12", "Blok 29", "Blok 30", "Blok 34", "Blok 25", "Blok 18", "Blok 08"
+  ];
+  var DATA_UNIT = JSON.parse(localStorage.getItem("MASTER_UNIT")) || ["DT036R", "DT040R", "DT041R"];
+  var DATA_APPROVER = JSON.parse(localStorage.getItem("MASTER_APPROVER")) || [
+    { nama: "Dwi Wijianto", jabatan: "Section Head" },
+    { nama: "Wahyu Fiant H S", jabatan: "Group Leader" },
+    { nama: "Jannu Pagunanto", jabatan: "Act. Group Leader" },
+    { nama: "Bayu Nur Setyawan", jabatan: "Section Head" },
+    { nama: "Kuwat Santoso", jabatan: "Group Leader" },
+    { nama: "Hardiansyah", jabatan: "Group Leader" },
+    { nama: "Danang Pratama", jabatan: "Act. Group Leader" },
+    { nama: "Pratama Ade Saputra", jabatan: "Act. Section Head" }
+  ];
+
+  window.addEventListener("DOMContentLoaded", function() {
+    isiDropdownMaster();
+    sinkronDataDariSheet();
+    setBatasTanggalHariIni();
+    generateNomorWOOffline();
+
+    var isLoggedIn = sessionStorage.getItem("user_logged_in");
+    var nama = sessionStorage.getItem("user_name");
+    var role = sessionStorage.getItem("user_role");
+
+    if (isLoggedIn === "true" && nama && role) {
+      document.getElementById("loginOverlay").style.display = "none";
+      tampilkanMenuSesuaiRole();
+    } else {
+      sessionStorage.clear();
+      document.getElementById("loginOverlay").style.display = "flex";
+    }
+  });
+  function sinkronDataDariSheet(manual) {
+    if (!navigator.onLine) {
+      if (manual) alert("Perangkat sedang OFFLINE. Sambungkan ke internet untuk menarik data terbaru dari Google Sheets.");
+      return;
+    }
+    if (!WEB_APP_URL || !WEB_APP_URL.startsWith("http")) {
+      if (manual) alert("URL Web App Apps Script belum diisi pada variabel WEB_APP_URL di kode HTML!");
+      return;
+    }
+if (manual) {
+  bukaLoadingSync("Sedang Menyinkronkan...", "Menarik data Unit, Lokasi, User & Work Order...");
+}
+  window.terimaDataMaster = function(res) {
+    if (typeof tutupLoadingSync === "function") tutupLoadingSync();
+    if (!res || res.status !== "success") return;
+
+      // 1. Proses Sheet POP (A[0]=Lokasi, B[1]=Section, C[2]=CN/Unit, AB[27]=Atasan, AC[28]=Jabatan)
+      if (res.pop && res.pop.length > 2) {
+        var lokSet = [], unitSet = [], appSet = [], mapUnitSec = {};
+        for (var i = 2; i < res.pop.length; i++) {
+          var l = String(res.pop[i][0] || "").trim();
+          var sec = "";
+          for (var c = 0; c < res.pop[i].length; c++) {
+            var valCol = String(res.pop[i][c] || "").trim().toUpperCase();
+            if (valCol === "TRACK" || valCol === "WHEEL" || valCol === "SSE") {
+              sec = valCol;
+              break;
+            }
+          }
+          if (!sec) sec = "OTHER";
+
+          var u = String(res.pop[i][2] || "").trim();
+          var nmAtasan = String(res.pop[i][27] || "").trim();
+          var jbAtasan = String(res.pop[i][28] || "").trim();
+
+          if (l && lokSet.indexOf(l) === -1) lokSet.push(l);
+          if (u) {
+            if (unitSet.indexOf(u) === -1) unitSet.push(u);
+            mapUnitSec[u.toUpperCase()] = sec;
+          }
+          if (nmAtasan && !appSet.some(function(a) { return a.nama === nmAtasan; })) {
+            appSet.push({ nama: nmAtasan, jabatan: jbAtasan });
+          }
+        }
+        if (lokSet.length)  { DATA_LOKASI = lokSet; localStorage.setItem("MASTER_LOKASI", JSON.stringify(lokSet)); }
+        if (unitSet.length) { DATA_UNIT = unitSet; localStorage.setItem("MASTER_UNIT", JSON.stringify(unitSet)); }
+        if (appSet.length)  { DATA_APPROVER = appSet; localStorage.setItem("MASTER_APPROVER", JSON.stringify(appSet)); }
+        localStorage.setItem("MAP_UNIT_SECTION", JSON.stringify(mapUnitSec));
+        isiDropdownMaster();
+      }
+      // 2. Proses Sheet Users
+      if (res.user && res.user.length > 1) {
+        var userList = [];
+        for (var j = 1; j < res.user.length; j++) {
+          var r = res.user[j];
+          if (r[0] && r[1]) {
+            userList.push({
+              user: String(r[0]).trim(),
+              pass: String(r[1]).trim(),
+              nama: String(r[2] || r[0]).trim(),
+              role: String(r[3] || "USER").trim(),
+              section: String(r[4] || "-").trim()
+            });
+          }
+        }
+        if (userList.length) {
+          DAFTAR_USER_OFFLINE = userList;
+          localStorage.setItem("MASTER_USER", JSON.stringify(userList));
+        }
+      }
+
+      // 3. Proses Sheet Data_WO (Tarik riwayat WO dari Google Sheets ke memori offline)
+      if (res.wo && res.wo.length >= 1) {
+        var lokalWO = ambilSemuaWO();
+        // Pertahankan antrean offline yang belum sempat di-upload agar tidak hilang
+        var belumSync = lokalWO.filter(function(w) { return !w.sudahSyncGS; });
+        var dariSheet = [];
+
+        for (var k = 1; k < res.wo.length; k++) {
+          var row = res.wo[k];
+          var noWO = String(row[1] || "").trim();
+          if (!noWO) continue;
+
+          // Cek apakah WO ini sudah punya tanda tangan/foto lokal di memori HP/PC
+          var adaLokal = lokalWO.find(function(item) { return item.nomorWO === noWO; });
+          var ttd2Sheet = "";
+          for (var c2 = 22; c2 <= 29; c2++) {
+            var val2 = String(row[c2] || "");
+            if (val2.startsWith("data:image") || val2.indexOf("http") === 0) {
+              ttd2Sheet = val2;
+              break;
+            }
+          }
+          dariSheet.push({
+            id: adaLokal ? adaLokal.id : (100000 + k),
+            nomorWO: noWO,
+            tanggal: String(row[2] || "").slice(0, 10),
+            lokasi: String(row[3] || ""),
+            nomorUnit: String(row[4] || ""),
+            hmUnit: String(row[5] || ""),
+            statusUnit: String(row[6] || ""),
+            shift: String(row[7] || ""),
+            jamBD: (rapikanJamCetak(row[8]) === "-") ? "" : rapikanJamCetak(row[8]),
+            jamStart: (rapikanJamCetak(row[9]) === "-") ? "" : rapikanJamCetak(row[9]),
+            jamRFU: (rapikanJamCetak(row[10]) === "-") ? "" : rapikanJamCetak(row[10]),
+            manPower: String(row[11] || ""),
+            typeBreakdown: String(row[12] || ""),
+            actionType: String(row[13] || ""),
+            component: String(row[14] || ""),
+            problemUnit: String(row[15] || ""),
+            detailAction: String(row[16] || ""),
+            partReplacement: String(row[17] || ""),
+            planBacklog: String(row[18] || ""),
+            nama1: String(row[19] || ""),
+            jabatan1: String(row[20] || ""),
+            // Gunakan TTD lokal jika ada, jika tidak pakai dari Sheet
+            ttd1: (adaLokal && adaLokal.ttd1 && adaLokal.ttd1.startsWith("data:")) ? adaLokal.ttd1 : String(row[21] || ""),
+            statusApproval: String(row[25] || "PENDING").trim().toUpperCase(),
+            nama2: String(row[26] || ""),
+            jabatan2: String(row[27] || ""),
+         ttd2: (adaLokal && adaLokal.ttd2 && adaLokal.ttd2.startsWith("data:")) ? adaLokal.ttd2 : ttd2Sheet,
+            sudahSyncGS: true,
+        fotoList: (function() {
+          var rawFoto = row[29];
+          if (!rawFoto) return [];
+          var parsed = [];
+          try {
+            parsed = Array.isArray(rawFoto) ? rawFoto : JSON.parse(String(rawFoto));
+          } catch (e) {
+            return [];
+          }
+          if (!Array.isArray(parsed)) return [];
+
+          // Ambil ID file Google Drive dari ttd1 dan ttd2
+          var getDriveId = function(str) {
+            var m = String(str || "").match(/[-\w]{25,}/);
+            return m ? m[0] : "";
+          };
+          var idTtd1 = getDriveId(row[21]);
+          var idTtd2 = getDriveId(row[28]);
+
+          // Saring: buang item yang ID Google Drive-nya sama dengan ttd1 atau ttd2
+          return parsed.filter(function(f) {
+            var u = (typeof f === "string") ? f : (f.url || f.dataUrl || "");
+            var idFoto = getDriveId(u);
+            if (!u) return false;
+            if (idFoto && (idFoto === idTtd1 || idFoto === idTtd2)) return false;
+            return true;
+       });
+     })()
+   });
+ }
+ // Gabungkan antrean offline (paling atas) + data terbaru dari Google Sheets
+    var idBelumSync = belumSync.map(function(w) { return String(w.id); });
+    var noWOBelumSync = belumSync.map(function(w) { return String(w.noWO); });
+    var dariSheetBersih = dariSheet.reverse().filter(function(w) {
+      return idBelumSync.indexOf(String(w.id)) === -1 && noWOBelumSync.indexOf(String(w.noWO)) === -1;
+    });
+    var gabungan = belumSync.concat(dariSheetBersih);
+
+    simpanSemuaWO(gabungan);
+    updateBadgeBelumSync();
+    generateNomorWOOffline();
+  }
+  if (manual) {
+    alert("Sinkronisasi Berhasil!\nLokasi: " + DATA_LOKASI.length + " | Unit: " + DATA_UNIT.length + " | User: " + DAFTAR_USER_OFFLINE.length + " | Riwayat WO: " + ambilSemuaWO().length);
+  }
+};
+
+var sc = document.createElement("script");
+sc.src = WEB_APP_URL + "?action=sync&callback=terimaDataMaster&t=" + Date.now();
+document.body.appendChild(sc);
+}
+
+  function ambilSemuaWO() {
+    try { return JSON.parse(localStorage.getItem(DB_KEY)) || []; }
+    catch (e) { return []; }
+  }
+
+  function simpanSemuaWO(list) {
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(list));
+    } catch (e) {
+      // Jika memori penuh, simpan tanpa foto Base64 yang terlalu besar agar data WO tetap aman
+      var ringan = list.map(function(item) {
+        var copy = Object.assign({}, item);
+        if (copy.fotoList) {
+          copy.fotoList = copy.fotoList.filter(function(f) {
+            return f.dataUrl && f.dataUrl.indexOf("http") === 0;
+          });
+        }
+        return copy;
+      });
+      localStorage.setItem(DB_KEY, JSON.stringify(ringan));
+    }
+    if (typeof muatNotifApproval === "function") muatNotifApproval();
+    if (typeof updateBadgeBelumSync === "function") updateBadgeBelumSync();
+  }
+
+
+  function generateNomorWOOffline() {
+    var list = ambilSemuaWO();
+    var now = new Date();
+    var ym = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0');
+    var urut = String(list.length + 1).padStart(3, '0');
+    var elWO = document.getElementById("nomorWO");
+    if (elWO) elWO.value = "WO-OFF-" + ym + "-" + urut;
+  }
+  function isiDropdownMaster() {
+    var selLok = document.getElementById("lokasi");
+    if (selLok) {
+      selLok.innerHTML = '<option value="">-- Pilih Lokasi --</option>';
+      DATA_LOKASI.forEach(function(lok) {
+        var opt = document.createElement("option");
+        opt.value = lok; opt.textContent = lok;
+        selLok.appendChild(opt);
+      });
+    }
+    var selUnit = document.getElementById("nomorUnit");
+    if (selUnit) {
+      selUnit.innerHTML = '<option value="">-- Pilih Nomor Unit --</option>';
+      DATA_UNIT.forEach(function(unit) {
+        var opt = document.createElement("option");
+        opt.value = unit; opt.textContent = unit;
+        selUnit.appendChild(opt);
+      });
+    }
+  }
+  function togglePassword() {
+    var inp = document.getElementById("inputPassword");
+    var btn = document.getElementById("btnTogglePass");
+    if (!inp) return;
+    if (inp.type === "password") {
+      inp.type = "text";
+      if (btn) btn.innerText = "🙈";
+    } else {
+      inp.type = "password";
+      if (btn) btn.innerText = "👁️";
+    }
+  }
+
+  function prosesLogin() {
+    var u = document.getElementById("inputUsername").value.trim().toLowerCase();
+    var p = document.getElementById("inputPassword").value.trim();
+    var errDiv = document.getElementById("loginError");
+
+    if (!u || !p) {
+      errDiv.textContent = "Username dan password wajib diisi!";
+      errDiv.style.display = "block";
+      return;
+    }
+
+    var cocok = DAFTAR_USER_OFFLINE.find(function(acc) {
+      return acc.user.toLowerCase() === u && acc.pass === p;
+    });
+
+    if (cocok) {
+      errDiv.style.display = "none";
+      sessionStorage.setItem("user_logged_in", "true");
+      sessionStorage.setItem("user_name", cocok.nama);
+      sessionStorage.setItem("user_role", cocok.role);
+      sessionStorage.setItem("user_section", cocok.section);
+        document.getElementById("loginOverlay").style.display = "none";
+        tampilkanMenuSesuaiRole();
+
+        // Auto-sync otomatis saat login berhasil (jika terhubung internet)
+        if (navigator.onLine && typeof sinkronDataDariSheet === 'function') {
+          sinkronDataDariSheet(true);
+        }
+
+        // Auto-sync latar belakang setiap 20 menit saat online (tanpa pop-up)
+        if (!window.timerAutoSync20Menit) {
+          window.timerAutoSync20Menit = setInterval(function() {
+            if (navigator.onLine && sessionStorage.getItem("user_logged_in") === "true" && typeof sinkronDataDariSheet === 'function') {
+              sinkronDataDariSheet(false);
+            }
+          }, 20 * 60 * 1000);
+        }
+
+      } else {
+        errDiv.textContent = "Username atau password salah! (Coba: hubungi administrator)";
+        errDiv.style.display = "block";
+      }
+    }
+
+    // Aktifkan tombol Enter pada kolom username & password login
+    ['inputUsername', 'inputPassword'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            prosesLogin();
+          }
+        });
+      }
+    });
+  function prosesLogout() {
+    sessionStorage.clear();
+    document.getElementById("inputUsername").value = "";
+    document.getElementById("inputPassword").value = "";
+    document.getElementById("dashboardMenu").style.display = "none";
+    semuaHalamanSembunyi();
+    document.getElementById("loginOverlay").style.display = "flex";
+  }
+
+  function semuaHalamanSembunyi() {
+    document.getElementById("navAtas").style.display = "none";
+    document.getElementById("pageReport").style.display = "none";
+    document.getElementById("pageApproval").style.display = "none";
+    document.getElementById("pageHistory").style.display = "none";
+  }
+
+  function tampilkanMenuSesuaiRole() {
+    var nama = sessionStorage.getItem("user_name") || "-";
+    var role = (sessionStorage.getItem("user_role") || "USER").toUpperCase().trim();
+    var section = sessionStorage.getItem("user_section") || "-";
+
+    document.getElementById("displayUserName").textContent = nama;
+    document.getElementById("displayUserRole").textContent = section;
+    document.getElementById("menuApproval").style.opacity = (role === "USER") ? "0.75" : "1";
+
+    semuaHalamanSembunyi();
+    document.getElementById("dashboardMenu").style.display = "flex";
+    muatNotifApproval();
+  }
+
+  function kembaliKeMenu() { tampilkanMenuSesuaiRole(); }
+
+function bukaFormReport() {
+  document.getElementById("dashboardMenu").style.display = "none";
+  semuaHalamanSembunyi();
+  document.getElementById("navAtas").style.display = "flex";
+  document.getElementById("pageReport").style.display = "block";
+  generateNomorWOOffline();
+  isiPengesahanLogin();
+}
+
+function isiPengesahanLogin() {
+  var namaLogin = sessionStorage.getItem("user_name") || "";
+  var jabatanLogin = sessionStorage.getItem("user_section") || "";
+  if (document.getElementById("nama1")) document.getElementById("nama1").value = namaLogin;
+  if (document.getElementById("jabatan1")) document.getElementById("jabatan1").value = jabatanLogin;
+}
+
+  function cekAksesApproval() {
+    var roleUser = (sessionStorage.getItem("user_role") || "").trim().toUpperCase();
+    if (roleUser === "USER") {
+      document.getElementById("modalAkses").style.display = "flex";
+      return;
+    }
+    document.getElementById("dashboardMenu").style.display = "none";
+    semuaHalamanSembunyi();
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("pageApproval").style.display = "block";
+    renderTabelApproval();
+  }
+
+  function bukaHalaman(namaPage) {
+    if (namaPage === "history") {
+      document.getElementById("dashboardMenu").style.display = "none";
+      semuaHalamanSembunyi();
+      document.getElementById("navAtas").style.display = "flex";
+      document.getElementById("pageHistory").style.display = "block";
+      renderTabelHistory();
+    }
+  }
+
+  function muatNotifApproval() {
+    var pendingCount = ambilSemuaWO().filter(function(w) { return w.statusApproval === "PENDING"; }).length;
+    var badge = document.getElementById("badgePending");
+    if (badge) {
+      if (pendingCount > 0) {
+        badge.innerText = pendingCount; badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+    }
+  }
+function bukaLoadingSync(judul, pesan) {
+  var box = document.getElementById("popupLoadingSync");
+  if (!box) return;
+  document.getElementById("judulLoadingSync").innerText = judul || "Sedang Menyinkronkan...";
+  document.getElementById("pesanLoadingSync").innerText = pesan || "Mohon tunggu sebentar...";
+  box.style.display = "flex";
+}
+
+function tutupLoadingSync() {
+  var box = document.getElementById("popupLoadingSync");
+  if (box) box.style.display = "none";
+}
+
+function tampilkanModal(judul, pesan, isError) {
+  tutupLoadingSync(); // <-- TAMBAHAN PENGAMAN: Otomatis tutup layar loading setiap notifikasi muncul
+  var modalEl = document.getElementById('modalNotif');
+    var ikon = document.getElementById('ikonModal');
+    var elJudul = document.getElementById('judulModal');
+    if (isError) {
+      ikon.innerText = '⚠️'; ikon.style.color = '#e53e3e'; elJudul.style.color = '#e53e3e';
+    } else {
+      ikon.innerText = '✔'; ikon.style.color = '#16a34a'; elJudul.style.color = '#001f5b';
+    }
+    elJudul.innerText = judul;
+    document.getElementById('isiModal').innerText = pesan;
+    document.getElementById('modalNotif').style.display = 'flex';
+  }
+
+  function tutupModal() { document.getElementById('modalNotif').style.display = 'none'; }
+
+  var pad = document.getElementById('padPutih');
+  var ctx = pad.getContext('2d');
+  var info = document.getElementById('infoTTD');
+var sedangCoret = false, adaCoretan = false, ttdDigambarUlang = false, prevX = 0, prevY = 0;
+
+
+  function bersihkanCanvas() {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, pad.width, pad.height);
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+  bersihkanCanvas();
+
+  function ambilKoordinat(e, elCanvas) {
+    var r = elCanvas.getBoundingClientRect();
+    var cx = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+    var cy = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (cx - r.left) * (elCanvas.width / r.width),
+      y: (cy - r.top) * (elCanvas.height / r.height)
+    };
+  }
+
+  pad.addEventListener('pointerdown', function(e) {
+    e.preventDefault();
+    pad.setPointerCapture(e.pointerId);
+    sedangCoret = true;
+    var p = ambilKoordinat(e, pad);
+    prevX = p.x; prevY = p.y;
+    ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(prevX + 0.5, prevY + 0.5); ctx.stroke();
+    adaCoretan = true;
+    info.innerText = 'Sedang menandatangani...';
+    info.style.color = '#16a34a';
+  });
+
+  pad.addEventListener('pointermove', function(e) {
+    if (!sedangCoret) return;
+    e.preventDefault();
+    var p = ambilKoordinat(e, pad);
+    ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(p.x, p.y); ctx.stroke();
+    prevX = p.x; prevY = p.y;
+  });
+
+  pad.addEventListener('pointerup', function(e) {
+    if (!sedangCoret) return;
+    sedangCoret = false;
+    pad.releasePointerCapture(e.pointerId);
+    info.innerText = 'Tanda tangan selesai';
+    info.style.color = '#001f5b';
+  });
+
+function hapusTandaTangan() {
+  bersihkanCanvas();
+  adaCoretan = false;
+  sedangCoret = false;
+  pad.style.pointerEvents = "auto";
+  pad.style.opacity = "1";
+  var btnHapusTTD = document.querySelector(".btn-hapus-ttd");
+  if (btnHapusTTD) btnHapusTTD.style.display = "inline-block";
+  info.innerText = 'Tahan klik / sentuh kotak untuk mulai coret';
+  info.style.color = '#001f5b';
+}
+  function formatJam(el) {
+    var s = el.value.replace(/[^0-9]/g, '');
+    el.value = (s.length >= 3) ? s.slice(0, 2) + ':' + s.slice(2, 4) : s;
+  }
+
+  function setBatasTanggalHariIni() {
+    var sekarang = new Date();
+    var hariIni = sekarang.getFullYear() + '-' + String(sekarang.getMonth() + 1).padStart(2, '0') + '-' + String(sekarang.getDate()).padStart(2, '0');
+    var tglKemarin = new Date(sekarang);
+    tglKemarin.setDate(sekarang.getDate() - 1);
+    var kemarin = tglKemarin.getFullYear() + '-' + String(tglKemarin.getMonth() + 1).padStart(2, '0') + '-' + String(tglKemarin.getDate()).padStart(2, '0');
+
+    var elTanggal = document.getElementById('tanggal');
+    if (elTanggal) {
+      elTanggal.setAttribute('min', kemarin);
+      elTanggal.setAttribute('max', hariIni);
+      if (!elTanggal.value) elTanggal.value = hariIni;
+    }
+    return hariIni;
+  }
+
+  function keMenit(jamStr) {
+    if (!jamStr) return null;
+    var cocok = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(jamStr.trim());
+    if (!cocok) return false;
+    return parseInt(cocok[1], 10) * 60 + parseInt(cocok[2], 10);
+  }
+
+  function kirimForm(e) {
+    e.preventDefault();
+
+    if (!adaCoretan) {
+      tampilkanModal('Perhatian', 'Harap isi tanda tangan terlebih dahulu sebelum menyimpan!', true);
+      return;
+    }
+    var valTanggal = document.getElementById('tanggal').value;
+    if (valTanggal > setBatasTanggalHariIni()) {
+      tampilkanModal('Tanggal Tidak Valid', 'Tanggal Work Order tidak boleh melebihi hari ini.', true);
+      return;
+    }
+
+    var valBD = document.getElementById('jamBD').value.trim();
+    var valStart = document.getElementById('jamStart').value.trim();
+    var valRFU = document.getElementById('jamRFU').value.trim();
+    var shift = document.getElementById('shift').value;
+
+    var mBD = keMenit(valBD), mStart = keMenit(valStart), mRFU = keMenit(valRFU);
+    if (mBD === false || mStart === false || mRFU === false) {
+      tampilkanModal('Format Jam Salah', 'Gunakan format 24 jam yang valid (00:00 sampai 23:59), contoh: 08:30.', true);
+      return;
+    }
+
+    if (shift === 'Malam') {
+      if (mBD !== null && mStart !== null && mStart < mBD) mStart += 1440;
+      if (mStart !== null && mRFU !== null && mRFU < mStart) mRFU += 1440;
+      else if (mBD !== null && mRFU !== null && mRFU < mBD) mRFU += 1440;
+    }
+
+    if (mBD !== null && mStart !== null && mStart < mBD) {
+      tampilkanModal('Urutan Jam Salah', 'Jam Start Action tidak boleh lebih awal dari Jam BD Unit.', true); return;
+    }
+    if (mStart !== null && mRFU !== null && mRFU < mStart) {
+      tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam Start Action.', true); return;
+    }
+    if (mBD !== null && mRFU !== null && mRFU < mBD) {
+      tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam BD Unit.', true); return;
+    }
+
+    var compRadio = document.querySelector('#compList input[name="component"]:checked');
+    var dataWO = {
+      id: Date.now(),
+      nomorWO: document.getElementById('nomorWO').value,
+      tanggal: valTanggal,
+      lokasi: document.getElementById('lokasi').value,
+      nomorUnit: document.getElementById('nomorUnit').value,
+      hmUnit: document.getElementById('hmUnit').value,
+      statusUnit: document.getElementById('statusUnit').value,
+      shift: shift,
+      jamBD: valBD,
+      jamStart: valStart,
+      jamRFU: valRFU,
+      manPower: [1, 2, 3, 4, 5].map(function(i) {
+        var n = document.getElementById('mp' + i).value.trim();
+        return n ? i + '. ' + n : '';
+      }).filter(Boolean).join('; '),
+      typeBreakdown: document.getElementById('typeBreakdown').value,
+      actionType: document.getElementById('actionType').value,
+      component: compRadio ? compRadio.value : '',
+      problemUnit: document.getElementById('problemUnit').value,
+      detailAction: document.getElementById('detailAction').value,
+      partReplacement: document.getElementById('partReplacement').value,
+      planBacklog: document.getElementById('planBacklog').value,
+      nama1: document.getElementById('nama1').value,
+      jabatan1: document.getElementById('jabatan1').value,
+      ttd1: pad.toDataURL('image/png'),
+      nama2: '',
+      jabatan2: '',
+      ttd2: '',
+      statusApproval: 'PENDING',
+      fotoList: daftarFotoWO
+    };
+
+  try {
+    var list = ambilSemuaWO();
+    if (typeof ID_WO_SEDANG_EDIT !== "undefined" && ID_WO_SEDANG_EDIT !== null) {
+      var idxEdit = list.findIndex(function(item) { return String(item.id) === String(ID_WO_SEDANG_EDIT); });
+      if (idxEdit !== -1) {
+        dataWO.id = list[idxEdit].id;
+        dataWO.nomorWO = list[idxEdit].nomorWO;
+        dataWO.sudahSyncGS = false;
+        dataWO.ttd1 = list[idxEdit].ttd1;
+        list[idxEdit] = dataWO;
+      } else {
+        list.unshift(dataWO);
+      }
+      ID_WO_SEDANG_EDIT = null;
+    } else {
+      list.unshift(dataWO);
+    }
+    simpanSemuaWO(list);
+    tampilkanModal('Work Order Tersimpan (Offline)', 'Nomor WO: ' + dataWO.nomorWO + '\nData tersimpan aman di memori perangkat dengan status PENDING.', false);
+    document.getElementById('formWO').reset();
+    setBatasTanggalHariIni();
+    hapusTandaTangan();
+    daftarFotoWO = [];
+    document.getElementById('previewFotoContainer').innerHTML = '';
+    generateNomorWOOffline();
+    if (typeof isiPengesahanLogin === "function") isiPengesahanLogin();
+  } catch (err) {
+      tampilkanModal('Memori Penuh', 'Penyimpanan browser penuh. Hapus riwayat lama atau kurangi ukuran foto.', true);
+    }
+  }
+
+  var daftarFotoWO = [];
+
+  function prosesPilihFoto(input) {
+    var files = Array.from(input.files);
+    if (!files.length) return;
+    files.forEach(function(file) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var canvas = document.createElement('canvas');
+          var maxDim = 640;
+          var width = img.width, height = img.height;
+          if (width > height && width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; }
+          else if (height > maxDim) { width = Math.round((width * maxDim) / height); height = maxDim; }
+          canvas.width = width; canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          daftarFotoWO.push({ nama: file.name, dataUrl: canvas.toDataURL('image/jpeg', 0.5) });
+          renderPreviewFoto();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    input.value = '';
+  }
+
+  function renderPreviewFoto() {
+    var container = document.getElementById('previewFotoContainer');
+    container.innerHTML = '';
+    daftarFotoWO.forEach(function(foto, index) {
+      var box = document.createElement('div');
+      box.style.cssText = 'position: relative; width: 95px; height: 95px; border: 1px solid #dee2e6; border-radius: 6px; overflow: hidden;';
+      box.innerHTML = '<img src="' + foto.dataUrl + '" style="width: 100%; height: 100%; object-fit: cover;">' +
+        '<button type="button" onclick="hapusFotoWO(' + index + ')" style="position: absolute; top: 3px; right: 3px; background: #dc3545; color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; font-weight: bold; cursor: pointer;">&times;</button>';
+      container.appendChild(box);
+    });
+  }
+
+  function hapusFotoWO(index) {
+    daftarFotoWO.splice(index, 1);
+    renderPreviewFoto();
+  }
+
+  var idSedangDiApprove = null;
+  var padApp = document.getElementById('padApproval');
+  var ctxApp = padApp.getContext('2d');
+  var coretApp = false, adaCoretanApp = false, pxApp = 0, pyApp = 0;
+
+  function hapusTTDApproval() {
+    ctxApp.fillStyle = '#ffffff';
+    ctxApp.fillRect(0, 0, padApp.width, padApp.height);
+    ctxApp.strokeStyle = '#000000';
+    ctxApp.lineWidth = 2.5;
+    ctxApp.lineCap = 'round';
+    adaCoretanApp = false;
+  }
+  hapusTTDApproval();
+
+  padApp.addEventListener('pointerdown', function(e) {
+    e.preventDefault(); padApp.setPointerCapture(e.pointerId); coretApp = true;
+    var p = ambilKoordinat(e, padApp); pxApp = p.x; pyApp = p.y;
+    ctxApp.beginPath(); ctxApp.moveTo(pxApp, pyApp); ctxApp.lineTo(pxApp + 0.5, pyApp + 0.5); ctxApp.stroke();
+    adaCoretanApp = true;
+  });
+  padApp.addEventListener('pointermove', function(e) {
+    if (!coretApp) return; e.preventDefault();
+    var p = ambilKoordinat(e, padApp);
+    ctxApp.beginPath(); ctxApp.moveTo(pxApp, pyApp); ctxApp.lineTo(p.x, p.y); ctxApp.stroke();
+    pxApp = p.x; pyApp = p.y;
+  });
+  padApp.addEventListener('pointerup', function(e) {
+    if (!coretApp) return; coretApp = false; padApp.releasePointerCapture(e.pointerId);
+  });
+  function formatTglIndo(tglStr) {
+    var s = String(tglStr || "").trim().slice(0, 10);
+    var p = s.split("-");
+    if (p.length === 3 && p[0].length === 4) {
+      return p[2] + "/" + p[1] + "/" + p[0];
+    }
+    return s;
+  }
+function formatMekanikBerbaris(w) {
+  var teks = String(w.manPower || "").trim();
+  if (!teks) return w.nama1 ? ("1. " + w.nama1) : "-";
+
+  // Pisahkan berdasarkan enter, titik koma, atau tepat sebelum angka bernomor (2., 3., 4., 5.)
+  var bagian = teks
+    .replace(/\s*(?=[2-5]\.\s*)/g, "\n")
+    .split(/[\n;]+/)
+    .map(function(item) { return item.trim(); })
+    .filter(Boolean);
+
+  return bagian.join("<br>");
+}
+
+function renderTabelApproval() {
+  var tbody = document.getElementById("tbodyApproval");
+  if (!tbody) return;
+  var pending = ambilSemuaWO().filter(function(w) { return w.statusApproval === "PENDING"; });
+  tbody.innerHTML = "";
+  if (!pending.length) {
+    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Tidak ada Work Order PENDING.</td></tr>';
+    return;
+  }
+  pending.forEach(function(w) {
+    var fotoHtml = "-";
+    if (w.fotoList && w.fotoList.length) {
+      fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
+      w.fotoList.forEach(function(f) {
+        var urlGambar = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
+        if (!urlGambar) return;
+        fotoHtml += '<img src="' + urlGambar + '" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">';
+      });
+      fotoHtml += '</div>';
+    }
+
+    var mp = ambilArrayMekanik(w);
+    var isRoleAll = (sessionStorage.getItem("user_role") || "").toUpperCase() === "ALL";
+    var btnEditHtml = isRoleAll
+      ? ' <button class="btn-mini" style="background:#f59e0b; color:#fff;" onclick="editWODariApproval(' + w.id + ')">Edit</button>'
+      : '';
+
+    tbody.innerHTML += '<tr>' +
+      '<td><strong>' + w.nomorWO + '</strong><br>' + formatTanggalDdMmmYy(w.tanggal) + ' (' + w.shift + ')</td>' +
+      '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '<br>Status: ' + w.statusUnit + '</td>' +
+      '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
+      '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
+      '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
+      '<td><strong>' + (w.component || '-') + '</strong></td>' +
+      '<td>' + (w.problemUnit || '-') + '</td>' +
+      '<td>' + (w.detailAction || '-') + '</td>' +
+      '<td style="white-space:nowrap;">' +
+        '<button class="btn-mini" style="background:#198754;" onclick="bukaModalApprove(' + w.id + ')">Approve</button> ' +
+        '<button class="btn-mini" style="background:#dc3545;" onclick="rejectWO(' + w.id + ')">Reject</button>' +
+        btnEditHtml +
+      '</td>' +
+      '<td style="white-space:nowrap;">' + mp[0] + '</td>' +
+      '<td style="white-space:nowrap;">' + mp[1] + '</td>' +
+      '<td style="white-space:nowrap;">' + mp[2] + '</td>' +
+      '<td style="white-space:nowrap;">' + mp[3] + '</td>' +
+      '<td style="white-space:nowrap;">' + mp[4] + '</td>' +
+      '<td style="min-width:220px;">' + fotoHtml + '</td>' +
+    '</tr>';
+  });
+}
+function lihatFotoBesar(src) {
+  if (!src) return;
+  var overlay = document.getElementById("modalFotoBesarOverlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "modalFotoBesarOverlay";
+    overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px; cursor:zoom-out;";
+    overlay.innerHTML = '<div style="position:relative; max-width:95vw; max-height:95vh;">' +
+      '<button type="button" style="position:absolute; top:-14px; right:-14px; background:#dc3545; color:#fff; border:2px solid #fff; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer; font-size:16px; line-height:1;">&times;</button>' +
+      '<img id="imgFotoBesarPreview" style="max-width:95vw; max-height:90vh; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); display:block;">' +
+    '</div>';
+    overlay.onclick = function() {
+      overlay.style.display = "none";
+    };
+    document.body.appendChild(overlay);
+  }
+  document.getElementById("imgFotoBesarPreview").src = src;
+  overlay.style.display = "flex";
+}
+
+var ID_WO_SEDANG_EDIT = null;
+
+function editWODariApproval(id) {
+  var list = ambilSemuaWO();
+  var w = list.find(function(item) { return String(item.id) === String(id); });
+  if (!w) return alert("Data Work Order tidak ditemukan!");
+
+  ID_WO_SEDANG_EDIT = w.id;
+  bukaFormReport();
+
+  if (document.getElementById("nomorWO")) document.getElementById("nomorWO").value = w.nomorWO || "";
+  if (document.getElementById("tanggal")) document.getElementById("tanggal").value = w.tanggal || "";
+  if (document.getElementById("lokasi")) document.getElementById("lokasi").value = w.lokasi || "";
+  if (document.getElementById("nomorUnit")) document.getElementById("nomorUnit").value = w.nomorUnit || "";
+  if (document.getElementById("hmUnit")) document.getElementById("hmUnit").value = w.hmUnit || "";
+  if (document.getElementById("statusUnit")) document.getElementById("statusUnit").value = w.statusUnit || "";
+  var jBD = rapikanJamCetak(w.jamBD);
+  var jStart = rapikanJamCetak(w.jamStart);
+  var jRFU = rapikanJamCetak(w.jamRFU);
+
+  if (document.getElementById("jamBD")) document.getElementById("jamBD").value = (jBD === "-") ? "" : jBD;
+  if (document.getElementById("jamStart")) document.getElementById("jamStart").value = (jStart === "-") ? "" : jStart;
+  if (document.getElementById("jamRFU")) document.getElementById("jamRFU").value = (jRFU === "-") ? "" : jRFU;
+  if (document.getElementById("typeBreakdown")) document.getElementById("typeBreakdown").value = w.typeBreakdown || "";
+  if (document.getElementById("actionType")) document.getElementById("actionType").value = w.actionType || "";
+  if (document.getElementById("problemUnit")) document.getElementById("problemUnit").value = w.problemUnit || "";
+  if (document.getElementById("detailAction")) document.getElementById("detailAction").value = w.detailAction || "";
+  if (document.getElementById("partReplacement")) document.getElementById("partReplacement").value = w.partReplacement || "";
+  if (document.getElementById("planBacklog")) document.getElementById("planBacklog").value = w.planBacklog || "";
+  if (document.getElementById("nama1")) document.getElementById("nama1").value = w.nama1 || "";
+  if (document.getElementById("jabatan1")) document.getElementById("jabatan1").value = w.jabatan1 || "";
+
+  // Isi ulang radio Component
+  var radiosComp = document.querySelectorAll('#compList input[name="component"]');
+  radiosComp.forEach(function(r) { r.checked = (r.value === w.component); });
+
+  // Isi ulang radio Shift jika ada
+  var radiosShift = document.querySelectorAll('input[name="shift"]');
+  radiosShift.forEach(function(r) { r.checked = (r.value === w.shift); });
+
+  // Isi ulang Man Power (mp1 - mp5)
+  for (var i = 1; i <= 5; i++) {
+    if (document.getElementById("mp" + i)) document.getElementById("mp" + i).value = "";
+  }
+  if (w.manPower) {
+    w.manPower.split(/[\n;]+/).forEach(function(item) {
+      var teks = item.trim();
+      if (!teks) return;
+      var nomor = teks.match(/^(\d+)\.\s*(.*)/);
+      if (nomor && document.getElementById("mp" + nomor[1])) {
+        document.getElementById("mp" + nomor[1]).value = nomor[2].trim();
+      }
+    });
+  }
+  // Muat ulang foto lama jika ada
+  if (typeof daftarFotoWO !== "undefined" && Array.isArray(w.fotoList)) {
+    daftarFotoWO = w.fotoList.slice();
+    if (typeof renderPreviewFoto === "function") renderPreviewFoto();
+  }
+
+  // Tampilkan dan kunci tanda tangan mekanik lama (tidak bisa dihapus / dicoret ulang saat edit)
+  hapusTandaTangan();
+  var btnHapusTTD = document.querySelector(".btn-hapus-ttd");
+  if (w.ttd1) {
+    var imgTTD = new Image();
+    imgTTD.crossOrigin = "anonymous";
+    imgTTD.onload = function() {
+      ctx.drawImage(imgTTD, 0, 0, pad.width, pad.height);
+    };
+    imgTTD.src = rapikanUrlGambar(w.ttd1);
+
+    adaCoretan = true;
+    pad.style.pointerEvents = "none";
+    pad.style.opacity = "0.85";
+    if (btnHapusTTD) btnHapusTTD.style.display = "none";
+    info.innerText = "Tanda tangan mekanik terkunci (Mode Edit)";
+    info.style.color = "#001f5b";
+  } else {
+    pad.style.pointerEvents = "auto";
+    pad.style.opacity = "1";
+    if (btnHapusTTD) btnHapusTTD.style.display = "inline-block";
+  }
+}
+
+  function rapikanUrlGambar(src) {
+    var s = String(src || "").trim();
+    if (!s) return "";
+    if (s.startsWith("data:image")) return s;
+    var match = s.match(/[-\w]{25,}/);
+    if (match && (s.indexOf("google.com") !== -1 || s.indexOf("?id=") !== -1)) {
+      var host = ["lh3", "googleusercontent", "com"].join(".");
+      return "https:" + "//" + host + "/d/" + match[0] + "=s400";
+    }
+    return s;
+  }
+
+  function bukaModalApprove(id) {
+    idSedangDiApprove = id;
+    hapusTTDApproval();
+    var namaLogin = sessionStorage.getItem("user_name") || "";
+    var ketemu = (typeof DATA_APPROVER !== "undefined")
+      ? DATA_APPROVER.find(function(a) { return a.nama.toLowerCase() === namaLogin.toLowerCase(); })
+      : null;
+
+    document.getElementById("namaApprover").value = namaLogin;
+    document.getElementById("jabatanApprover").value = ketemu
+      ? ketemu.jabatan
+      : (sessionStorage.getItem("user_section") || "Group Leader");
+    document.getElementById("modalApproveBox").style.display = "flex";
+  }
+
+  function simpanApprovalOffline() {
+    if (!adaCoretanApp) return alert("Isi tanda tangan approval terlebih dahulu!");
+    var namaApp = document.getElementById("namaApprover").value.trim();
+    var jabApp = document.getElementById("jabatanApprover").value.trim();
+    if (!namaApp) return alert("Nama approver wajib diisi!");
+
+    var list = ambilSemuaWO();
+    var idx = list.findIndex(function(w) { return w.id === idSedangDiApprove; });
+    if (idx !== -1) {
+      list[idx].statusApproval = "APPROVED";
+      list[idx].nama2 = namaApp;
+      list[idx].jabatan2 = jabApp;
+      list[idx].ttd2 = padApp.toDataURL('image/png');
+      list[idx].sudahSyncGS = false; // Tandai agar masuk antrean sync ke online
+      simpanSemuaWO(list);
+      updateBadgeBelumSync();        // Perbarui angka badge antrean sync
+    }
+    document.getElementById("modalApproveBox").style.display = "none";
+    renderTabelApproval();
+    tampilkanModal("Approved!", "Work Order berhasil disetujui secara offline.", false);
+
+    // Otomatis kirim ke Google Sheets jika perangkat sedang terhubung internet
+    if (navigator.onLine) {
+      kirimSemuaKeGoogleSheet(true);
+    }
+  }
+
+  function rejectWO(id) {
+    if (!confirm("Tolak (Reject) Work Order ini?")) return;
+    var list = ambilSemuaWO();
+    var idx = list.findIndex(function(w) { return w.id === id; });
+    if (idx !== -1) {
+      list[idx].statusApproval = "REJECTED";
+      list[idx].sudahSyncGS = false; // Tandai agar masuk antrean sync ke online
+      simpanSemuaWO(list);
+      updateBadgeBelumSync();        // Perbarui angka badge antrean sync
+      renderTabelApproval();
+
+      // Otomatis kirim ke Google Sheets jika perangkat sedang terhubung internet
+      if (navigator.onLine) {
+        kirimSemuaKeGoogleSheet(true);
+      }
+    }
+  }
+
+  var sectionAktifHistory = "ALL";
+
+  function pilihSectionHistory(sec) {
+    sectionAktifHistory = sec;
+    renderTabelHistory();
+  }
+
+  function getSectionDariUnit(noUnit) {
+    var map = {};
+    try { map = JSON.parse(localStorage.getItem("MAP_UNIT_SECTION")) || {}; } catch (e) {}
+    var u = String(noUnit || "").trim().toUpperCase();
+    if (map[u]) return map[u];
+    // Deteksi otomatis cadangan dari kode awal unit jika belum pernah sync POP
+    if (u.startsWith("EX") || u.startsWith("DZ") || u.startsWith("PC")) return "TRACK";
+    if (u.startsWith("DT") || u.startsWith("HD") || u.startsWith("GD") || u.startsWith("WT") || u.startsWith("LV")) return "WHEEL";
+    return "SSE";
+  }
+function formatTanggalDdMmmYy(val) {
+  var s = String(val || "").trim();
+  if (!s) return "-";
+  var bulan = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  
+  // Format YYYY-MM-DD (contoh: "2026-12-14")
+  var mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (mIso) {
+    var blnIdx = parseInt(mIso[2], 10) - 1;
+    var tgl = mIso[3].padStart(2, "0");
+    var thn = mIso[1].slice(-2);
+    if (bulan[blnIdx]) return tgl + "-" + bulan[blnIdx] + "-" + thn;
+  }
+  
+  // Format DD/MM/YYYY atau DD-MM-YYYY (contoh: "14/12/2026")
+  var mDmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (mDmy) {
+    var blnIdx2 = parseInt(mDmy[2], 10) - 1;
+    var tgl2 = mDmy[1].padStart(2, "0");
+    var thn2 = mDmy[3].slice(-2);
+    if (bulan[blnIdx2]) return tgl2 + "-" + bulan[blnIdx2] + "-" + thn2;
+  }
+  
+  return s;
+}
+
+  function renderTabelHistory() {
+    var tbody = document.getElementById("tbodyHistory");
+    var tabBox = document.getElementById("tabSectionHistory");
+    var q = document.getElementById("cariHistory").value.toLowerCase();
+    var st = document.getElementById("filterStatusHistory").value;
+    var roleUser = (sessionStorage.getItem("user_role") || "USER").trim().toUpperCase();
+
+    var semuaWO = ambilSemuaWO();
+
+    // Hitung jumlah WO per masing-masing Section
+    var hitungSec = { ALL: semuaWO.length };
+    var daftarSec = ["ALL"];
+    semuaWO.forEach(function(w) {
+      var s = getSectionDariUnit(w.nomorUnit);
+      w._section = s;
+      if (daftarSec.indexOf(s) === -1) daftarSec.push(s);
+      hitungSec[s] = (hitungSec[s] || 0) + 1;
+    });
+
+    // Render tombol tab Section (SEMUA SECTION, TRACK, WHEEL, SSE, dll.)
+    if (tabBox) {
+      tabBox.innerHTML = "";
+      daftarSec.forEach(function(sec) {
+        var aktif = (sectionAktifHistory === sec);
+        var label = (sec === "ALL") ? "SEMUA SECTION" : sec;
+        var styleBtn = aktif
+          ? "background:#001f5b; color:#fff; border:1px solid #001f5b;"
+          : "background:#fff; color:#333; border:1px solid #ccc;";
+        tabBox.innerHTML += '<button type="button" onclick="pilihSectionHistory(\'' + sec + '\')" style="' + styleBtn + ' padding:6px 14px; border-radius:20px; font-size:12px; font-weight:bold; cursor:pointer;">' +
+          label + ' (' + (hitungSec[sec] || 0) + ')</button>';
+      });
+    }
+
+    var list = semuaWO.filter(function(w) {
+      var cocokSec = (sectionAktifHistory === "ALL") || (w._section === sectionAktifHistory);
+      var cocokSt = !st || w.statusApproval === st;
+      var teks = (w.nomorWO + " " + w.nomorUnit + " " + w.lokasi + " " + w.problemUnit + " " + w.nama1).toLowerCase();
+      return cocokSec && cocokSt && (!q || teks.includes(q));
+    });
+
+    tbody.innerHTML = "";
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Belum ada data riwayat pada section ini.</td></tr>';
+      return;
+    }
+
+    list.forEach(function(w) {
+      var cls = w.statusApproval === "APPROVED" ? "st-approved" : (w.statusApproval === "REJECTED" ? "st-rejected" : "st-pending");
+      var fotoHtml = "-";
+      if (w.fotoList && w.fotoList.length) {
+        fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
+        w.fotoList.forEach(function(f) {
+          var urlGambar = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
+          if (!urlGambar) return;
+          fotoHtml += '<img src="' + urlGambar + '" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">';
+        });
+        fotoHtml += '</div>';
+      }
+
+      var mp = ambilArrayMekanik(w);
+      var btnHapusHtml = (roleUser !== "USER")
+        ? ' <button class="btn-mini" style="background:#dc3545;" onclick="hapusWO(' + w.id + ')">Hapus</button>'
+        : '';
+
+      tbody.innerHTML += '<tr>' +
+        '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
+        '<td style="white-space:nowrap;">' + formatTanggalDdMmmYy(w.tanggal) + '</td>' +
+        '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '</td>' +
+        '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
+        '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
+        '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
+     '<td><strong>' + (w.component || '-') + '</strong></td>' +'<td>' + (w.problemUnit || '-') + '</td>' +
+     '<td>' + (w.detailAction || '-') + '</td>' +
+        '<td><span class="badge-status ' + cls + '">' + w.statusApproval + '</span></td>' +
+        '<td style="white-space:nowrap;">' +
+          '<button class="btn-mini" style="background:#0d6efd;" onclick="cetakWO(' + w.id + ')">Cetak/PDF</button>' +
+          btnHapusHtml +
+        '</td>' +
+        '<td style="white-space:nowrap;">' + mp[0] + '</td>' +
+        '<td style="white-space:nowrap;">' + mp[1] + '</td>' +
+        '<td style="white-space:nowrap;">' + mp[2] + '</td>' +
+        '<td style="white-space:nowrap;">' + mp[3] + '</td>' +
+        '<td style="white-space:nowrap;">' + mp[4] + '</td>' +
+        '<td style="min-width:220px;">' + (fotoHtml || '-') + '</td>' +
+      '</tr>';
+    });
+  }
+
+  function hapusWO(id) {
+    var roleUser = (sessionStorage.getItem("user_role") || "USER").trim().toUpperCase();
+    if (roleUser === "USER") {
+      alert("Anda tidak memiliki akses untuk menghapus riwayat Work Order (Hanya GL up).");
+      return;
+    }
+    var semua = ambilSemuaWO();
+    var target = semua.find(function(w) { return w.id === id; });
+    var noWO = target ? String(target.nomorWO || "").trim() : "";
+
+    if (!confirm("Hapus permanen data Work Order" + (noWO ? " (" + noWO + ")" : "") + " ini dari perangkat & Google Sheets?")) return;
+
+    // 1. Hapus langsung dari memori lokal perangkat agar tampilan cepat hilang
+    var list = semua.filter(function(w) { return w.id !== id; });
+    simpanSemuaWO(list);
+    renderTabelHistory();
+
+    // 2. Hapus di Google Sheets lalu otomatis sync ulang setelah selesai
+    if (navigator.onLine && noWO) {
+      window.setelahHapusWO = function(res) {
+        if (typeof sinkronDataDariSheet === 'function') {
+          sinkronDataDariSheet(false); // Sync ulang diam-diam setelah baris di Sheets terhapus
+        }
+      };
+      var scHapus = document.createElement('script');
+      scHapus.src = WEB_APP_URL + "?action=hapus&nomorWO=" + encodeURIComponent(noWO) + "&callback=setelahHapusWO&t=" + Date.now();
+      document.body.appendChild(scHapus);
+    }
+  }
+  function formatGambarTTD(src) {
+    if (!src) return "";
+    // Perbaiki jika ada URL tanpa kata 'drive.'
+    if (src.indexOf("https://google.com") === 0) {
+      return src.replace("https://google.com", "https://drive." + "https://google.com");
+    }
+    if (src.indexOf("https://google.com") !== -1 && src.indexOf("thumbnail") === -1) {
+      var match = src.match(/[-\w]{25,}/);
+      if (match) return "https://drive." + "https://google.com" + match[0] + "&sz=w300";
+    }
+    return src;
+  }
+
+  function rapikanJamCetak(val) {
+    var s = String(val || "").trim();
+    if (!s) return "-";
+    // Jika sudah format HH:mm
+    if (/^\d{1,2}:\d{2}$/.test(s)) {
+      return s.padStart(5, "0");
+    }
+    // Deteksi format ISO dari Google Sheets (misal 1899-12-30T04:20:00.000Z)
+    if (s.indexOf("T") !== -1 && (s.indexOf("1899") !== -1 || s.indexOf("1900") !== -1 || s.endsWith("Z"))) {
+      var d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        // Tambahkan kompensasi offset standar WITA (+8 jam) ke waktu UTC agar presisi 100%
+        var utcMs = d.getTime() + (8 * 60 * 60 * 1000);
+        var dWita = new Date(utcMs);
+        return String(dWita.getUTCHours()).padStart(2, "0") + ":" + String(dWita.getUTCMinutes()).padStart(2, "0");
+      }
+    }
+    return s;
+  }
+
+  function cetakWO(id) {
+    var w = ambilSemuaWO().find(function(item) { return item.id === id; });
+    if (!w) return;
+    var area = document.getElementById("areaPrint");
+
+    var srcTTD1 = formatGambarTTD(w.ttd1);
+    var srcTTD2 = formatGambarTTD(w.ttd2);
+
+    var ttd1Html = srcTTD1
+      ? '<img src="' + srcTTD1 + '" style="width:90px; height:90px; border:1px solid #000; display:block; margin:5px auto; object-fit:contain;">'
+      : '<div style="width:90px; height:90px; border:1px dashed #ccc; margin:5px auto;"></div>';
+
+    var ttd2Html = srcTTD2
+      ? '<img src="' + srcTTD2 + '" style="width:90px; height:90px; border:1px solid #000; display:block; margin:5px auto; object-fit:contain;">'
+      : '<div style="width:90px; height:90px; border:1px dashed #ccc; margin:5px auto;"></div>';
+
+    var lampiranFoto = "";
+    if (w.fotoList && w.fotoList.length) {
+      lampiranFoto = '<div style="margin-top:12px; border-top:1px solid #000; padding-top:8px;"><strong>Dokumentasi Foto Pekerjaan:</strong><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">';
+      w.fotoList.forEach(function(f) {
+        lampiranFoto += '<img src="' + f.dataUrl + '" style="width:130px; height:130px; object-fit:cover; border:1px solid #000;">';
+      });
+      lampiranFoto += '</div></div>';
+    }
+
+    area.innerHTML =
+      '<div style="border:2px solid #000; padding:16px; font-family:Arial,sans-serif; background:#fff; color:#000;">' +
+        '<h3 style="margin:0; text-align:center;">PT PRIMA JAYA PERSADA NUSANTARA</h3>' +
+        '<div style="text-align:center; font-size:11px; margin-bottom:12px;">WORK ORDER &nbsp;|&nbsp; Reg. No: PJPN/PLT/TCM/FR/2025/001</div>' +
+        '<table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:12px;">' +
+'<tr><td style="border:1px solid #000; padding:5px;"><strong>No. WO:</strong> ' + w.nomorWO + '</td><td style="border:1px solid #000; padding:5px;"><strong>Tanggal:</strong> ' + formatTglIndo(w.tanggal) + '</td><td style="border:1px solid #000; padding:5px;"><strong>Shift:</strong> ' + w.shift + '</td></tr>' +
+          '<tr><td style="border:1px solid #000; padding:5px;"><strong>Unit:</strong> ' + w.nomorUnit + '</td><td style="border:1px solid #000; padding:5px;"><strong>Lokasi:</strong> ' + w.lokasi + '</td><td style="border:1px solid #000; padding:5px;"><strong>HM:</strong> ' + w.hmUnit + '</td></tr>' +
+          '<tr><td style="border:1px solid #000; padding:5px;"><strong>Jam BD:</strong> ' + rapikanJamCetak(w.jamBD) + '</td><td style="border:1px solid #000; padding:5px;"><strong>Jam Start:</strong> ' + rapikanJamCetak(w.jamStart) + '</td><td style="border:1px solid #000; padding:5px;"><strong>Jam RFU:</strong> ' + rapikanJamCetak(w.jamRFU) + ' (' + w.statusUnit + ')</td></tr>' +
+        '</table>' +
+        '<div style="font-size:12px; margin-bottom:6px;"><strong>Component:</strong> ' + w.component + ' | <strong>Type:</strong> ' + w.typeBreakdown + ' (' + w.actionType + ')</div>' +
+        '<div style="font-size:12px; margin-bottom:6px;"><strong>Man Power:</strong> ' + (w.manPower || '-') + '</div>' +
+        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:6px;"><strong>Problem Unit:</strong><br>' + (w.problemUnit || '-') + '</div>' +
+        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:6px;"><strong>Detail Action:</strong><br>' + (w.detailAction || '-') + '</div>' +
+        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:6px;"><strong>Part Replacement:</strong><br>' + (w.partReplacement || '-') + '</div>' +
+        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:12px;"><strong>Plan Backlog:</strong><br>' + (w.planBacklog || '-') + '</div>' +
+        '<div style="display:flex; justify-content:space-around; text-align:center; font-size:12px; margin-top:14px;">' +
+          '<div><div>Dilakukan oleh,</div>' + ttd1Html + '<div><strong>' + w.nama1 + '</strong><br>' + w.jabatan1 + '</div></div>' +
+          '<div><div>Disetujui oleh (' + w.statusApproval + '),</div>' + ttd2Html + '<div><strong>' + (w.nama2 || '...................') + '</strong><br>' + (w.jabatan2 || 'Group Leader') + '</div></div>' +
+        '</div>' +
+        lampiranFoto +
+      '</div>';
+
+    area.style.display = "block";
+    // Jeda 600ms agar gambar tanda tangan dari Google Drive maupun Base64 sempat dimuat sebelum Print
+    setTimeout(function() {
+      window.print();
+      area.style.display = "none";
+    }, 600);
+  }
+
+    function exportSemuaCSV() {
+    var list = ambilSemuaWO();
+    if (!list.length) return alert("Belum ada data Work Order untuk di-export!");
+
+  var header = [
+    "Nomor WO", "Tanggal", "Lokasi", "Nomor Unit", "HM Unit", "Status Unit", "Shift",
+    "Jam BD", "Jam Start", "Jam RFU",
+    "Mekanik 1", "Mekanik 2", "Mekanik 3", "Mekanik 4", "Mekanik 5",
+    "Type Breakdown", "Action", "Component", "Problem Unit", "Detail Action",
+    "Part Replacement", "Plan Backlog", "Dilakukan Oleh", "Jabatan 1",
+    "Status Approval", "Disetujui Oleh", "Jabatan 2"
+  ];
+
+  var esc = function(val) {
+    return '"' + String(val || "").replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
+  };
+
+  // Tambahkan 'sep=;' agar Microsoft Excel otomatis memisahkan kolom dengan rapi
+  var csv = "\uFEFFsep=;\n" + header.join(";") + "\n";
+
+  list.forEach(function(w) {
+    var mp = ambilArrayMekanik(w);
+    var baris = [
+      w.nomorWO, formatTanggalDdMmmYy(w.tanggal), w.lokasi, w.nomorUnit, w.hmUnit, w.statusUnit, w.shift,
+      rapikanJamCetak(w.jamBD), rapikanJamCetak(w.jamStart), rapikanJamCetak(w.jamRFU),
+      mp[0] === "-" ? "" : mp[0],
+      mp[1] === "-" ? "" : mp[1],
+      mp[2] === "-" ? "" : mp[2],
+      mp[3] === "-" ? "" : mp[3],
+      mp[4] === "-" ? "" : mp[4],
+      w.typeBreakdown, w.actionType, w.component, w.problemUnit, w.detailAction,
+      w.partReplacement, w.planBacklog, w.nama1, w.jabatan1,
+      w.statusApproval, w.nama2, w.jabatan2
+    ];
+    csv += baris.map(esc).join(";") + "\n";
+  });
+
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "WorkOrder_Offline_" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+  // =========================================================================
+  // AUTO-SYNC & KIRIM DATA OFFLINE KE GOOGLE SHEETS (Data_WO)
+  // =========================================================================
+  function updateBadgeBelumSync() {
+    var belum = ambilSemuaWO().filter(function(w) { return !w.sudahSyncGS; }).length;
+    var el = document.getElementById("badgeBelumSync");
+    if (el) el.innerText = belum;
+  }
+
+window.addEventListener("DOMContentLoaded", updateBadgeBelumSync);
+
+window.addEventListener("online", function() {
+  if (ambilSemuaWO().some(function(w) { return !w.sudahSyncGS; })) {
+    kirimSemuaKeGoogleSheet(true);
+  }
+});
+
+setInterval(function() {
+  if (navigator.onLine && ambilSemuaWO().some(function(w) { return !w.sudahSyncGS; })) {
+    kirimSemuaKeGoogleSheet(true);
+  }
+}, 20000);
+
+function kirimSemuaKeGoogleSheet(otomatis) {
+  if (!navigator.onLine) {
+    if (!otomatis) alert("Perangkat masih OFFLINE. Data akan otomatis terkirim saat internet kembali terhubung.");
+    return;
+  }
+  if (!WEB_APP_URL || !WEB_APP_URL.startsWith("http")) {
+    if (!otomatis) alert("WEB_APP_URL belum diisi!");
+    return;
+  }
+
+    var semua = ambilSemuaWO();
+  var antrean = semua.filter(function(w) { return !w.sudahSyncGS; });
+  if (!antrean.length) {
+    if (!otomatis) alert("Semua data Work Order sudah terkirim ke Google Sheets!");
+    return;
+  }
+
+  sedangMengirimGS = true;
+  var btn = document.getElementById("btnUploadGS");
+  if (btn) btn.style.opacity = "0.7";
+
+  // Tampilkan notifikasi loading HANYA jika diklik manual (bukan otomatis/latar belakang)
+  if (!otomatis) {
+    bukaLoadingSync("Mengirim Data Offline...", "Sedang mengirim " + antrean.length + " data ke Google Sheets...");
+  }
+
+  fetch(WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "uploadWO", list: antrean })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(res) {
+    sedangMengirimGS = false;
+    if (btn) btn.style.opacity = "1";
+    if (!otomatis) tutupLoadingSync();
+    if (res.status === "success") {
+
+        res.terkirim.forEach(function(item) {
+          var idx = semua.findIndex(function(w) {
+            return (w.nomorWO && String(w.nomorWO).trim() === String(item.nomorResmi).trim()) ||
+                   (w.id !== undefined && w.id !== null && w.id === item.idLokal);
+          });
+          if (idx !== -1) {
+            semua[idx].sudahSyncGS = true;
+            semua[idx].nomorWO = item.nomorResmi;
+          }
+        });
+        simpanSemuaWO(semua);
+        updateBadgeBelumSync();
+        if (typeof updateBadgeApproval === "function") updateBadgeApproval();
+        if (document.getElementById("pageHistory").style.display === "block") renderTabelHistory();
+
+        setTimeout(function() {
+          tampilkanModal("Sync Berhasil!", res.terkirim.length + " Work Order berhasil disinkronkan ke Google Sheets!", false);
+        }, 400);
+      } else {
+        tampilkanModal("Gagal Sync", "Gagal mengirim: " + res.message, false);
+      }
+    })
+    .catch(function(err) {
+      sedangMengirimGS = false;
+      if (btn) btn.style.opacity = "1";
+tutupLoadingSync();
+      tampilkanModal("Koneksi Terputus", "Gagal terhubung ke server Google Sheets. Pastikan Deploy Apps Script sudah Versi Baru.", false);
+    });
+  }
+// Validasi otomatis format HH:MM (Jam maks 24, Menit maks 59/60)
+function batasiFormatJam(inputEl) {
+  inputEl.addEventListener("input", function () {
+    // Ambil hanya angka saja (maksimal 4 digit)
+    let angka = this.value.replace(/\D/g, "").slice(0, 4);
+
+    if (angka.length >= 2) {
+      let jam = parseInt(angka.slice(0, 2), 10);
+      // Jika jam lebih dari 24, otomatis ubah menjadi 24 (atau ganti 23 jika maks 23:59)
+      if (jam > 24) jam = 24;
+      let jamStr = String(jam).padStart(2, "0");
+
+      if (angka.length > 2) {
+        let menitRaw = angka.slice(2);
+        let menit = parseInt(menitRaw, 10);
+
+        if (menitRaw.length === 2) {
+          // Batasi menit maksimal 59 (ubah angka 59 menjadi 60 jika benar-benar ingin 60)
+          if (menit > 59) menit = 59;
+          if (jam === 24) menit = 0; // Jika jam 24, menit otomatis 00 (24:00)
+          this.value = jamStr + ":" + String(menit).padStart(2, "0");
+        } else {
+          // Saat baru mengetik 1 digit menit pertama (angka puluhan menit maks 5)
+          if (parseInt(menitRaw, 10) > 5) {
+            menitRaw = "5";
+          }
+          if (jam === 24) menitRaw = "0";
+          this.value = jamStr + ":" + menitRaw;
+        }
+      } else {
+        this.value = jamStr;
+      }
+    } else {
+      this.value = angka;
+    }
+  });
+}
+
+// Terapkan ke ketiga kolom jam (sesuaikan ID jika berbeda di HTML Anda)
+["jamBD", "jamStart", "jamRFU"].forEach(function (id) {
+  var el = document.getElementById(id);
+  if (el) batasiFormatJam(el);
+});
+function ambilArrayMekanik(w) {
+  var hasil = ["-", "-", "-", "-", "-"];
+  var teks = String(w.manPower || "").trim();
+  if (!teks) {
+    if (w.nama1) hasil[0] = w.nama1;
+    return hasil;
+  }
+  var bagian = teks
+    .replace(/\s*(?=[2-5]\.\s*)/g, "\n")
+    .split(/[\n;]+/)
+    .map(function(item) { return item.replace(/^[1-5]\.\s*/, "").trim(); })
+    .filter(Boolean);
+  for (var i = 0; i < 5; i++) {
+    if (bagian[i]) hasil[i] = bagian[i];
+  }
+  return hasil;
+}
+</script>
+</body>
+</html>
