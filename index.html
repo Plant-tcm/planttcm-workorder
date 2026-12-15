@@ -525,14 +525,34 @@ document.body.appendChild(sc);
   }
 
 
-  function generateNomorWOOffline() {
-    var list = ambilSemuaWO();
-    var now = new Date();
-    var ym = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0');
-    var urut = String(list.length + 1).padStart(3, '0');
-    var elWO = document.getElementById("nomorWO");
-    if (elWO) elWO.value = "WO-OFF-" + ym + "-" + urut;
-  }
+function generateNomorWOOffline() {
+  var list = ambilSemuaWO();
+  var now = new Date();
+  var tahun = now.getFullYear();
+  var bulan = String(now.getMonth() + 1).padStart(2, '0');
+  var prefix = "WO/PJPN/" + tahun + "/" + bulan + "/";
+
+  // Cari nomor urut tertinggi dari data yang sudah ada agar tidak dobel meski ada data terhapus
+  var maxUrut = 0;
+  list.forEach(function(item) {
+    var no = item.nomorWO || item.noWO || "";
+    if (no.indexOf(prefix) === 0) {
+      var sisa = no.replace(prefix, "");
+      var angka = parseInt(sisa.split("-")[0], 10);
+      if (!isNaN(angka) && angka > maxUrut) {
+        maxUrut = angka;
+      }
+    }
+  });
+
+  var urut = String(maxUrut + 1).padStart(4, '0');
+  // Tambahkan 3 karakter unik di belakang agar 100% tidak kembar saat diinput offline bersamaan
+  var kodeUnik = Math.random().toString(36).substring(2, 5).toUpperCase();
+
+  var elWO = document.getElementById("nomorWO");
+  if (elWO) elWO.value = prefix + urut + "-" + kodeUnik;
+}
+
   function isiDropdownMaster() {
     var selLok = document.getElementById("lokasi");
     if (selLok) {
