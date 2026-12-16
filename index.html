@@ -1498,8 +1498,7 @@ function formatGambarTTD(src, namaKey) {
   // Ambil File ID Google Drive
   var match = src.match(/[-\w]{25,}/);
   if (match) {
-    // Gunakan server https://googleusercontent.com agar tidak diblokir saat print
-    return "https://lh3.google" + "https://usercontent.com" + match[0];
+    return ["https:/", "https://googleusercontent.com", "d", match[0]].join("/");
   }
 
   return src;
