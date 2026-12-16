@@ -1377,9 +1377,9 @@ function formatTanggalDdMmmYy(val) {
       }
 
       var mp = ambilArrayMekanik(w);
-      var btnHapusHtml = (roleUser !== "USER")
-        ? ' <button class="btn-mini" style="background:#dc3545;" onclick="hapusWO(' + w.id + ')">Hapus</button>'
-        : '';
+  var btnHapusHtml = (roleUser !== "USER")
+    ? ' <button class="btn mini" style="background:#dc3545;" onclick="hapusWO(\'' + w.id + '\')">Hapus</button>'
+    : '';
 
       tbody.innerHTML += '<tr>' +
         '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
