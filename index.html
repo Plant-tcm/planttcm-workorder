@@ -343,16 +343,26 @@
       <option value="APPROVED">APPROVED</option>
       <option value="REJECTED">REJECTED</option>
     </select>
+          <select id="filterBulanHistory" onchange="halamanHistoryAktif=1; renderTabelHistory()" style="flex:1; min-width:140px; padding:8px; border:1px solid #ccc; border-radius:6px;">
+        <option value="">Semua Bulan</option>
+      </select>
     <button type="button" onclick="exportSemuaCSV()" style="background:#198754; color:#fff; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer;">Export CSV</button>
   </div>
   <div class="table-wrap">
     <table>
 <thead><tr><th>No. WO</th><th>Tanggal</th><th>Unit / Lokasi</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Status</th><th>Cetak / Hapus</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
-      <tbody id="tbodyHistory"></tbody>
-    </table>
+        <tbody id="tbodyHistory"></tbody>
+      </table>
+    </div>
+    <div id="paginationHistory" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; font-size:13px; color:#555;">
+      <span id="infoHalamanHistory">Menampilkan 0 - 0 dari 0 data</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" id="btnPrevHistory" onclick="gantiHalamanHistory(-1)" style="padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-weight:600;">← Sebelumnya</button>
+        <span id="nomorHalamanHistory" style="padding:6px 10px; font-weight:bold; color:#001f5b;">Hal. 1 / 1</span>
+        <button type="button" id="btnNextHistory" onclick="gantiHalamanHistory(1)" style="padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-weight:600;">Berikutnya →</button>
+      </div>
+    </div>
   </div>
-</div>
-
 <div id="modalApproveBox" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10001; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
   <div style="background:#fff; padding:20px; border-radius:10px; max-width:340px; width:100%; text-align:center;">
     <h3 style="margin:0 0 8px; color:#001f5b;">Pengesahan Approval</h3>
@@ -1487,6 +1497,37 @@ function formatTanggalDdMmmYy(val) {
   
   return s;
 }
+var halamanHistoryAktif = 1;
+var BATAS_BARIS_HISTORY = 20;
+
+function gantiHalamanHistory(arah) {
+  halamanHistoryAktif += arah;
+  if (halamanHistoryAktif < 1) halamanHistoryAktif = 1;
+  renderTabelHistory();
+}
+
+function ambilKodeBulan(tglStr) {
+  if (!tglStr) return "";
+  var s = String(tglStr).trim();
+  // Format YYYY-MM-DD (misal 2026-12-16 -> 2026-12)
+  if (/^\d{4}-\d{2}/.test(s)) return s.substring(0, 7);
+  // Format DD/MM/YYYY atau DD-MM-YYYY
+  var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (m) return m[3] + "-" + ("0" + m[2]).slice(-2);
+  var d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2);
+  }
+  return "";
+}
+
+function formatNamaBulan(kode) {
+  if (!kode || kode.indexOf("-") === -1) return kode;
+  var namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  var p = kode.split("-");
+  var idx = parseInt(p[1], 10) - 1;
+  return (namaBulan[idx] || p[1]) + " " + p[0];
+}
 
   function renderTabelHistory() {
     var tbody = document.getElementById("tbodyHistory");
@@ -1521,20 +1562,6 @@ function formatTanggalDdMmmYy(val) {
       });
     }
 
-    var list = semuaWO.filter(function(w) {
-      var cocokSec = (sectionAktifHistory === "ALL") || (w._section === sectionAktifHistory);
-      var cocokSt = !st || w.statusApproval === st;
-      var teks = (w.nomorWO + " " + w.nomorUnit + " " + w.lokasi + " " + w.problemUnit + " " + w.nama1).toLowerCase();
-      return cocokSec && cocokSt && (!q || teks.includes(q));
-    });
-
-    tbody.innerHTML = "";
-    if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Belum ada data riwayat pada section ini.</td></tr>';
-      return;
-    }
-
-    list.forEach(function(w) {
       var cls = w.statusApproval === "APPROVED" ? "st-approved" : (w.statusApproval === "REJECTED" ? "st-rejected" : "st-pending");
       var fotoHtml = "-";
       if (w.fotoList && w.fotoList.length) {
