@@ -1561,6 +1561,65 @@ function formatNamaBulan(kode) {
           label + ' (' + (hitungSec[sec] || 0) + ')</button>';
       });
     }
+  // Isi dropdown Arsip per Bulan secara otomatis dari data yang ada
+  var elBulan = document.getElementById("filterBulanHistory");
+  var bulanDipilih = elBulan ? elBulan.value : "";
+  if (elBulan) {
+    var hitungBulan = {};
+    var daftarBulan = [];
+    semuaWO.forEach(function(w) {
+      var kb = ambilKodeBulan(w.tanggal);
+      if (kb) {
+        if (daftarBulan.indexOf(kb) === -1) daftarBulan.push(kb);
+        hitungBulan[kb] = (hitungBulan[kb] || 0) + 1;
+      }
+    });
+    daftarBulan.sort().reverse();
+
+    var opsiHtml = '<option value="">Semua Bulan (' + semuaWO.length + ')</option>';
+    daftarBulan.forEach(function(kb) {
+      var sel = (kb === bulanDipilih) ? ' selected' : '';
+      opsiHtml += '<option value="' + kb + '"' + sel + '>' + formatNamaBulan(kb) + ' (' + hitungBulan[kb] + ')</option>';
+    });
+    elBulan.innerHTML = opsiHtml;
+    bulanDipilih = elBulan.value;
+  }
+
+  var list = semuaWO.filter(function(w) {
+    var cocokSec = (sectionAktifHistory === "ALL") || (w._section === sectionAktifHistory);
+    var cocokSt = !st || w.statusApproval === st;
+    var cocokBln = !bulanDipilih || (ambilKodeBulan(w.tanggal) === bulanDipilih);
+    var teks = (w.nomorWO + " " + w.nomorUnit + " " + w.lokasi + " " + w.problemUnit + " " + w.nama1).toLowerCase();
+    return cocokSec && cocokSt && cocokBln && (!q || teks.includes(q));
+  });
+
+  // Hitung batas halaman (Maksimal 20 baris per halaman)
+  var totalData = list.length;
+  var totalHalaman = Math.max(1, Math.ceil(totalData / BATAS_BARIS_HISTORY));
+  if (halamanHistoryAktif > totalHalaman) halamanHistoryAktif = totalHalaman;
+  if (halamanHistoryAktif < 1) halamanHistoryAktif = 1;
+
+  var indeksMulai = (halamanHistoryAktif - 1) * BATAS_BARIS_HISTORY;
+  var indeksAkhir = Math.min(indeksMulai + BATAS_BARIS_HISTORY, totalData);
+  var listTampil = list.slice(indeksMulai, indeksAkhir);
+
+  // Perbarui info teks & tombol navigasi halaman
+  var infoEl = document.getElementById("infoHalamanHistory");
+  var nomorEl = document.getElementById("nomorHalamanHistory");
+  var btnPrev = document.getElementById("btnPrevHistory");
+  var btnNext = document.getElementById("btnNextHistory");
+  if (infoEl) infoEl.innerText = totalData > 0 ? ("Menampilkan " + (indeksMulai + 1) + " - " + indeksAkhir + " dari " + totalData + " data") : "Menampilkan 0 data";
+  if (nomorEl) nomorEl.innerText = "Hal. " + halamanHistoryAktif + " / " + totalHalaman;
+  if (btnPrev) { btnPrev.disabled = (halamanHistoryAktif <= 1); btnPrev.style.opacity = (halamanHistoryAktif <= 1) ? "0.5" : "1"; }
+  if (btnNext) { btnNext.disabled = (halamanHistoryAktif >= totalHalaman); btnNext.style.opacity = (halamanHistoryAktif >= totalHalaman) ? "0.5" : "1"; }
+
+  tbody.innerHTML = "";
+  if (!listTampil.length) {
+    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Belum ada data riwayat pada filter ini.</td></tr>';
+    return;
+  }
+
+  listTampil.forEach(function(w) {
 
       var cls = w.statusApproval === "APPROVED" ? "st-approved" : (w.statusApproval === "REJECTED" ? "st-rejected" : "st-pending");
       var fotoHtml = "-";
