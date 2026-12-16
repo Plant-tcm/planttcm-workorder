@@ -44,29 +44,34 @@
       #areaPrint, #areaPrint * { visibility: visible; }
       #areaPrint { position: absolute; left: 0; top: 0; width: 100%; }
     }
-    /* 1. Lebarkan area kontainer Approval agar tabel punya ruang luas */
-#pageApproval.box {
+/* 1. Lebarkan kontainer halaman Approval & History */
+#pageApproval.box,
+#pageHistory.box,
+#pageHistorical.box {
   max-width: 98% !important;
   width: 98% !important;
   margin: 15px auto !important;
   padding: 20px !important;
 }
 
-/* 2. Biarkan browser menyesuaikan lebar tiap kolom secara otomatis */
-#pageApproval table {
+/* 2. Biarkan lebar kolom menyesuaikan isi secara otomatis */
+#pageApproval table,
+#pageHistory table,
+#pageHistorical table {
   width: 100%;
   table-layout: auto !important;
   border-collapse: collapse;
   font-size: 12px;
 }
 
-#pageApproval th,
-#pageApproval td {
+#pageApproval th, #pageApproval td,
+#pageHistory th, #pageHistory td,
+#pageHistorical th, #pageHistorical td {
   padding: 8px 8px;
   vertical-align: top;
 }
 
-/* 3. Kolom singkat dibuat rapat (tidak terpotong/turun baris) */
+/* 3. Kolom singkat dibuat ramping & tidak turun baris (Approval) */
 #pageApproval th:nth-child(1), #pageApproval td:nth-child(1), /* No. WO & Tgl */
 #pageApproval th:nth-child(2), #pageApproval td:nth-child(2), /* Unit & Lokasi */
 #pageApproval th:nth-child(3), #pageApproval td:nth-child(3), /* Jam BD */
@@ -77,26 +82,57 @@
 #pageApproval th:nth-child(11), #pageApproval td:nth-child(11), /* Mekanik 2 */
 #pageApproval th:nth-child(12), #pageApproval td:nth-child(12)  /* Mekanik 3 */ {
   white-space: nowrap;
-  width: 1%; /* Trik agar kolom menyusut pas seukuran teksnya */
+  width: 1%;
 }
 
-/* 4. Kolom teks panjang (Component, Problem, Detail Action) diberi ruang lebar */
-#pageApproval th:nth-child(6), #pageApproval td:nth-child(6) {
-  min-width: 120px; /* Component */
+/* 4. Kolom singkat dibuat ramping & tidak turun baris (History) */
+#pageHistory th:nth-child(1), #pageHistory td:nth-child(1), /* No. WO */
+#pageHistory th:nth-child(2), #pageHistory td:nth-child(2), /* Tanggal */
+#pageHistory th:nth-child(3), #pageHistory td:nth-child(3), /* Unit / Lokasi */
+#pageHistory th:nth-child(4), #pageHistory td:nth-child(4), /* Jam BD */
+#pageHistory th:nth-child(5), #pageHistory td:nth-child(5), /* Jam Action */
+#pageHistory th:nth-child(6), #pageHistory td:nth-child(6), /* Jam RFU */
+#pageHistory th:nth-child(10), #pageHistory td:nth-child(10), /* Status */
+#pageHistory th:nth-child(11), #pageHistory td:nth-child(11), /* Cetak / Hapus */
+#pageHistorical th:nth-child(1), #pageHistorical td:nth-child(1),
+#pageHistorical th:nth-child(2), #pageHistorical td:nth-child(2),
+#pageHistorical th:nth-child(3), #pageHistorical td:nth-child(3),
+#pageHistorical th:nth-child(4), #pageHistorical td:nth-child(4),
+#pageHistorical th:nth-child(5), #pageHistorical td:nth-child(5),
+#pageHistorical th:nth-child(6), #pageHistorical td:nth-child(6),
+#pageHistorical th:nth-child(10), #pageHistorical td:nth-child(10),
+#pageHistorical th:nth-child(11), #pageHistorical td:nth-child(11) {
+  white-space: nowrap;
+  width: 1%;
 }
-#pageApproval th:nth-child(7), #pageApproval td:nth-child(7) {
-  min-width: 150px; /* Problem */
+
+/* 5. Kolom teks panjang diberi ruang lebar */
+#pageApproval th:nth-child(6), #pageApproval td:nth-child(6),
+#pageHistory th:nth-child(7), #pageHistory td:nth-child(7),
+#pageHistorical th:nth-child(7), #pageHistorical td:nth-child(7) {
+  min-width: 110px; /* Component */
 }
-#pageApproval th:nth-child(8), #pageApproval td:nth-child(8) {
+
+#pageApproval th:nth-child(7), #pageApproval td:nth-child(7),
+#pageHistory th:nth-child(8), #pageHistory td:nth-child(8),
+#pageHistorical th:nth-child(8), #pageHistorical td:nth-child(8) {
+  min-width: 140px; /* Problem */
+}
+
+#pageApproval th:nth-child(8), #pageApproval td:nth-child(8),
+#pageHistory th:nth-child(9), #pageHistory td:nth-child(9),
+#pageHistorical th:nth-child(9), #pageHistorical td:nth-child(9) {
   min-width: 280px; /* Detail Action jadi lebar & tidak memanjang ke bawah */
   white-space: normal;
 }
 
-/* 5. Merapikan tombol Approve & Reject agar sejajar menyamping */
-#pageApproval td:nth-child(9) button {
-  padding: 5px 10px;
+/* 6. Rapikan tombol aksi di kedua tabel */
+#pageApproval td:nth-child(9) button,
+#pageHistory td:nth-child(11) button,
+#pageHistorical td:nth-child(11) button {
+  padding: 5px 8px;
   font-size: 11px;
-  margin-right: 4px;
+  margin-right: 3px;
 }
   </style>
 </head>
