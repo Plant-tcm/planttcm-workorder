@@ -228,6 +228,7 @@
 <div id="pageApproval" class="box" style="display:none;">
   <h2>APPROVAL WORK ORDER (OFFLINE)</h2>
   <div class="sub">Daftar Work Order berstatus PENDING di perangkat ini</div>
+      <div id="tabSectionApproval" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
   <div class="table-wrap">
     <table>
 <thead><tr><th>No. WO & Tgl</th><th>Unit & Lokasi</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Aksi Approval</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
@@ -1048,16 +1049,59 @@ function formatMekanikBerbaris(w) {
   return bagian.join("<br>");
 }
 
-function renderTabelApproval() {
-  var tbody = document.getElementById("tbodyApproval");
-  if (!tbody) return;
-  var pending = ambilSemuaWO().filter(function(w) { return w.statusApproval === "PENDING"; });
-  tbody.innerHTML = "";
-  if (!pending.length) {
-    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Tidak ada Work Order PENDING.</td></tr>';
-    return;
+  var sectionAktifApproval = "ALL";
+
+  function pilihSectionApproval(sec) {
+    sectionAktifApproval = sec;
+    renderTabelApproval();
   }
-  pending.forEach(function(w) {
+
+  function renderTabelApproval() {
+    var tbody = document.getElementById("tbodyApproval");
+    var tabBox = document.getElementById("tabSectionApproval");
+    if (!tbody) return;
+
+    var semuaPending = ambilSemuaWO().filter(function(w) { return w.statusApproval === "PENDING"; });
+
+    // Hitung jumlah PENDING per Section (SSE, WHEEL, TRACK, dll.)
+    var hitungSec = { ALL: semuaPending.length };
+    var daftarSec = ["ALL"];
+    semuaPending.forEach(function(w) {
+      var s = typeof getSectionDariUnit === "function" ? getSectionDariUnit(w.nomorUnit) : "LAINNYA";
+      w._section = s;
+      if (daftarSec.indexOf(s) === -1) daftarSec.push(s);
+      hitungSec[s] = (hitungSec[s] || 0) + 1;
+    });
+
+    // Reset ke ALL jika section yang dipilih sudah tidak punya data PENDING
+    if (daftarSec.indexOf(sectionAktifApproval) === -1) {
+      sectionAktifApproval = "ALL";
+    }
+
+    // Render tombol tab Section (SEMUA SECTION, TRACK, WHEEL, SSE, dll.)
+    if (tabBox) {
+      tabBox.innerHTML = "";
+      daftarSec.forEach(function(sec) {
+        var aktif = (sectionAktifApproval === sec);
+        var label = (sec === "ALL") ? "SEMUA SECTION" : sec;
+        var styleBtn = aktif
+          ? "background:#001f5b; color:#fff; border:1px solid #001f5b;"
+          : "background:#fff; color:#333; border:1px solid #ccc;";
+        tabBox.innerHTML += '<button type="button" onclick="pilihSectionApproval(\'' + sec + '\')" style="' + styleBtn + ' padding:6px 14px; border-radius:20px; font-size:12px; font-weight:bold; cursor:pointer;">' + label + ' (' + (hitungSec[sec] || 0) + ')</button>';
+      });
+    }
+
+    // Filter data PENDING sesuai section yang aktif
+    var pending = semuaPending.filter(function(w) {
+      return (sectionAktifApproval === "ALL") || (w._section === sectionAktifApproval);
+    });
+
+    tbody.innerHTML = "";
+    if (!pending.length) {
+      tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Tidak ada Work Order PENDING pada section ini.</td></tr>';
+      return;
+    }
+    pending.forEach(function(w) {
     var fotoHtml = "-";
     if (w.fotoList && w.fotoList.length) {
       fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
