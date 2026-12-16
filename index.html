@@ -221,18 +221,15 @@
     <p style="margin:0 0 20px 0; color:#555; font-size:14px; line-height:1.4;">Anda tidak memiliki akses, hanya <strong>GL up</strong>.</p>
     <button type="button" onclick="document.getElementById('modalAkses').style.display='none'" style="width:100%; padding:10px; background:#0d6efd; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer;">Mengerti</button>
   </div>
-</div>
-
-<div id="navAtas" style="max-width:98%; margin:10px auto 0 auto; display:none; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; font-family:sans-serif; padding:0 4px;">
+<div id="navAtas" style="max-width:850px; margin:10px auto 0 auto; display:none; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; font-family:sans-serif; padding:0 4px; transition: max-width 0.2s ease;">
   <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
     <button type="button" onclick="kembaliKeMenu()" style="background:#6c757d; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">← Menu Utama</button>
-    <button type="button" onclick="bukaHalaman('pageReport')" style="background:#0d6efd; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">1. Report WO</button>
-    <button type="button" onclick="bukaHalaman('pageApproval')" style="background:#198754; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">2. Approval WO</button>
-    <button type="button" onclick="bukaHalaman('pageHistory')" style="background:#5a6268; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">3. Historical WO</button>
+    <button type="button" onclick="bukaFormReport()" style="background:#0d6efd; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">1. Report WO</button>
+    <button type="button" onclick="cekAksesApproval()" style="background:#198754; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">2. Approval WO</button>
+    <button type="button" onclick="bukaHalaman('history')" style="background:#5a6268; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">3. Historical WO</button>
   </div>
   <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">Logout</button>
 </div>
-
 <div id="pageReport" class="box" style="display:none;">
   <h2>PT PRIMA JAYA PERSADA NUSANTARA</h2>
   <div class="sub">WORK ORDER &nbsp; Reg. No: PJPN/PLT/TCM/FR/2025/001</div>
@@ -782,12 +779,13 @@ function generateNomorWOOffline() {
     muatNotifApproval();
   }
 
-  function kembaliKeMenu() { tampilkanMenuSesuaiRole(); }
+function kembaliKeMenu() { tampilkanMenuSesuaiRole(); }
 
 function bukaFormReport() {
   document.getElementById("dashboardMenu").style.display = "none";
   semuaHalamanSembunyi();
   document.getElementById("navAtas").style.display = "flex";
+  document.getElementById("navAtas").style.maxWidth = "850px";
   document.getElementById("pageReport").style.display = "block";
   generateNomorWOOffline();
   isiPengesahanLogin();
@@ -800,28 +798,30 @@ function isiPengesahanLogin() {
   if (document.getElementById("jabatan1")) document.getElementById("jabatan1").value = jabatanLogin;
 }
 
-  function cekAksesApproval() {
-    var roleUser = (sessionStorage.getItem("user_role") || "").trim().toUpperCase();
-    if (roleUser === "USER") {
-      document.getElementById("modalAkses").style.display = "flex";
-      return;
-    }
+function cekAksesApproval() {
+  var roleUser = (sessionStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (roleUser === "USER") {
+    document.getElementById("modalAkses").style.display = "flex";
+    return;
+  }
+  document.getElementById("dashboardMenu").style.display = "none";
+  semuaHalamanSembunyi();
+  document.getElementById("navAtas").style.display = "flex";
+  document.getElementById("navAtas").style.maxWidth = "98%";
+  document.getElementById("pageApproval").style.display = "block";
+  renderTabelApproval();
+}
+
+function bukaHalaman(namaPage) {
+  if (namaPage === "history") {
     document.getElementById("dashboardMenu").style.display = "none";
     semuaHalamanSembunyi();
     document.getElementById("navAtas").style.display = "flex";
-    document.getElementById("pageApproval").style.display = "block";
-    renderTabelApproval();
+    document.getElementById("navAtas").style.maxWidth = "98%";
+    document.getElementById("pageHistory").style.display = "block";
+    renderTabelHistory();
   }
-
-  function bukaHalaman(namaPage) {
-    if (namaPage === "history") {
-      document.getElementById("dashboardMenu").style.display = "none";
-      semuaHalamanSembunyi();
-      document.getElementById("navAtas").style.display = "flex";
-      document.getElementById("pageHistory").style.display = "block";
-      renderTabelHistory();
-    }
-  }
+}
 
   function muatNotifApproval() {
     var pendingCount = ambilSemuaWO().filter(function(w) { return w.statusApproval === "PENDING"; }).length;
