@@ -505,10 +505,24 @@ document.body.appendChild(sc);
     catch (e) { return []; }
   }
 
-  function simpanSemuaWO(list) {
-    try {
-      localStorage.setItem(DB_KEY, JSON.stringify(list));
-    } catch (e) {
+function simpanSemuaWO(list) {
+  // Cegah data duplikat masuk ke daftar berdasarkan id atau noWO
+  var unikList = [];
+  var seen = {};
+  for (var i = 0; i < list.length; i++) {
+    var key = list[i].nomorWO || list[i].noWO || (list[i].tanggal + '_' + list[i].unit + '_' + list[i].jamBD);
+    if (key && !seen[key]) {
+      seen[key] = true;
+      unikList.push(list[i]);
+    } else if (!key) {
+      unikList.push(list[i]);
+    }
+  }
+  list = unikList;
+
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(list));
+  } catch (e) {
       // Jika memori penuh, simpan tanpa foto Base64 yang terlalu besar agar data WO tetap aman
       var ringan = list.map(function(item) {
         var copy = Object.assign({}, item);
@@ -848,8 +862,14 @@ function hapusTandaTangan() {
     return parseInt(cocok[1], 10) * 60 + parseInt(cocok[2], 10);
   }
 
-  function kirimForm(e) {
-    e.preventDefault();
+var sedangKirimWO = false; // Pengunci anti klik ganda
+
+function kirimForm(e) {
+  e.preventDefault();
+  if (sedangKirimWO) return;
+
+  var btn = document.getElementById('btnSubmit');
+  if (btn && btn.disabled) return;
 
     if (!adaCoretan) {
       tampilkanModal('Perhatian', 'Harap isi tanda tangan terlebih dahulu sebelum menyimpan!', true);
@@ -872,22 +892,32 @@ function hapusTandaTangan() {
       return;
     }
 
-    if (shift === 'Malam') {
-      if (mBD !== null && mStart !== null && mStart < mBD) mStart += 1440;
-      if (mStart !== null && mRFU !== null && mRFU < mStart) mRFU += 1440;
-      else if (mBD !== null && mRFU !== null && mRFU < mBD) mRFU += 1440;
-    }
+    // 1. Pastikan ketiga jam wajib diisi (tidak boleh kosong)
+if (mBD === null || mStart === null || mRFU === null) {
+  tampilkanModal('Data Belum Lengkap', 'Jam BD Unit, Jam Start Action, dan Jam RFU Unit wajib diisi semua.', true);
+  return;
+}
 
-    if (mBD !== null && mStart !== null && mStart < mBD) {
-      tampilkanModal('Urutan Jam Salah', 'Jam Start Action tidak boleh lebih awal dari Jam BD Unit.', true); return;
-    }
-    if (mStart !== null && mRFU !== null && mRFU < mStart) {
-      tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam Start Action.', true); return;
-    }
-    if (mBD !== null && mRFU !== null && mRFU < mBD) {
-      tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam BD Unit.', true); return;
-    }
+// 2. Penyesuaian khusus Shift Malam (hanya jika lewat tengah malam 00:00, selisih > 12 jam / 720 menit)
+if (shift === 'Malam') {
+  if (mStart < mBD && (mBD - mStart) > 720) mStart += 1440;
+  if (mRFU < mStart && (mStart - mRFU) > 720) mRFU += 1440;
+  else if (mStart >= 1440 && mRFU < 720) mRFU += 1440;
+}
 
+// 3. Cek urutan waktu: Jam BD <= Jam Start <= Jam RFU
+if (mStart < mBD) {
+  tampilkanModal('Urutan Jam Salah', 'Jam Start Action tidak boleh lebih awal dari Jam BD Unit.', true);
+  return;
+}
+if (mRFU < mStart) {
+  tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam Start Action.', true);
+  return;
+}
+if (mRFU < mBD) {
+  tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam BD Unit.', true);
+  return;
+}
     var compRadio = document.querySelector('#compList input[name="component"]:checked');
     var dataWO = {
       id: Date.now(),
