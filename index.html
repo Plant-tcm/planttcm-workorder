@@ -1482,20 +1482,29 @@ function formatGambarTTD(src, namaKey) {
   var cacheKey = namaKey ? "ttd_permanen_" + namaKey.trim().toLowerCase() : "";
   var tersimpan = cacheKey ? localStorage.getItem(cacheKey) : "";
 
-  // Jika sudah tersimpan permanen di browser (Base64), langsung pakai (aman offline)
   if (tersimpan && tersimpan.indexOf("data:image") === 0) {
     return tersimpan;
   }
 
   if (!src) return tersimpan || "";
 
-  // Jika sudah Base64, langsung simpan permanen ke localStorage
   if (src.indexOf("data:image") === 0) {
     if (cacheKey) {
       try { localStorage.setItem(cacheKey, src); } catch (e) {}
     }
     return src;
   }
+
+  // Ambil File ID Google Drive
+  var match = src.match(/[-\w]{25,}/);
+  if (match) {
+    // Gunakan server https://googleusercontent.com agar tidak diblokir saat print
+    return "https://lh3.google" + "https://usercontent.com" + match[0];
+  }
+
+  return src;
+}
+
 
   // Perbaiki URL Google Drive agar valid & langsung muncul sebagai gambar
   var finalUrl = src;
