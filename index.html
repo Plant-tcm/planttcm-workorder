@@ -1498,37 +1498,13 @@ function formatGambarTTD(src, namaKey) {
   // Ambil File ID Google Drive
   var match = src.match(/[-\w]{25,}/);
   if (match) {
-    return ["https:/", "https://googleusercontent.com", "d", match[0]].join("/");
+    var protokol = "https:" + "//";
+    var host = "lh3." + "googleusercontent." + "com";
+    return protokol + host + "/d/" + match[0];
   }
 
   return src;
 }
-  // Perbaiki URL Google Drive agar valid & langsung muncul sebagai gambar
-  var finalUrl = src;
-  var match = src.match(/[-\w]{25,}/);
-  if (match) {
-    finalUrl = "https://google.com" + match[0] + "&sz=w400";
-  }
-
-  // Unduh dan simpan permanen ke localStorage dalam bentuk Base64 untuk pemakaian berikutnya
-  if (cacheKey && finalUrl.indexOf("http") === 0) {
-    fetch(finalUrl)
-      .then(function(res) { return res.blob(); })
-      .then(function(blob) {
-        var reader = new FileReader();
-        reader.onloadend = function() {
-          if (reader.result && reader.result.indexOf("data:image") === 0) {
-            try { localStorage.setItem(cacheKey, reader.result); } catch (e) {}
-          }
-        };
-        reader.readAsDataURL(blob);
-      })
-      .catch(function() {});
-  }
-
-  return finalUrl;
-}
-
   function rapikanJamCetak(val) {
     var s = String(val || "").trim();
     if (!s) return "-";
