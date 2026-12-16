@@ -1377,7 +1377,7 @@ function formatTanggalDdMmmYy(val) {
       }
 
       var mp = ambilArrayMekanik(w);
-  var btnHapusHtml = (roleUser !== "USER")
+var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRATOR")
     ? ' <button class="btn mini" style="background:#dc3545;" onclick="hapusWO(\'' + w.id + '\')">Hapus</button>'
     : '';
 
