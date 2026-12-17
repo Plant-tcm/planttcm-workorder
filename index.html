@@ -1985,36 +1985,12 @@ if (res.status === "success") {
       setTimeout(function() {
         tampilkanModal("Sync Berhasil!", res.terkirim.length + " Work Order berhasil disinkronkan ke Google Sheets!", false);
       }, 400);
-    }
-  } else {
+    }  } else {
     tampilkanModal("Gagal Sync", "Gagal mengirim: " + res.message, false);
   }
-
-
-        res.terkirim.forEach(function(item) {
-          var idx = semua.findIndex(function(w) {
-            return (w.nomorWO && String(w.nomorWO).trim() === String(item.nomorResmi).trim()) ||
-                   (w.id !== undefined && w.id !== null && w.id === item.idLokal);
-          });
-          if (idx !== -1) {
-            semua[idx].sudahSyncGS = true;
-            semua[idx].nomorWO = item.nomorResmi;
-          }
-        });
-        simpanSemuaWO(semua);
-        updateBadgeBelumSync();
-        if (typeof updateBadgeApproval === "function") updateBadgeApproval();
-        if (document.getElementById("pageHistory").style.display === "block") renderTabelHistory();
-
-        setTimeout(function() {
-          tampilkanModal("Sync Berhasil!", res.terkirim.length + " Work Order berhasil disinkronkan ke Google Sheets!", false);
-        }, 400);
-      } else {
-        tampilkanModal("Gagal Sync", "Gagal mengirim: " + res.message, false);
-      }
-    })
-    .catch(function(err) {
-      sedangMengirimGS = false;
+})
+.catch(function(err) {
+  sedangMengirimGS = false;
       if (btn) btn.style.opacity = "1";
 tutupLoadingSync();
       tampilkanModal("Koneksi Terputus", "Gagal terhubung ke server Google Sheets. Pastikan Deploy Apps Script sudah Versi Baru.", false);
