@@ -208,11 +208,9 @@
       </button>
       <button type="button" onclick="exportSemuaCSV()" style="padding:12px 16px; background:#0f5132; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
         <span>📥 Export Semua Data ke CSV (Excel)</span><span>⬇</span>
-      </button>
-            <button type="button" id="btnAdminLogLogin" onclick="window.open('https://docs.google.com/spreadsheets/d/1M_HBzo0iWzWLsOfO7DCtVMfq2lQd-Vib35rNkX1c6WM/edit?gid=2079179271#gid=2079179271', '_blank')" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
-        <span>📋 Log Login (Administrator)</span><span>↗</span>
-      </button>
-
+      </button>   <button type="button" id="btnAdminLogLogin" onclick="bukaHalamanLogLogin()" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
+     <span>📋 History Log Login (Admin)</span><span>→</span>
+   </button>
     </div>
     <div style="text-align:center; margin-top:22px; font-size:12px; color:#888; font-style:italic;">Versi Offline by PLANT</div>
   </div>
@@ -331,6 +329,32 @@
     <table>
 <thead><tr><th>No. WO & Tgl</th><th>Unit & Lokasi</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Aksi Approval</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
       <tbody id="tbodyApproval"></tbody>
+    </table>
+  </div>
+</div>
+  <div id="pageLogLogin" class="box" style="display:none;">
+  <h2>HISTORY LOG LOGIN PENGGUNA</h2>
+  <div class="sub">Riwayat aktivitas login pengguna dari Google Sheets (Khusus Administrator)</div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+    <input type="text" id="cariLogLogin" oninput="filterTabelLogLogin()" placeholder="Cari NRP, Nama, Tanggal, Status..." style="flex:2; min-width:180px;">
+    <button type="button" onclick="muatDataLogLogin()" style="padding:8px 14px; background:#0d6efd; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">🔄 Refresh</button>
+    <button type="button" onclick="kembaliKeMenu()" style="padding:8px 14px; background:#6c757d; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">← Menu</button>
+  </div>
+  <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse; font-size:13px;">
+      <thead>
+        <tr style="background:#001f5b; color:#fff; text-align:left;">
+          <th style="padding:10px;">Tanggal</th>
+          <th style="padding:10px;">Jam</th>
+          <th style="padding:10px;">NRP</th>
+          <th style="padding:10px;">Nama</th>
+          <th style="padding:10px;">Status</th>
+          <th style="padding:10px;">Keterangan</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyLogLogin">
+        <tr><td colspan="6" style="text-align:center; padding:16px;">Memuat data log login...</td></tr>
+      </tbody>
     </table>
   </div>
 </div>
@@ -793,6 +817,7 @@ function generateNomorWOOffline() {
     document.getElementById("pageReport").style.display = "none";
     document.getElementById("pageApproval").style.display = "none";
     document.getElementById("pageHistory").style.display = "none";
+      if (document.getElementById("pageLogLogin")) document.getElementById("pageLogLogin").style.display = "none";
   }
 
   function tampilkanMenuSesuaiRole() {
@@ -2127,6 +2152,56 @@ async function kirimAntreanLogLogin() {
 
 // Otomatis kirim log login yang tertunda saat sinyal internet kembali nyala
 window.addEventListener("online", kirimAntreanLogLogin);
+function bukaHalamanLogLogin() {
+  var roleUser = (sessionStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (roleUser !== "ADMINISTRATOR") return;
+  document.getElementById("dashboardMenu").style.display = "none";
+  semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "98%";
+  }
+  document.getElementById("pageLogLogin").style.display = "block";
+  muatDataLogLogin();
+}
+
+function muatDataLogLogin() {
+  var tbody = document.getElementById("tbodyLogLogin");
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">Sedang mengambil data dari server...</td></tr>';
+
+  fetch(WEB_APP_URL + "?action=getLogLogin")
+    .then(function(res) { return res.json(); })
+    .then(function(res) {
+      if (res.status === "success" && res.data && res.data.length > 0) {
+        tbody.innerHTML = "";
+        res.data.forEach(function(row) {
+          var warnaStatus = (row[4] === "Berhasil") ? "#16a34a" : "#dc2626";
+          tbody.innerHTML += '<tr style="border-bottom:1px solid #eee;">' +
+            '<td style="padding:8px 10px; white-space:nowrap;">' + (row[0] || '-') + '</td>' +
+            '<td style="padding:8px 10px; white-space:nowrap;">' + (row[1] || '-') + '</td>' +
+            '<td style="padding:8px 10px; font-weight:bold;">' + (row[2] || '-') + '</td>' +
+            '<td style="padding:8px 10px;">' + (row[3] || '-') + '</td>' +
+            '<td style="padding:8px 10px; color:' + warnaStatus + '; font-weight:bold;">' + (row[4] || '-') + '</td>' +
+            '<td style="padding:8px 10px;">' + (row[5] || '-') + '</td>' +
+          '</tr>';
+        });
+      } else {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">Belum ada data riwayat login.</td></tr>';
+      }
+    })
+    .catch(function() {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:red;">Gagal memuat data. Pastikan perangkat online & Apps Script sudah di-deploy versi baru.</td></tr>';
+    });
+}
+
+function filterTabelLogLogin() {
+  var kata = document.getElementById("cariLogLogin").value.toLowerCase();
+  var baris = document.getElementById("tbodyLogLogin").getElementsByTagName("tr");
+  for (var i = 0; i < baris.length; i++) {
+    var teks = baris[i].textContent.toLowerCase();
+    baris[i].style.display = teks.indexOf(kata) > -1 ? "" : "none";
+  }
+}
 </script>
 </body>
 </html>
