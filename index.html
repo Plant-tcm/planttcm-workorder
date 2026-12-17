@@ -209,6 +209,10 @@
       <button type="button" onclick="exportSemuaCSV()" style="padding:12px 16px; background:#0f5132; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
         <span>📥 Export Semua Data ke CSV (Excel)</span><span>⬇</span>
       </button>
+            <button type="button" id="btnAdminLogLogin" onclick="window.open('MASUKKAN_URL_TAB_LOG_LOGIN_ANDA', '_blank')" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
+        <span>📋 Log Login (Administrator)</span><span>↗</span>
+      </button>
+
     </div>
     <div style="text-align:center; margin-top:22px; font-size:12px; color:#888; font-style:italic;">Versi Offline by PLANT</div>
   </div>
@@ -799,6 +803,10 @@ function generateNomorWOOffline() {
     document.getElementById("displayUserName").textContent = nama;
     document.getElementById("displayUserRole").textContent = section;
     document.getElementById("menuApproval").style.opacity = (role === "USER") ? "0.75" : "1";
+  var btnLog = document.getElementById("btnAdminLogLogin");
+  if (btnLog) {
+    btnLog.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
+  }
 
     semuaHalamanSembunyi();
     document.getElementById("dashboardMenu").style.display = "flex";
