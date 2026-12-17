@@ -383,39 +383,50 @@
       <option value="APPROVED">APPROVED</option>
       <option value="REJECTED">REJECTED</option>
     </select>
-          <select id="filterBulanHistory" onchange="halamanHistoryAktif=1; renderTabelHistory()" style="flex:1; min-width:140px; padding:8px; border:1px solid #ccc; border-radius:6px;">
-        <option value="">Semua Bulan</option>
-      </select>
-    <button type="button" onclick="exportSemuaCSV()" style="background:#198754; color:#fff; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer;">Export CSV</button>
+    <select id="filterBulanHistory" onchange="halamanHistoryAktif=1; renderTabelHistory()" style="flex:1; min-width:140px; padding:8px; border:1px solid #ccc; border-radius:6px;">
+      <option value="">Semua Bulan</option>
+    </select>
+    <button type="button" onclick="cetakWOTerpilih()" style="background:#dc2626; color:#fff; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer; white-space:nowrap;">📄 Download PDF</button>
+    <button type="button" onclick="exportSemuaCSV()" style="background:#198754; color:#fff; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer; white-space:nowrap;">Export CSV</button>
   </div>
   <div class="table-wrap">
     <table>
-<thead><tr><th>No. WO</th><th>Tanggal</th><th>Unit / Lokasi</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Status</th><th>Cetak / Hapus</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
-        <tbody id="tbodyHistory"></tbody>
-      </table>
+      <thead>
+        <tr>
+          <th style="text-align:center; width:40px;">
+            <label style="display:inline-flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; font-size:10px; margin:0;">
+              <input type="checkbox" id="chkPilihSemuaHistory" onclick="togglePilihSemuaHistory(this)" style="width:15px; height:15px; cursor:pointer; margin:0;">
+              <span>Pilih</span>
+            </label>
+          </th>
+          <th>No. WO</th><th>Tanggal</th><th>Unit / Lokasi</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Status</th><th>Cetak / Hapus</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyHistory"></tbody>
+    </table>
+  </div>
+  <div id="paginationHistory" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:10px; border-top:1px solid #eee; font-size:13px; color:#555;">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span id="infoHalamanHistory" style="white-space:nowrap;">Menampilkan 0 - 0 dari 0 data</span>
+      <span style="color:#ccc;">|</span>
+      <div style="display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+        <span>Tampilkan:</span>
+        <select id="pilihBatasBarisHistory" onchange="ubahBatasBarisHistory(this.value)" style="width:auto !important; min-width:95px; margin:0; padding:5px 8px; border:1px solid #ccc; border-radius:5px; font-size:12px; background:#fff; cursor:pointer;">
+          <option value="10" selected>10 baris</option>
+          <option value="20">20 baris</option>
+          <option value="50">50 baris</option>
+          <option value="100">100 baris</option>
+          <option value="1000">1000 baris</option>
+        </select>
+      </div>
     </div>
-    <div id="paginationHistory" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:10px; border-top:1px solid #eee; font-size:13px; color:#555;">
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <span id="infoHalamanHistory" style="white-space:nowrap;">Menampilkan 0 - 0 dari 0 data</span>
-        <span style="color:#ccc;">|</span>
-        <div style="display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
-          <span>Tampilkan:</span>
-          <select id="pilihBatasBarisHistory" onchange="ubahBatasBarisHistory(this.value)" style="width:auto !important; min-width:95px; margin:0; padding:5px 8px; border:1px solid #ccc; border-radius:5px; font-size:12px; background:#fff; cursor:pointer;">
-            <option value="10" selected>10 baris</option>
-            <option value="20">20 baris</option>
-            <option value="50">50 baris</option>
-            <option value="100">100 baris</option>
-            <option value="1000">1000 baris</option>
-          </select>
-        </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
-        <button type="button" id="btnPrevHistory" onclick="gantiHalamanHistory(-1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">← Sebelumnya</button>
-        <span id="nomorHalamanHistory" style="padding:0 8px; font-weight:bold; color:#001f5b; white-space:nowrap;">Hal. 1 / 1</span>
-        <button type="button" id="btnNextHistory" onclick="gantiHalamanHistory(1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">Berikutnya →</button>
-      </div>
+    <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
+      <button type="button" id="btnPrevHistory" onclick="gantiHalamanHistory(-1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">← Sebelumnya</button>
+      <span id="nomorHalamanHistory" style="padding:0 8px; font-weight:bold; color:#001f5b; white-space:nowrap;">Hal. 1 / 1</span>
+      <button type="button" id="btnNextHistory" onclick="gantiHalamanHistory(1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">Berikutnya →</button>
     </div>
   </div>
+</div>
 <div id="modalApproveBox" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10001; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
   <div style="background:#fff; padding:20px; border-radius:10px; max-width:340px; width:100%; text-align:center;">
     <h3 style="margin:0 0 8px; color:#001f5b;">Pengesahan Approval</h3>
@@ -1683,12 +1694,15 @@ function formatNamaBulan(kode) {
   if (btnNext) { btnNext.disabled = (halamanHistoryAktif >= totalHalaman); btnNext.style.opacity = (halamanHistoryAktif >= totalHalaman) ? "0.5" : "1"; }
 
   tbody.innerHTML = "";
-  if (!listTampil.length) {
-    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Belum ada data riwayat pada filter ini.</td></tr>';
-    return;
-  }
+if (!listTampil.length) {
+  tbody.innerHTML = '<tr><td colspan="18" style="text-align:center; padding:16px;">Belum ada data riwayat pada filter ini.</td></tr>';
+  return;
+}
 
-  listTampil.forEach(function(w) {
+var chkAll = document.getElementById("chkPilihSemuaHistory");
+if (chkAll) chkAll.checked = false;
+
+listTampil.forEach(function(w) {
 
       var cls = w.statusApproval === "APPROVED" ? "st-approved" : (w.statusApproval === "REJECTED" ? "st-rejected" : "st-pending");
       var fotoHtml = "-";
@@ -1708,6 +1722,7 @@ var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRAT
     : '';
 
       tbody.innerHTML += '<tr>' +
+        '<td style="text-align:center;"><input type="checkbox" class="chk-wo-history" value="' + w.id + '" onclick="cekStatusPilihSemuaHistory()" style="width:15px; height:15px; cursor:pointer;"></td>' +
         '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
         '<td style="white-space:nowrap;">' + formatTanggalDdMmmYy(w.tanggal) + '</td>' +
         '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '</td>' +
@@ -1892,7 +1907,132 @@ function formatGambarTTD(src, namaKey) {
     }
   }
 }
+function togglePilihSemuaHistory(sumber) {
+  var semuaChk = document.querySelectorAll(".chk-wo-history");
+  for (var i = 0; i < semuaChk.length; i++) {
+    semuaChk[i].checked = sumber.checked;
+  }
+}
 
+function cekStatusPilihSemuaHistory() {
+  var semuaChk = document.querySelectorAll(".chk-wo-history");
+  var chkAll = document.getElementById("chkPilihSemuaHistory");
+  if (!chkAll || !semuaChk.length) return;
+  var tercentang = 0;
+  for (var i = 0; i < semuaChk.length; i++) {
+    if (semuaChk[i].checked) tercentang++;
+  }
+  chkAll.checked = (tercentang === semuaChk.length);
+}
+
+function cetakWOTerpilih() {
+  var tercentang = document.querySelectorAll(".chk-wo-history:checked");
+  if (!tercentang.length) {
+    alert("Centang minimal 1 Work Order yang ingin di-download PDF terlebih dahulu!");
+    return;
+  }
+
+  var daftarId = [];
+  for (var i = 0; i < tercentang.length; i++) {
+    daftarId.push(String(tercentang[i].value));
+  }
+
+  var semuaWO = ambilSemuaWO();
+  var woDipilih = semuaWO.filter(function(w) {
+    return daftarId.indexOf(String(w.id)) !== -1;
+  });
+
+  if (!woDipilih.length) return;
+
+  var area = document.getElementById("areaPrint");
+  var gabunganHtml = "";
+
+  woDipilih.forEach(function(w, idx) {
+    var srcTTD1 = formatGambarTTD(w.ttd1, w.nama1);
+    var srcTTD2 = formatGambarTTD(w.ttd2, w.nama2);
+
+    var ttd1Html = srcTTD1
+      ? '<img src="' + srcTTD1 + '" style="width:90px; height:90px; border:1px solid #000; display:block; margin:5px auto; object-fit:contain;">'
+      : '<div style="width:90px; height:90px; border:1px dashed #ccc; margin:5px auto;"></div>';
+
+    var ttd2Html = srcTTD2
+      ? '<img src="' + srcTTD2 + '" style="width:90px; height:90px; border:1px solid #000; display:block; margin:5px auto; object-fit:contain;">'
+      : '<div style="width:90px; height:90px; border:1px dashed #ccc; margin:5px auto;"></div>';
+
+    var lampiranFoto = "";
+    if (w.fotoList && w.fotoList.length) {
+      lampiranFoto = '<div style="margin-top:12px; border-top:1px solid #000; padding-top:8px;"><strong>Dokumentasi Foto Pekerjaan:</strong><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">';
+      w.fotoList.forEach(function(f) {
+        var urlGambar = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
+        if (urlGambar) {
+          lampiranFoto += '<img src="' + urlGambar + '" style="width:130px; height:130px; object-fit:cover; border:1px solid #000;">';
+        }
+      });
+      lampiranFoto += '</div></div>';
+    }
+
+    var pageBreak = (idx < woDipilih.length - 1) ? "page-break-after: always; margin-bottom: 24px;" : "";
+
+    gabunganHtml +=
+      '<div style="border:2px solid #000; padding:16px; font-family:Arial,sans-serif; background:#fff; color:#000; ' + pageBreak + '">' +
+        '<h3 style="margin:0; text-align:center;">PT PRIMA JAYA PERSADA NUSANTARA</h3>' +
+        '<div style="text-align:center; font-size:11px; margin-bottom:12px;">WORK ORDER &nbsp;|&nbsp; Reg. No: PJPN/PLT/TCM/FR/2025/001</div>' +
+        '<table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:12px;">' +
+          '<tr><td style="border:1px solid #000; padding:5px;"><strong>No. WO:</strong> ' + w.nomorWO + '</td><td style="border:1px solid #000; padding:5px;"><strong>Tanggal:</strong> ' + formatTglIndo(w.tanggal) + '</td><td style="border:1px solid #000; padding:5px;"><strong>Shift:</strong> ' + w.shift + '</td></tr>' +
+          '<tr><td style="border:1px solid #000; padding:5px;"><strong>Unit:</strong> ' + w.nomorUnit + '</td><td style="border:1px solid #000; padding:5px;"><strong>Lokasi:</strong> ' + w.lokasi + '</td><td style="border:1px solid #000; padding:5px;"><strong>HM:</strong> ' + w.hmUnit + '</td></tr>' +
+          '<tr><td style="border:1px solid #000; padding:5px;"><strong>Jam BD:</strong> ' + rapikanJamCetak(w.jamBD) + '</td><td style="border:1px solid #000; padding:5px;"><strong>Jam Start:</strong> ' + rapikanJamCetak(w.jamStart) + '</td><td style="border:1px solid #000; padding:5px;"><strong>Jam RFU:</strong> ' + rapikanJamCetak(w.jamRFU) + ' (' + w.statusUnit + ')</td></tr>' +
+        '</table>' +
+        '<div style="font-size:12px; margin-bottom:6px;"><strong>Component:</strong> ' + w.component + ' | <strong>Type:</strong> ' + w.typeBreakdown + ' (' + w.actionType + ')</div>' +
+        '<div style="font-size:12px; margin-bottom:6px;"><strong>Man Power:</strong> ' + (w.manPower || '-') + '</div>' +
+        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:6px;"><strong>Problem Unit:</strong><br>' + (w.problemUnit || '-') + '</div>' +
+        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:6px;"><strong>Detail Action:</strong><br>' + (w.detailAction || '-') + '</div>' +
+        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:6px;"><strong>Part Replacement:</strong><br>' + (w.partReplacement || '-') + '</div>' +
+        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:12px;"><strong>Plan Backlog:</strong><br>' + (w.planBacklog || '-') + '</div>' +
+        '<div style="display:flex; justify-content:space-around; text-align:center; font-size:12px; margin-top:14px;">' +
+          '<div><div>Dilakukan oleh,</div>' + ttd1Html + '<div><strong>' + w.nama1 + '</strong><br>' + w.jabatan1 + '</div></div>' +
+          '<div><div>Disetujui oleh (' + w.statusApproval + '),</div>' + ttd2Html + '<div><strong>' + (w.nama2 || '...................') + '</strong><br>' + (w.jabatan2 || 'Group Leader') + '</div></div>' +
+        '</div>' +
+        lampiranFoto +
+      '</div>';
+  });
+
+  area.innerHTML = gabunganHtml;
+  area.style.display = "block";
+
+  var imgs = area.getElementsByTagName("img");
+  var totalImg = imgs.length;
+  var selesaiImg = 0;
+  var sudahPrint = false;
+
+  function jalankanPrintMassal() {
+    if (sudahPrint) return;
+    sudahPrint = true;
+    window.print();
+    area.style.display = "none";
+  }
+
+  if (totalImg === 0) {
+    setTimeout(jalankanPrintMassal, 300);
+  } else {
+    for (var j = 0; j < totalImg; j++) {
+      if (imgs[j].complete && imgs[j].naturalHeight !== 0) {
+        selesaiImg++;
+      } else {
+        imgs[j].onload = imgs[j].onerror = function() {
+          selesaiImg++;
+          if (selesaiImg >= totalImg) {
+            setTimeout(jalankanPrintMassal, 300);
+          }
+        };
+      }
+    }
+    if (selesaiImg >= totalImg) {
+      setTimeout(jalankanPrintMassal, 300);
+    } else {
+      setTimeout(jalankanPrintMassal, 3000);
+    }
+  }
+}
 function exportSemuaCSV() {
     var list = ambilSemuaWO();
     if (!list.length) return alert("Belum ada data Work Order untuk di-export!");
