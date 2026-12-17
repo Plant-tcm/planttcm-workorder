@@ -2161,6 +2161,20 @@ async function kirimAntreanLogLogin() {
     console.error("Gagal kirim log login:", e);
   }
 }
+window.addEventListener("online", kirimAntreanLogLogin);
+
+function bukaHalamanLogLogin() {
+  var roleUser = (sessionStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (roleUser !== "ADMINISTRATOR") return;
+  document.getElementById("dashboardMenu").style.display = "none";
+  semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "98%";
+  }
+  document.getElementById("pageLogLogin").style.display = "block";
+  muatDataLogLogin();
+}
 
 var semuaDataLogLogin = [];
 var hasilFilterLogLogin = [];
