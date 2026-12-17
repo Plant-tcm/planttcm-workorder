@@ -327,7 +327,7 @@
       <div id="tabSectionApproval" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
   <div class="table-wrap">
     <table>
-<thead><tr><th>No. WO & Tgl</th><th>Unit & Lokasi</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Aksi Approval</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
+<thead><tr><th>No. WO & Tgl</th><th>Unit & Lokasi</th><th>HM</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Aksi Approval</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
       <tbody id="tbodyApproval"></tbody>
     </table>
   </div>
@@ -399,7 +399,7 @@
               <span>Pilih</span>
             </label>
           </th>
-          <th>No. WO</th><th>Tanggal</th><th>Unit / Lokasi</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Status</th><th>Cetak / Hapus</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th>
+          <th>No. WO</th><th>Tanggal</th><th>Unit / Lokasi</th><th>HM</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Status</th><th>Cetak / Hapus</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th>
         </tr>
       </thead>
       <tbody id="tbodyHistory"></tbody>
@@ -420,6 +420,13 @@
         </select>
       </div>
     </div>
+    <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
+      <button type="button" id="btnPrevHistory" onclick="gantiHalamanHistory(-1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">← Sebelumnya</button>
+      <span id="nomorHalamanHistory" style="padding:0 8px; font-weight:bold; color:#001f5b; white-space:nowrap;">Hal. 1 / 1</span>
+      <button type="button" id="btnNextHistory" onclick="gantiHalamanHistory(1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">Berikutnya →</button>
+    </div>
+  </div>
+</div>
     <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
       <button type="button" id="btnPrevHistory" onclick="gantiHalamanHistory(-1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">← Sebelumnya</button>
       <span id="nomorHalamanHistory" style="padding:0 8px; font-weight:bold; color:#001f5b; white-space:nowrap;">Hal. 1 / 1</span>
@@ -1330,6 +1337,7 @@ var isRoleAll = (roleUser !== "USER" && roleUser !== "");
     tbody.innerHTML += '<tr>' +
       '<td><strong>' + w.nomorWO + '</strong><br>' + formatTanggalDdMmmYy(w.tanggal) + ' (' + w.shift + ')</td>' +
       '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '<br>Status: ' + w.statusUnit + '</td>' +
+      '<td style="white-space:nowrap;"><strong>' + (w.hmUnit || '-') + '</strong></td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
@@ -1725,6 +1733,7 @@ var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRAT
         '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
         '<td style="white-space:nowrap;">' + formatTanggalDdMmmYy(w.tanggal) + '</td>' +
         '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '</td>' +
+        '<td style="white-space:nowrap;"><strong>' + (w.hmUnit || '-') + '</strong></td>' +
         '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
         '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
         '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
