@@ -489,15 +489,15 @@
     setBatasTanggalHariIni();
     generateNomorWOOffline();
 
-    var isLoggedIn = sessionStorage.getItem("user_logged_in");
-    var nama = sessionStorage.getItem("user_name");
-    var role = sessionStorage.getItem("user_role");
+    var isLoggedIn = localStorage.getItem("user_logged_in");
+    var nama = localStorage.getItem("user_name");
+    var role = localStorage.getItem("user_role");
 
     if (isLoggedIn === "true" && nama && role) {
       document.getElementById("loginOverlay").style.display = "none";
       tampilkanMenuSesuaiRole();
     } else {
-      sessionStorage.clear();
+      localStorage.clear();
       document.getElementById("loginOverlay").style.display = "flex";
     }
   });
@@ -775,51 +775,49 @@ function generateNomorWOOffline() {
       if (btn) btn.innerText = "👁️";
     }
   }
+function prosesLogin() {
+  var u = document.getElementById("inputUsername").value.trim().toLowerCase();
+  var p = document.getElementById("inputPassword").value.trim();
+  var errDiv = document.getElementById("loginError");
 
-  function prosesLogin() {
-    var u = document.getElementById("inputUsername").value.trim().toLowerCase();
-    var p = document.getElementById("inputPassword").value.trim();
-    var errDiv = document.getElementById("loginError");
+  if (!u || !p) {
+    errDiv.textContent = "Username dan password wajib diisi!";
+    errDiv.style.display = "block";
+    return;
+  }
 
-    if (!u || !p) {
-      errDiv.textContent = "Username dan password wajib diisi!";
-      errDiv.style.display = "block";
-      return;
-    }
+  var cocok = DAFTAR_USER_OFFLINE.find(function(acc) {
+    return acc.user.toLowerCase() === u && acc.pass === p;
+  });
 
-    var cocok = DAFTAR_USER_OFFLINE.find(function(acc) {
-      return acc.user.toLowerCase() === u && acc.pass === p;
-    });
+  if (cocok) {
+    errDiv.style.display = "none";
 
-    if (cocok) {
-      errDiv.style.display = "none";
-      sessionStorage.setItem("user_logged_in", "true");
-      sessionStorage.setItem("user_name", cocok.nama);
-      sessionStorage.setItem("user_role", cocok.role);
-      sessionStorage.setItem("user_section", cocok.section);
-      document.getElementById("loginOverlay").style.display = "none";
-      tampilkanMenuSesuaiRole();
-      catatLogLoginWeb(cocok.user, cocok.nama, "Berhasil"); // <-- TAMBAHKAN BARIS INI
+    // UBAH localStorage MENJADI localStorage DI SINI:
+    localStorage.setItem("user_logged_in", "true");
+    localStorage.setItem("user_name", cocok.nama);
+    localStorage.setItem("user_role", cocok.role);
+    localStorage.setItem("user_section", cocok.section);
 
-  // Auto-sync otomatis saat login berhasil (jika terhubung internet)
-  // if (navigator.onLine && typeof sinkronDataDariSheet === 'function') {
-  //   sinkronDataDariSheet(true);
-  // }
+    document.getElementById("loginOverlay").style.display = "none";
+    tampilkanMenuSesuaiRole();
+    catatLogLoginWeb(cocok.user, cocok.nama, "Berhasil");
 
-        // Auto-sync latar belakang setiap 20 menit saat online (tanpa pop-up)
-        if (!window.timerAutoSync20Menit) {
-          window.timerAutoSync20Menit = setInterval(function() {
-            if (navigator.onLine && sessionStorage.getItem("user_logged_in") === "true" && typeof sinkronDataDariSheet === 'function') {
-              sinkronDataDariSheet(false);
-            }
-          }, 20 * 60 * 1000);
+    // Auto-sync latar belakang setiap 20 menit saat online (tanpa pop-up)
+    if (!window.timerAutoSync20Menit) {
+      window.timerAutoSync20Menit = setInterval(function() {
+        // UBAH JUGA PENGECEKAN DI SINI MENJADI localStorage:
+        if (navigator.onLine && localStorage.getItem("user_logged_in") === "true" && typeof sinkronDataDariSheet === 'function') {
+          sinkronDataDariSheet(false);
         }
-
-      } else {
-        errDiv.textContent = "Username atau password salah! (Coba: hubungi administrator)";
-        errDiv.style.display = "block";
-      }
+      }, 20 * 60 * 1000);
     }
+
+  } else {
+    errDiv.textContent = "Username atau password salah! (Coba: hubungi administrator)";
+    errDiv.style.display = "block";
+  }
+}
 
     // Aktifkan tombol Enter pada kolom username & password login
     ['inputUsername', 'inputPassword'].forEach(function(id) {
@@ -833,14 +831,19 @@ function generateNomorWOOffline() {
         });
       }
     });
-  function prosesLogout() {
-    sessionStorage.clear();
-    document.getElementById("inputUsername").value = "";
-    document.getElementById("inputPassword").value = "";
-    document.getElementById("dashboardMenu").style.display = "none";
-    semuaHalamanSembunyi();
-    document.getElementById("loginOverlay").style.display = "flex";
-  }
+function prosesLogout() {
+  // Hapus hanya data sesi login (jangan pakai localStorage.clear agar data WO offline aman)
+  localStorage.removeItem("user_logged_in");
+  localStorage.removeItem("user_name");
+  localStorage.removeItem("user_role");
+  localStorage.removeItem("user_section");
+
+  document.getElementById("inputUsername").value = "";
+  document.getElementById("inputPassword").value = "";
+  document.getElementById("dashboardMenu").style.display = "none";
+  semuaHalamanSembunyi();
+  document.getElementById("loginOverlay").style.display = "flex";
+}
 
   function semuaHalamanSembunyi() {
     document.getElementById("navAtas").style.display = "none";
@@ -851,9 +854,9 @@ function generateNomorWOOffline() {
   }
 
   function tampilkanMenuSesuaiRole() {
-    var nama = sessionStorage.getItem("user_name") || "-";
-    var role = (sessionStorage.getItem("user_role") || "USER").toUpperCase().trim();
-    var section = sessionStorage.getItem("user_section") || "-";
+    var nama = localStorage.getItem("user_name") || "-";
+    var role = (localStorage.getItem("user_role") || "USER").toUpperCase().trim();
+    var section = localStorage.getItem("user_section") || "-";
 
     document.getElementById("displayUserName").textContent = nama;
     document.getElementById("displayUserRole").textContent = section;
@@ -881,14 +884,14 @@ function bukaFormReport() {
 }
 
 function isiPengesahanLogin() {
-  var namaLogin = sessionStorage.getItem("user_name") || "";
-  var jabatanLogin = sessionStorage.getItem("user_section") || "";
+  var namaLogin = localStorage.getItem("user_name") || "";
+  var jabatanLogin = localStorage.getItem("user_section") || "";
   if (document.getElementById("nama1")) document.getElementById("nama1").value = namaLogin;
   if (document.getElementById("jabatan1")) document.getElementById("jabatan1").value = jabatanLogin;
 }
 
 function cekAksesApproval() {
-  var roleUser = (sessionStorage.getItem("user_role") || "").trim().toUpperCase();
+  var roleUser = (localStorage.getItem("user_role") || "").trim().toUpperCase();
   if (roleUser === "USER") {
     document.getElementById("modalAkses").style.display = "flex";
     return;
@@ -1328,7 +1331,7 @@ function formatMekanikBerbaris(w) {
     }
 
     var mp = ambilArrayMekanik(w);
-var roleUser = (sessionStorage.getItem("user_role") || "USER").trim().toUpperCase();
+var roleUser = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
 var isRoleAll = (roleUser !== "USER" && roleUser !== "");
     var btnEditHtml = isRoleAll
       ? ' <button class="btn-mini" style="background:#f59e0b; color:#fff;" onclick="editWODariApproval(' + w.id + ')">Edit</button>'
@@ -1477,7 +1480,7 @@ function editWODariApproval(id) {
   function bukaModalApprove(id) {
     idSedangDiApprove = id;
     hapusTTDApproval();
-    var namaLogin = sessionStorage.getItem("user_name") || "";
+    var namaLogin = localStorage.getItem("user_name") || "";
     var ketemu = (typeof DATA_APPROVER !== "undefined")
       ? DATA_APPROVER.find(function(a) { return a.nama.toLowerCase() === namaLogin.toLowerCase(); })
       : null;
@@ -1485,7 +1488,7 @@ function editWODariApproval(id) {
     document.getElementById("namaApprover").value = namaLogin;
     document.getElementById("jabatanApprover").value = ketemu
       ? ketemu.jabatan
-      : (sessionStorage.getItem("user_section") || "Group Leader");
+      : (localStorage.getItem("user_section") || "Group Leader");
     document.getElementById("modalApproveBox").style.display = "flex";
   }
 
@@ -1622,7 +1625,7 @@ function formatNamaBulan(kode) {
     var tabBox = document.getElementById("tabSectionHistory");
     var q = document.getElementById("cariHistory").value.toLowerCase();
     var st = document.getElementById("filterStatusHistory").value;
-    var roleUser = (sessionStorage.getItem("user_role") || "USER").trim().toUpperCase();
+    var roleUser = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
 
     var semuaWO = ambilSemuaWO();
 
@@ -1755,7 +1758,7 @@ var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRAT
   }
 
   function hapusWO(id) {
-    var roleUser = (sessionStorage.getItem("user_role") || "USER").trim().toUpperCase();
+    var roleUser = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
     if (roleUser === "USER") {
       alert("Anda tidak memiliki akses untuk menghapus riwayat Work Order (Hanya GL up).");
       return;
@@ -2326,7 +2329,7 @@ async function kirimAntreanLogLogin() {
 window.addEventListener("online", kirimAntreanLogLogin);
 
 function bukaHalamanLogLogin() {
-  var roleUser = (sessionStorage.getItem("user_role") || "").trim().toUpperCase();
+  var roleUser = (localStorage.getItem("user_role") || "").trim().toUpperCase();
   if (roleUser !== "ADMINISTRATOR") return;
   document.getElementById("dashboardMenu").style.display = "none";
   semuaHalamanSembunyi();
