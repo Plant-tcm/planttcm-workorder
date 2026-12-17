@@ -739,8 +739,9 @@ function generateNomorWOOffline() {
       sessionStorage.setItem("user_name", cocok.nama);
       sessionStorage.setItem("user_role", cocok.role);
       sessionStorage.setItem("user_section", cocok.section);
-        document.getElementById("loginOverlay").style.display = "none";
-        tampilkanMenuSesuaiRole();
+      document.getElementById("loginOverlay").style.display = "none";
+      tampilkanMenuSesuaiRole();
+      catatLogLoginWeb(cocok.user, cocok.nama, "Berhasil"); // <-- TAMBAHKAN BARIS INI
 
   // Auto-sync otomatis saat login berhasil (jika terhubung internet)
   // if (navigator.onLine && typeof sinkronDataDariSheet === 'function') {
@@ -2047,6 +2048,68 @@ function ambilArrayMekanik(w) {
         .catch((err) => console.error('Gagal pasang offline:', err));
     });
   }
+// ==========================================
+// FUNGSI PENCATAT LOG LOGIN (ONLINE & OFFLINE)
+// ==========================================
+function catatLogLoginWeb(nrp, nama, statusLogin) {
+  var sekarang = new Date();
+  var tanggal = sekarang.toLocaleDateString("id-ID", {
+    timeZone: "Asia/Makassar", day: "2-digit", month: "2-digit", year: "numeric"
+  });
+  var jam = sekarang.toLocaleTimeString("id-ID", {
+    timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  }).replace(/\./g, ":");
+
+  var payload = {
+    action: "log_login",
+    tanggal: tanggal,
+    jam: jam,
+    username: nrp,
+    nama: nama,
+    status: statusLogin,
+    keterangan: navigator.onLine ? "Online" : "Offline (Tersimpan Lokal)"
+  };
+
+  var antrean = JSON.parse(localStorage.getItem("offline_login_logs") || "[]");
+  antrean.push(payload);
+  localStorage.setItem("offline_login_logs", JSON.stringify(antrean));
+
+  if (navigator.onLine) {
+    kirimAntreanLogLogin();
+  }
+}
+
+async function kirimAntreanLogLogin() {
+  var antrean = JSON.parse(localStorage.getItem("offline_login_logs") || "[]");
+  if (antrean.length === 0 || !navigator.onLine) return;
+
+  // Otomatis mendeteksi variabel URL Web App yang sudah ada di skrip Anda
+  var targetUrl = typeof SCRIPT_URL !== 'undefined' ? SCRIPT_URL : 
+                  (typeof API_URL !== 'undefined' ? API_URL : 
+                  (typeof WEB_APP_URL !== 'undefined' ? WEB_APP_URL : ""));
+                  
+  if (!targetUrl) {
+    console.warn("URL Web App tidak ditemukan untuk kirim log login.");
+    return;
+  }
+
+  try {
+    for (var i = 0; i < antrean.length; i++) {
+      await fetch(targetUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(antrean[i])
+      });
+    }
+    localStorage.removeItem("offline_login_logs");
+  } catch (e) {
+    console.error("Gagal kirim log login:", e);
+  }
+}
+
+// Otomatis kirim log login yang tertunda saat sinyal internet kembali nyala
+window.addEventListener("online", kirimAntreanLogLogin);
 </script>
 </body>
 </html>
