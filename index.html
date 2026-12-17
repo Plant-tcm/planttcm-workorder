@@ -332,32 +332,44 @@
     </table>
   </div>
 </div>
-  <div id="pageLogLogin" class="box" style="display:none;">
-  <h2>HISTORY LOG LOGIN PENGGUNA</h2>
-  <div class="sub">Riwayat aktivitas login pengguna dari Google Sheets (Khusus Administrator)</div>
-  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-    <input type="text" id="cariLogLogin" oninput="filterTabelLogLogin()" placeholder="Cari NRP, Nama, Tanggal, Status..." style="flex:2; min-width:180px;">
-    <button type="button" onclick="muatDataLogLogin()" style="padding:8px 14px; background:#0d6efd; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">🔄 Refresh</button>
-    <button type="button" onclick="kembaliKeMenu()" style="padding:8px 14px; background:#6c757d; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">← Menu</button>
+<div id="pageLogLogin" class="box" style="display:none; max-width:960px; margin:20px auto; padding:24px;">
+  <div style="text-align:center; margin-bottom:18px;">
+    <h2 style="margin:0 0 4px 0; color:#001f5b; letter-spacing:0.5px;">HISTORY LOG LOGIN PENGGUNA</h2>
+    <div class="sub" style="color:#64748b; font-size:13px;">Riwayat aktivitas login pengguna (Khusus Administrator)</div>
   </div>
-  <div style="overflow-x:auto;">
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+    <input type="text" id="cariLogLogin" oninput="resetDanFilterLogLogin()" placeholder="🔍 Cari NRP, Nama, Tanggal, Status..." style="flex:1; min-width:220px; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+    <button type="button" onclick="muatDataLogLogin()" style="padding:10px 16px; background:#0d6efd; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:bold; cursor:pointer; display:flex; align-items:center; gap:6px;">
+      <span>🔄</span><span>Refresh</span>
+    </button>
+  </div>
+
+  <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:8px;">
     <table style="width:100%; border-collapse:collapse; font-size:13px;">
       <thead>
         <tr style="background:#001f5b; color:#fff; text-align:left;">
-          <th style="padding:10px;">Tanggal</th>
-          <th style="padding:10px;">Jam</th>
-          <th style="padding:10px;">NRP</th>
-          <th style="padding:10px;">Nama</th>
-          <th style="padding:10px;">Status</th>
-          <th style="padding:10px;">Keterangan</th>
+          <th style="padding:11px 12px; width:45px; text-align:center;">No</th>
+          <th style="padding:11px 12px;">Tanggal</th>
+          <th style="padding:11px 12px;">Jam</th>
+          <th style="padding:11px 12px;">NRP</th>
+          <th style="padding:11px 12px;">Nama</th>
+          <th style="padding:11px 12px;">Status</th>
+          <th style="padding:11px 12px;">Keterangan</th>
         </tr>
       </thead>
       <tbody id="tbodyLogLogin">
-        <tr><td colspan="6" style="text-align:center; padding:16px;">Memuat data log login...</td></tr>
+        <tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">Memuat data log login...</td></tr>
       </tbody>
     </table>
   </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; font-size:13px; color:#475569;">
+    <div id="infoHalamanLogLogin">Menampilkan 0 data</div>
+    <div id="paginationLogLogin" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+  </div>
 </div>
+
 
 <div id="pageHistory" class="box" style="display:none;">
   <h2>HISTORICAL WORK ORDER (OFFLINE)</h2>
@@ -2150,58 +2162,116 @@ async function kirimAntreanLogLogin() {
   }
 }
 
-// Otomatis kirim log login yang tertunda saat sinyal internet kembali nyala
-window.addEventListener("online", kirimAntreanLogLogin);
-function bukaHalamanLogLogin() {
-  var roleUser = (sessionStorage.getItem("user_role") || "").trim().toUpperCase();
-  if (roleUser !== "ADMINISTRATOR") return;
-  document.getElementById("dashboardMenu").style.display = "none";
-  semuaHalamanSembunyi();
-  if (document.getElementById("navAtas")) {
-    document.getElementById("navAtas").style.display = "flex";
-    document.getElementById("navAtas").style.maxWidth = "98%";
-  }
-  document.getElementById("pageLogLogin").style.display = "block";
-  muatDataLogLogin();
-}
+var semuaDataLogLogin = [];
+var hasilFilterLogLogin = [];
+var halamanLogLoginAktif = 1;
+var barisPerHalamanLog = 10;
 
 function muatDataLogLogin() {
   var tbody = document.getElementById("tbodyLogLogin");
-  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">Sedang mengambil data dari server...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">Sedang mengambil data dari server...</td></tr>';
 
   fetch(WEB_APP_URL + "?action=getLogLogin")
     .then(function(res) { return res.json(); })
     .then(function(res) {
-      if (res.status === "success" && res.data && res.data.length > 0) {
-        tbody.innerHTML = "";
-        res.data.forEach(function(row) {
-          var warnaStatus = (row[4] === "Berhasil") ? "#16a34a" : "#dc2626";
-          tbody.innerHTML += '<tr style="border-bottom:1px solid #eee;">' +
-            '<td style="padding:8px 10px; white-space:nowrap;">' + (row[0] || '-') + '</td>' +
-            '<td style="padding:8px 10px; white-space:nowrap;">' + (row[1] || '-') + '</td>' +
-            '<td style="padding:8px 10px; font-weight:bold;">' + (row[2] || '-') + '</td>' +
-            '<td style="padding:8px 10px;">' + (row[3] || '-') + '</td>' +
-            '<td style="padding:8px 10px; color:' + warnaStatus + '; font-weight:bold;">' + (row[4] || '-') + '</td>' +
-            '<td style="padding:8px 10px;">' + (row[5] || '-') + '</td>' +
-          '</tr>';
-        });
+      if (res.status === "success" && res.data) {
+        semuaDataLogLogin = res.data;
+        resetDanFilterLogLogin();
       } else {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">Belum ada data riwayat login.</td></tr>';
+        semuaDataLogLogin = [];
+        resetDanFilterLogLogin();
       }
     })
     .catch(function() {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:red;">Gagal memuat data. Pastikan perangkat online & Apps Script sudah di-deploy versi baru.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data. Pastikan perangkat online.</td></tr>';
     });
 }
 
-function filterTabelLogLogin() {
-  var kata = document.getElementById("cariLogLogin").value.toLowerCase();
-  var baris = document.getElementById("tbodyLogLogin").getElementsByTagName("tr");
-  for (var i = 0; i < baris.length; i++) {
-    var teks = baris[i].textContent.toLowerCase();
-    baris[i].style.display = teks.indexOf(kata) > -1 ? "" : "none";
+function resetDanFilterLogLogin() {
+  var kata = (document.getElementById("cariLogLogin").value || "").toLowerCase().trim();
+  hasilFilterLogLogin = semuaDataLogLogin.filter(function(row) {
+    if (!kata) return true;
+    return row.join(" ").toLowerCase().indexOf(kata) > -1;
+  });
+  halamanLogLoginAktif = 1;
+  renderTabelLogLogin();
+}
+
+function pindahHalamanLogLogin(hal) {
+  var totalHalaman = Math.ceil(hasilFilterLogLogin.length / barisPerHalamanLog) || 1;
+  if (hal < 1) hal = 1;
+  if (hal > totalHalaman) hal = totalHalaman;
+  halamanLogLoginAktif = hal;
+  renderTabelLogLogin();
+}
+
+function renderTabelLogLogin() {
+  var tbody = document.getElementById("tbodyLogLogin");
+  var infoEl = document.getElementById("infoHalamanLogLogin");
+  var pagEl = document.getElementById("paginationLogLogin");
+  var totalData = hasilFilterLogLogin.length;
+
+  if (totalData === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data riwayat login ditemukan.</td></tr>';
+    if (infoEl) infoEl.innerText = "Menampilkan 0 data";
+    if (pagEl) pagEl.innerHTML = "";
+    return;
+  }
+
+  var totalHalaman = Math.ceil(totalData / barisPerHalamanLog);
+  var mulai = (halamanLogLoginAktif - 1) * barisPerHalamanLog;
+  var akhir = Math.min(mulai + barisPerHalamanLog, totalData);
+  var potongan = hasilFilterLogLogin.slice(mulai, akhir);
+
+  tbody.innerHTML = "";
+  potongan.forEach(function(row, idx) {
+    var nomorUrut = mulai + idx + 1;
+    var isBerhasil = (row[4] === "Berhasil");
+    var badgeStyle = isBerhasil
+      ? "background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:12px; font-weight:bold; font-size:12px;"
+      : "background:#fee2e2; color:#b91c1c; padding:3px 10px; border-radius:12px; font-weight:bold; font-size:12px;";
+    var bgBaris = (idx % 2 === 1) ? "background:#f8fafc;" : "background:#ffffff;";
+
+    tbody.innerHTML += '<tr style="border-bottom:1px solid #e2e8f0; ' + bgBaris + '">' +
+      '<td style="padding:10px 12px; text-align:center; color:#64748b;">' + nomorUrut + '</td>' +
+      '<td style="padding:10px 12px; white-space:nowrap;">' + (row[0] || '-') + '</td>' +
+      '<td style="padding:10px 12px; white-space:nowrap;">' + (row[1] || '-') + '</td>' +
+      '<td style="padding:10px 12px; font-weight:bold; color:#0f172a;">' + (row[2] || '-') + '</td>' +
+      '<td style="padding:10px 12px;">' + (row[3] || '-') + '</td>' +
+      '<td style="padding:10px 12px;"><span style="' + badgeStyle + '">' + (row[4] || '-') + '</span></td>' +
+      '<td style="padding:10px 12px; color:#475569;">' + (row[5] || '-') + '</td>' +
+    '</tr>';
+  });
+
+  if (infoEl) {
+    infoEl.innerText = "Menampilkan " + (mulai + 1) + "–" + akhir + " dari " + totalData + " data";
+  }
+
+  if (pagEl) {
+    var htmlBtn = "";
+    var btnBase = "padding:6px 11px; border-radius:6px; border:1px solid #cbd5e1; font-size:12px; font-weight:bold; cursor:pointer;";
+
+    htmlBtn += '<button type="button" onclick="pindahHalamanLogLogin(' + (halamanLogLoginAktif - 1) + ')" ' +
+      (halamanLogLoginAktif === 1 ? 'disabled style="' + btnBase + ' background:#f1f5f9; color:#94a3b8; cursor:not-allowed;"' : 'style="' + btnBase + ' background:#fff; color:#334155;"') + '>‹</button>';
+
+    for (var p = 1; p <= totalHalaman; p++) {
+      if (p === 1 || p === totalHalaman || (p >= halamanLogLoginAktif - 2 && p <= halamanLogLoginAktif + 2)) {
+        var styleAktif = (p === halamanLogLoginAktif)
+          ? btnBase + " background:#001f5b; color:#fff; border-color:#001f5b;"
+          : btnBase + " background:#fff; color:#334155;";
+        htmlBtn += '<button type="button" onclick="pindahHalamanLogLogin(' + p + ')" style="' + styleAktif + '">' + p + '</button>';
+      } else if (p === halamanLogLoginAktif - 3 || p === halamanLogLoginAktif + 3) {
+        htmlBtn += '<span style="padding:6px 4px; color:#64748b;">...</span>';
+      }
+    }
+
+    htmlBtn += '<button type="button" onclick="pindahHalamanLogLogin(' + (halamanLogLoginAktif + 1) + ')" ' +
+      (halamanLogLoginAktif === totalHalaman ? 'disabled style="' + btnBase + ' background:#f1f5f9; color:#94a3b8; cursor:not-allowed;"' : 'style="' + btnBase + ' background:#fff; color:#334155;"') + '>›</button>';
+
+    pagEl.innerHTML = htmlBtn;
   }
 }
+
 </script>
 </body>
 </html>
