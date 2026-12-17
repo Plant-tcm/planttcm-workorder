@@ -1310,7 +1310,8 @@ function formatMekanikBerbaris(w) {
     }
 
     var mp = ambilArrayMekanik(w);
-    var isRoleAll = (sessionStorage.getItem("user_role") || "").toUpperCase() === "ALL";
+var roleUser = (sessionStorage.getItem("user_role") || "USER").trim().toUpperCase();
+var isRoleAll = (roleUser !== "USER" && roleUser !== "");
     var btnEditHtml = isRoleAll
       ? ' <button class="btn-mini" style="background:#f59e0b; color:#fff;" onclick="editWODariApproval(' + w.id + ')">Edit</button>'
       : '';
