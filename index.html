@@ -1720,9 +1720,8 @@ listTampil.forEach(function(w) {
 var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRATOR")
     ? ' <button class="btn mini" style="background:#dc3545;" onclick="hapusWO(\'' + w.id + '\')">Hapus</button>'
     : '';
-
       tbody.innerHTML += '<tr>' +
-        '<td style="text-align:center;"><input type="checkbox" class="chk-wo-history" value="' + w.id + '" onclick="cekStatusPilihSemuaHistory()" style="width:15px; height:15px; cursor:pointer;"></td>' +
+        '<td style="text-align:center;"><input type="checkbox" class="chk-wo-history" value="' + w.nomorWO + '" onclick="cekStatusPilihSemuaHistory()" style="width:15px; height:15px; cursor:pointer;"></td>' +
         '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
         '<td style="white-space:nowrap;">' + formatTanggalDdMmmYy(w.tanggal) + '</td>' +
         '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '</td>' +
@@ -1912,6 +1911,7 @@ function togglePilihSemuaHistory(sumber) {
   for (var i = 0; i < semuaChk.length; i++) {
     semuaChk[i].checked = sumber.checked;
   }
+  updateLabelTombolPDF();
 }
 
 function cekStatusPilihSemuaHistory() {
@@ -1923,6 +1923,15 @@ function cekStatusPilihSemuaHistory() {
     if (semuaChk[i].checked) tercentang++;
   }
   chkAll.checked = (tercentang === semuaChk.length);
+  updateLabelTombolPDF();
+}
+
+function updateLabelTombolPDF() {
+  var jml = document.querySelectorAll(".chk-wo-history:checked").length;
+  var btn = document.querySelector('button[onclick="cetakWOTerpilih()"]');
+  if (btn) {
+    btn.innerHTML = jml > 0 ? ("📄 Download PDF (" + jml + ")") : "📄 Download PDF";
+  }
 }
 
 function cetakWOTerpilih() {
@@ -1932,17 +1941,20 @@ function cetakWOTerpilih() {
     return;
   }
 
-  var daftarId = [];
+  var daftarNoWO = [];
   for (var i = 0; i < tercentang.length; i++) {
-    daftarId.push(String(tercentang[i].value));
+    daftarNoWO.push(String(tercentang[i].value).trim());
   }
 
   var semuaWO = ambilSemuaWO();
   var woDipilih = semuaWO.filter(function(w) {
-    return daftarId.indexOf(String(w.id)) !== -1;
+    return daftarNoWO.indexOf(String(w.nomorWO || "").trim()) !== -1;
   });
 
-  if (!woDipilih.length) return;
+  if (!woDipilih.length) {
+    alert("Data Work Order yang dipilih tidak ditemukan.");
+    return;
+  }
 
   var area = document.getElementById("areaPrint");
   var gabunganHtml = "";
