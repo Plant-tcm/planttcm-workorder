@@ -1431,21 +1431,25 @@ function editWODariApproval(id) {
     if (!namaApp) return alert("Nama approver wajib diisi!");
 
     var list = ambilSemuaWO();
-    var idx = list.findIndex(function(w) { return w.id === idSedangDiApprove; });
+    // Gunakan == (bukan ===) agar cocok meski tipe data string/number berbeda
+    var idx = list.findIndex(function(w) { return String(w.id) === String(idSedangDiApprove); });
     if (idx !== -1) {
       list[idx].statusApproval = "APPROVED";
       list[idx].nama2 = namaApp;
       list[idx].jabatan2 = jabApp;
-      list[idx].ttd2 = padApp.toDataURL('image/png');
-      list[idx].sudahSyncGS = false; // Tandai agar masuk antrean sync ke online
+      // Kompresi JPEG agar tidak memenuhi kuota localStorage
+      list[idx].ttd2 = padApp.toDataURL('image/jpeg', 0.7);
+      list[idx].sudahSyncGS = false;
       simpanSemuaWO(list);
-      updateBadgeBelumSync();        // Perbarui angka badge antrean sync
+      updateBadgeBelumSync();
+      muatNotifApproval(); // Langsung perbarui angka notif merah
+    } else {
+      alert("Gagal memperbarui status WO (ID tidak ditemukan).");
     }
     document.getElementById("modalApproveBox").style.display = "none";
     renderTabelApproval();
-    tampilkanModal("Approved!", "Work Order berhasil disetujui secara offline.", false);
+    tampilkanModal("Approved!", "Work Order berhasil disetujui.", false);
 
-    // Otomatis kirim ke Google Sheets jika perangkat sedang terhubung internet
     if (navigator.onLine) {
       kirimSemuaKeGoogleSheet(true);
     }
@@ -1454,15 +1458,15 @@ function editWODariApproval(id) {
   function rejectWO(id) {
     if (!confirm("Tolak (Reject) Work Order ini?")) return;
     var list = ambilSemuaWO();
-    var idx = list.findIndex(function(w) { return w.id === id; });
+    var idx = list.findIndex(function(w) { return String(w.id) === String(id); });
     if (idx !== -1) {
       list[idx].statusApproval = "REJECTED";
-      list[idx].sudahSyncGS = false; // Tandai agar masuk antrean sync ke online
+      list[idx].sudahSyncGS = false;
       simpanSemuaWO(list);
-      updateBadgeBelumSync();        // Perbarui angka badge antrean sync
+      updateBadgeBelumSync();
+      muatNotifApproval();
       renderTabelApproval();
 
-      // Otomatis kirim ke Google Sheets jika perangkat sedang terhubung internet
       if (navigator.onLine) {
         kirimSemuaKeGoogleSheet(true);
       }
@@ -1948,7 +1952,36 @@ function kirimSemuaKeGoogleSheet(otomatis) {
     sedangMengirimGS = false;
     if (btn) btn.style.opacity = "1";
     if (!otomatis) tutupLoadingSync();
-    if (res.status === "success") {
+if (res.status === "success") {
+    // Ambil ulang data TERBARU dari localStorage agar tidak menimpa approval lain
+    var dataTerbaru = ambilSemuaWO();
+
+    res.terkirim.forEach(function(item) {
+      var idx = dataTerbaru.findIndex(function(w) {
+        return (w.nomorWO && String(w.nomorWO).trim() === String(item.nomorResmi).trim()) ||
+               (w.id !== undefined && w.id !== null && String(w.id) === String(item.idLokal));
+      });
+      if (idx !== -1) {
+        dataTerbaru[idx].sudahSyncGS = true;
+        dataTerbaru[idx].nomorWO = item.nomorResmi;
+      }
+    });
+
+    simpanSemuaWO(dataTerbaru);
+    updateBadgeBelumSync();
+    if (typeof muatNotifApproval === "function") muatNotifApproval();
+    if (document.getElementById("pageApproval").style.display === "block") renderTabelApproval();
+    if (document.getElementById("pageHistory").style.display === "block") renderTabelHistory();
+
+    if (!otomatis) {
+      setTimeout(function() {
+        tampilkanModal("Sync Berhasil!", res.terkirim.length + " Work Order berhasil disinkronkan ke Google Sheets!", false);
+      }, 400);
+    }
+  } else {
+    tampilkanModal("Gagal Sync", "Gagal mengirim: " + res.message, false);
+  }
+
 
         res.terkirim.forEach(function(item) {
           var idx = semua.findIndex(function(w) {
