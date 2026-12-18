@@ -2483,12 +2483,15 @@ function kirimSemuaKeGoogleSheet(otomatis) {
 
   // JALUR KHUSUS IPHONE / SAFARI (Gunakan mode no-cors agar tidak diblokir redirect Google)
   if (isIOS) {
-    fetch(WEB_APP_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "uploadWO", list: satuData })
-    })
+  .catch(function(err) {
+    sedangMengirimGS = false;
+    if (btn) btn.style.opacity = "1";
+    if (!otomatis && typeof tutupLoadingSync === "function") tutupLoadingSync();
+    if (!otomatis) {
+      tampilkanModal("Koneksi Terputus", "Gagal terhubung ke server Google Sheets. Pastikan sinyal stabil & Apps Script sudah Deploy Versi Baru.", false);
+    }
+  });
+}
     .then(function() {
       sedangMengirimGS = false;
       if (btn) btn.style.opacity = "1";
