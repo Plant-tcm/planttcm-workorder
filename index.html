@@ -327,7 +327,8 @@
       <div id="tabSectionApproval" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
   <div class="table-wrap">
     <table>
-<thead><tr><th>No. WO & Tgl</th><th>Unit & Lokasi</th><th>HM</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Aksi Approval</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
+<thead><tr><th>No. WO & Tgl</th><th>Unit & Lokasi</th><th>HM</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th style="width:300px; min-width:300px; max-width:300px; white-space:normal;">Detail Action</th>
+<th>Aksi Approval</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
       <tbody id="tbodyApproval"></tbody>
     </table>
   </div>
@@ -413,7 +414,8 @@
               <span>Pilih</span>
             </label>
           </th>
-          <th>No. WO</th><th>Tanggal</th><th>Unit / Lokasi</th><th>HM</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th>Detail Action</th><th>Status</th><th>Cetak / Hapus</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th>
+          <th>No. WO</th><th>Tanggal</th><th>Unit / Lokasi</th><th>HM</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th style="width:300px; min-width:300px; max-width:300px; white-space:normal;">Detail Action</th>
+<th>Status</th><th>Cetak / Hapus</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th>
         </tr>
       </thead>
       <tbody id="tbodyHistory"></tbody>
@@ -1418,7 +1420,7 @@ var isRoleAll = (roleUser !== "USER" && roleUser !== "");
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
       '<td><strong>' + (w.component || '-') + '</strong></td>' +
       '<td>' + (w.problemUnit || '-') + '</td>' +
-      '<td>' + (w.detailAction || '-') + '</td>' +
+      '<td style="width:300px; min-width:300px; max-width:300px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">' + (w.detailAction || '-') + '</td>' +
       '<td style="white-space:nowrap;">' +
         '<button class="btn-mini" style="background:#198754;" onclick="bukaModalApprove(' + w.id + ')">Approve</button> ' +
         '<button class="btn-mini" style="background:#dc3545;" onclick="rejectWO(' + w.id + ')">Reject</button>' +
