@@ -2434,8 +2434,9 @@ function kirimSemuaKeGoogleSheet(otomatis) {
     if (!otomatis) alert("WEB_APP_URL belum diisi!");
     return;
   }
+  if (typeof sedangMengirimGS !== "undefined" && sedangMengirimGS) return;
 
-    var semua = ambilSemuaWO();
+  var semua = ambilSemuaWO();
   var antrean = semua.filter(function(w) { return !w.sudahSyncGS; });
   if (!antrean.length) {
     if (!otomatis) alert("Semua data Work Order sudah terkirim ke Google Sheets!");
@@ -2446,10 +2447,96 @@ function kirimSemuaKeGoogleSheet(otomatis) {
   var btn = document.getElementById("btnUploadGS");
   if (btn) btn.style.opacity = "0.7";
 
-  // Tampilkan notifikasi loading HANYA jika diklik manual (bukan otomatis/latar belakang)
+  var itemKirim = antrean[0];
+  var satuData = [itemKirim];
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
   if (!otomatis) {
-    bukaLoadingSync("Mengirim Data Offline...", "Sedang mengirim " + antrean.length + " data ke Google Sheets...");
+    bukaLoadingSync("Mengirim Data (1/" + antrean.length + ")...", "Mengunggah " + (itemKirim.nomorWO || "Work Order") + "...");
   }
+
+  var tandaiBerhasil = function(nomorResmi) {
+    var dataTerbaru = ambilSemuaWO();
+    var idx = dataTerbaru.findIndex(function(w) {
+      return (w.nomorWO && String(w.nomorWO).trim() === String(nomorResmi).trim()) ||
+             (w.id !== undefined && w.id !== null && String(w.id) === String(itemKirim.id));
+    });
+    if (idx !== -1) {
+      dataTerbaru[idx].sudahSyncGS = true;
+      dataTerbaru[idx].nomorWO = nomorResmi;
+    }
+    simpanSemuaWO(dataTerbaru);
+    updateBadgeBelumSync();
+    if (typeof muatNotifApproval === "function") muatNotifApproval();
+    if (document.getElementById("pageApproval").style.display === "block") renderTabelApproval();
+    if (document.getElementById("pageHistory").style.display === "block") renderTabelHistory();
+
+    var sisa = ambilSemuaWO().filter(function(w) { return !w.sudahSyncGS; }).length;
+    if (sisa > 0) {
+      setTimeout(function() { kirimSemuaKeGoogleSheet(otomatis); }, 800);
+    } else if (!otomatis) {
+      setTimeout(function() {
+        tampilkanModal("Sync Berhasil!", "Semua Work Order berhasil disinkronkan ke Google Sheets!", false);
+      }, 300);
+    }
+  };
+
+  // JALUR KHUSUS IPHONE / SAFARI (Gunakan mode no-cors agar tidak diblokir redirect Google)
+  if (isIOS) {
+    fetch(WEB_APP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "uploadWO", list: satuData })
+    })
+    .then(function() {
+      sedangMengirimGS = false;
+      if (btn) btn.style.opacity = "1";
+      if (!otomatis && typeof tutupLoadingSync === "function") tutupLoadingSync();
+
+      tandaiBerhasil(itemKirim.nomorWO);
+      if (typeof sinkronDataDariSheet === "function") {
+        setTimeout(function() { sinkronDataDariSheet(false); }, 1500);
+      }
+    })
+    .catch(function(err) {
+      sedangMengirimGS = false;
+      if (btn) btn.style.opacity = "1";
+      if (!otomatis && typeof tutupLoadingSync === "function") tutupLoadingSync();
+      if (!otomatis) {
+        tampilkanModal("Koneksi Terputus (iOS)", "Gagal mengirim data dari iPhone. Pastikan sinyal internet stabil lalu coba lagi.", false);
+      }
+    });
+    return;
+  }
+
+  // JALUR NORMAL UNTUK ANDROID & LAPTOP
+  fetch(WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "uploadWO", list: satuData })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(res) {
+    sedangMengirimGS = false;
+    if (btn) btn.style.opacity = "1";
+    if (!otomatis && typeof tutupLoadingSync === "function") tutupLoadingSync();
+
+    if (res.status === "success" && res.terkirim && res.terkirim.length) {
+      tandaiBerhasil(res.terkirim[0].nomorResmi);
+    } else if (!otomatis) {
+      tampilkanModal("Gagal Sync", "Gagal mengirim: " + (res.message || "Error server"), false);
+    }
+  })
+  .catch(function(err) {
+    sedangMengirimGS = false;
+    if (btn) btn.style.opacity = "1";
+    if (!otomatis && typeof tutupLoadingSync === "function") tutupLoadingSync();
+    if (!otomatis) {
+      tampilkanModal("Koneksi Terputus", "Gagal terhubung ke server Google Sheets. Pastikan sinyal stabil & Apps Script sudah Deploy Versi Baru.", false);
+    }
+  });
+}
 
   fetch(WEB_APP_URL, {
     method: "POST",
