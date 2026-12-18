@@ -475,6 +475,53 @@
     <button type="button" onclick="tutupModal()" style="background:#001f5b; color:#ffffff; border:none; padding:11px 20px; border-radius:6px; font-size:14px; font-weight:bold; cursor:pointer; width:100%;">OK, Mengerti</button>
   </div>
 </div>
+<div id="pageKelolaUser" class="box" style="display:none; max-width:960px; margin:20px auto; padding:24px;">
+  <div style="text-align:center; margin-bottom:18px;">
+    <h2 style="margin:0 0 4px 0; color:#001f5b;">KELOLA AKUN USER (GOOGLE SHEETS)</h2>
+    <div class="sub" style="color:#64748b; font-size:13px;">Tambah, ubah password, role, atau section pengguna (Khusus Administrator)</div>
+  </div>
+
+  <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px;">
+    <div id="judulFormUser" style="font-weight:bold; color:#001f5b; margin-bottom:10px; font-size:13px;">➕ Tambah User Baru</div>
+    <input type="hidden" id="editOldUsername" value="">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:10px;">
+      <input type="text" id="usrInputUser" placeholder="Username / NRP (cth: 01225029)" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; margin:0;">
+      <input type="text" id="usrInputPass" placeholder="Password" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; margin:0;">
+      <input type="text" id="usrInputNama" placeholder="Nama Lengkap" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; margin:0;">
+      <select id="usrInputRole" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#fff; margin:0;">
+        <option value="USER">USER</option>
+        <option value="ALL">ALL</option>
+        <option value="ADMINISTRATOR">ADMINISTRATOR</option>
+      </select>
+      <input type="text" id="usrInputSection" placeholder="Section (cth: Planner Track)" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; margin:0;">
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" onclick="simpanDataUserSheet()" style="width:auto !important; margin:0; padding:8px 16px; background:#15803d; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">💾 Simpan ke Sheet</button>
+      <button type="button" onclick="resetFormUser()" style="width:auto !important; margin:0; padding:8px 14px; background:#64748b; color:#fff; border:none; border-radius:6px; font-size:13px; cursor:pointer;">Batal / Reset</button>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:10px; margin-bottom:12px;">
+    <input type="text" id="cariDataUser" oninput="renderTabelUser()" placeholder="🔍 Cari NRP, Nama, Role, atau Section..." style="flex:1; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; margin:0;">
+    <button type="button" onclick="muatDataUserDariSheet()" style="width:auto !important; margin:0; padding:9px 14px; background:#0d6efd; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh</button>
+  </div>
+
+  <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Password</th>
+          <th>Nama Lengkap</th>
+          <th>Role</th>
+          <th>Section</th>
+          <th style="text-align:center;">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyKelolaUser"></tbody>
+    </table>
+  </div>
+</div>
 <div id="areaPrint" style="display:none;"></div>
 <script>
   const DB_KEY = "DB_WORK_ORDER_PJPN_OFFLINE_V1";
