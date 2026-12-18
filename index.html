@@ -789,14 +789,25 @@ function prosesLogin() {
     return;
   }
 
+  // Pencocokan fleksibel untuk username/password yang diawali angka 0
+  var uTanpaNol = u.replace(/^0+/, "");
+  var pTanpaNol = p.replace(/^0+/, "");
+
   var cocok = DAFTAR_USER_OFFLINE.find(function(acc) {
-    return acc.user.toLowerCase() === u && acc.pass === p;
+    var dbUser = String(acc.user || "").trim().toLowerCase();
+    var dbUserTanpaNol = dbUser.replace(/^0+/, "");
+    var dbPass = String(acc.pass || "").trim();
+    var dbPassTanpaNol = dbPass.replace(/^0+/, "");
+
+    var userMatch = (dbUser === u) || (uTanpaNol !== "" && dbUserTanpaNol === uTanpaNol);
+    var passMatch = (dbPass === p) || (pTanpaNol !== "" && dbPassTanpaNol === pTanpaNol);
+
+    return userMatch && passMatch;
   });
 
   if (cocok) {
     errDiv.style.display = "none";
 
-    // UBAH localStorage MENJADI localStorage DI SINI:
     localStorage.setItem("user_logged_in", "true");
     localStorage.setItem("user_name", cocok.nama);
     localStorage.setItem("user_role", cocok.role);
@@ -809,7 +820,6 @@ function prosesLogin() {
     // Auto-sync latar belakang setiap 20 menit saat online (tanpa pop-up)
     if (!window.timerAutoSync20Menit) {
       window.timerAutoSync20Menit = setInterval(function() {
-        // UBAH JUGA PENGECEKAN DI SINI MENJADI localStorage:
         if (navigator.onLine && localStorage.getItem("user_logged_in") === "true" && typeof sinkronDataDariSheet === 'function') {
           sinkronDataDariSheet(false);
         }
