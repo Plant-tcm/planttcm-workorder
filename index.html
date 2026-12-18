@@ -399,9 +399,10 @@
           <span id="labelTanggalExport">Semua Tanggal</span> ▾
         </button>
 
-        <div id="dropdownTanggalExport" style="display:none; position:absolute; right:0; top:110%; width:220px; max-height:260px; overflow-y:auto; background:#fff; border:1px solid #cbd5e1; border-radius:6px; box-shadow:0 10px 20px rgba(0,0,0,0.15); z-index:999; padding:8px; text-align:left;">
-          <label style="display:flex; align-items:center; gap:8px; padding:6px; border-bottom:1px solid #e2e8f0; font-weight:bold; font-size:12px; cursor:pointer;">
-            <input type="checkbox" id="cekSemuaTanggalExport" checked onchange="pilihSemuaTanggalExport(this)"> Pilih Semua Tanggal
+        <div id="dropdownTanggalExport" style="display:none; position:absolute; right:0; top:110%; width:200px; max-height:260px; overflow-y:auto; background:#fff; border:1px solid #cbd5e1; border-radius:6px; box-shadow:0 10px 20px rgba(0,0,0,0.15); z-index:999; padding:8px; text-align:right;">
+          <label style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:6px 8px; border-bottom:1px solid #e2e8f0; font-weight:bold; font-size:12px; cursor:pointer; margin:0; text-align:right;">
+            <span>Pilih Semua Tanggal</span>
+            <input type="checkbox" id="cekSemuaTanggalExport" checked onchange="pilihSemuaTanggalExport(this)" style="width:15px !important; height:15px !important; margin:0 !important; flex-shrink:0;">
           </label>
           <div id="listCheckboxTanggalExport" style="display:flex; flex-direction:column; gap:4px; padding-top:6px;"></div>
         </div>
@@ -2235,12 +2236,11 @@ function updatePilihanTanggalExport() {
   var htmlCek = "";
   daftarTgl.forEach(function(t) {
     var labelTgl = (typeof formatTanggalDdMmmYy === "function") ? formatTanggalDdMmmYy(t) : t;
-    htmlCek += '<label style="display:flex; align-items:center; justify-content:flex-start; gap:8px; padding:6px 8px; font-size:13px; cursor:pointer; border-radius:4px; margin:0; text-align:left;" onmouseover="this.style.background=\'#f1f5f9\'" onmouseout="this.style.background=\'transparent\'">' +
-               '<input type="checkbox" class="cb-tgl-export" value="' + t + '" checked onchange="updateLabelTanggalExport()" style="width:15px !important; height:15px !important; margin:0 !important; flex-shrink:0;">' +
+    htmlCek += '<label style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:6px 8px; font-size:13px; cursor:pointer; border-radius:4px; margin:0; text-align:right;" onmouseover="this.style.background=\'#f1f5f9\'" onmouseout="this.style.background=\'transparent\'">' +
                '<span>' + labelTgl + '</span>' +
+               '<input type="checkbox" class="cb-tgl-export" value="' + t + '" checked onchange="updateLabelTanggalExport()" style="width:15px !important; height:15px !important; margin:0 !important; flex-shrink:0;">' +
                '</label>';
   });
-
   wadah.innerHTML = htmlCek || '<div style="font-size:12px; color:#94a3b8; padding:6px;">Tidak ada tanggal</div>';
   var cekAll = document.getElementById("cekSemuaTanggalExport");
   if (cekAll) cekAll.checked = true;
