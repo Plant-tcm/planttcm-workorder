@@ -850,22 +850,25 @@ function prosesLogin() {
   }
 
   // Pencocokan fleksibel untuk username/password yang diawali angka 0
-  var uTanpaNol = u.replace(/^0+/, "");
-  var pTanpaNol = p.replace(/^0+/, "");
+  var cariAkun = function(daftar) {
+    var uTanpaNol = u.replace(/^0+/, "");
+    var pTanpaNol = p.replace(/^0+/, "");
 
-  var cocok = DAFTAR_USER_OFFLINE.find(function(acc) {
-    var dbUser = String(acc.user || "").trim().toLowerCase();
-    var dbUserTanpaNol = dbUser.replace(/^0+/, "");
-    var dbPass = String(acc.pass || "").trim();
-    var dbPassTanpaNol = dbPass.replace(/^0+/, "");
+    return daftar.find(function(acc) {
+      var dbUser = String(acc.user || "").trim().toLowerCase();
+      var dbUserTanpaNol = dbUser.replace(/^0+/, "");
+      var dbPass = String(acc.pass || "").trim();
+      var dbPassTanpaNol = dbPass.replace(/^0+/, "");
 
-    var userMatch = (dbUser === u) || (uTanpaNol !== "" && dbUserTanpaNol === uTanpaNol);
-    var passMatch = (dbPass === p) || (pTanpaNol !== "" && dbPassTanpaNol === pTanpaNol);
+      var userMatch = (dbUser === u) || (uTanpaNol !== "" && dbUserTanpaNol === uTanpaNol);
+      var passMatch = (dbPass === p) || (pTanpaNol !== "" && dbPassTanpaNol === pTanpaNol);
 
-    return userMatch && passMatch;
-  });
+      return userMatch && passMatch;
+    });
+  };
 
-  if (cocok) {
+  // Fungsi bantu saat akun cocok & login berhasil
+  var lanjutkanLogin = function(cocok) {
     errDiv.style.display = "none";
 
     localStorage.setItem("user_logged_in", "true");
@@ -885,9 +888,72 @@ function prosesLogin() {
         }
       }, 20 * 60 * 1000);
     }
+  };
 
+  // 1. Cek di memori lokal HP terlebih dahulu (instan meski offline)
+  var cocokLokal = cariAkun(DAFTAR_USER_OFFLINE);
+  if (cocokLokal) {
+    lanjutkanLogin(cocokLokal);
+    return;
+  }
+
+  // 2. Jika belum ketemu di lokal & HP sedang ONLINE -> Otomatis tarik data Users dari Google Sheets
+  if (navigator.onLine && typeof WEB_APP_URL !== "undefined" && WEB_APP_URL.startsWith("http")) {
+    var btnMasuk = document.querySelector('#loginOverlay button[onclick*="prosesLogin"]');
+    var teksAsli = btnMasuk ? btnMasuk.innerText : "Masuk";
+    if (btnMasuk) {
+      btnMasuk.disabled = true;
+      btnMasuk.innerText = "Mengecek akun ke server...";
+    }
+    errDiv.style.display = "none";
+
+    window.terimaUserLogin = function(res) {
+      if (btnMasuk) {
+        btnMasuk.disabled = false;
+        btnMasuk.innerText = teksAsli;
+      }
+
+      if (res && res.status === "success" && res.user && res.user.length > 1) {
+        var userList = [];
+        for (var j = 1; j < res.user.length; j++) {
+          var r = res.user[j];
+          if (r[0] && r[1]) {
+            userList.push({
+              user: String(r[0]).trim(),
+              pass: String(r[1]).trim(),
+              nama: String(r[2] || r[0]).trim(),
+              role: String(r[3] || "USER").trim(),
+              section: String(r[4] || "-").trim()
+            });
+          }
+        }
+        if (userList.length) {
+          DAFTAR_USER_OFFLINE = userList;
+          localStorage.setItem("MASTER_USER", JSON.stringify(userList));
+        }
+
+        // Cocokkan ulang setelah daftar user terbaru diunduh
+        var cocokBaru = cariAkun(DAFTAR_USER_OFFLINE);
+        if (cocokBaru) {
+          lanjutkanLogin(cocokBaru);
+          // Sekalian tarik master Unit & Lokasi di latar belakang agar form WO siap dipakai
+          if (typeof sinkronDataDariSheet === "function") sinkronDataDariSheet(false);
+          return;
+        }
+      }
+
+      catatLogLoginWeb(u, "-", "Gagal (User/Pass Salah)");
+      errDiv.textContent = "Username atau password salah! (Coba: hubungi administrator)";
+      errDiv.style.display = "block";
+    };
+
+    var sc = document.createElement("script");
+    sc.src = WEB_APP_URL + "?action=syncUsers&callback=terimaUserLogin&t=" + Date.now();
+    document.body.appendChild(sc);
   } else {
-    errDiv.textContent = "Username atau password salah! (Coba: hubungi administrator)";
+    // Jika HP offline dan akun belum pernah tersimpan di memori lokal
+    catatLogLoginWeb(u, "-", "Gagal (Offline / Belum Sync)");
+    errDiv.textContent = "Akun belum tersimpan di HP. Sambungkan ke internet untuk login pertama kali!";
     errDiv.style.display = "block";
   }
 }
