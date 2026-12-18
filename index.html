@@ -208,9 +208,6 @@
       </button>
       <button type="button" id="menuHistory" onclick="bukaHalaman('history')" style="padding:14px 16px; background:#6c757d; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
         <span>3. Historical Work Order</span><span>➔</span>
-      </button>      <button type="button" onclick="exportSemuaCSV()" style="padding:12px 16px; background:#0f5132; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-        <span>📥 Export Semua Data ke CSV (Excel)</span><span>⬇</span>
-      </button>
       <button type="button" id="btnAdminLogLogin" onclick="bukaHalamanLogLogin()" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
         <span>📋 History Log Login (Admin)</span><span>→</span>
       </button>
@@ -390,7 +387,26 @@
       <option value="">Semua Bulan</option>
     </select>
     <button type="button" onclick="cetakWOTerpilih()" style="background:#dc2626; color:#fff; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer; white-space:nowrap;">📄 Download PDF</button>
-    <button type="button" onclick="exportSemuaCSV()" style="background:#198754; color:#fff; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer; white-space:nowrap;">Export CSV</button>
+    <button type="button" onclick="exportCSVTerfilter()" style="background:#198754; color:#fff; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer; white-space:nowrap;">Export CSV</button>
+
+    <div style="display:inline-flex; align-items:center; gap:6px; position:relative;">
+      <select id="exportBulanSelect" onchange="updatePilihanTanggalExport()" style="width:auto !important; margin:0; padding:7px 10px; border-radius:4px; border:1px solid #cbd5e1; font-size:13px; background:#fff; color:#1e293b; cursor:pointer;">
+        <option value="ALL">Semua Bulan</option>
+      </select>
+
+      <div style="position:relative;">
+        <button type="button" onclick="toggleDropdownTanggalExport()" id="btnPilihTanggalExport" style="width:auto !important; margin:0; padding:7px 12px; border-radius:4px; border:1px solid #cbd5e1; font-size:13px; background:#fff; color:#1e293b; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+          <span id="labelTanggalExport">Semua Tanggal</span> ▾
+        </button>
+
+        <div id="dropdownTanggalExport" style="display:none; position:absolute; right:0; top:110%; width:220px; max-height:260px; overflow-y:auto; background:#fff; border:1px solid #cbd5e1; border-radius:6px; box-shadow:0 10px 20px rgba(0,0,0,0.15); z-index:999; padding:8px; text-align:left;">
+          <label style="display:flex; align-items:center; gap:8px; padding:6px; border-bottom:1px solid #e2e8f0; font-weight:bold; font-size:12px; cursor:pointer;">
+            <input type="checkbox" id="cekSemuaTanggalExport" checked onchange="pilihSemuaTanggalExport(this)"> Pilih Semua Tanggal
+          </label>
+          <div id="listCheckboxTanggalExport" style="display:flex; flex-direction:column; gap:4px; padding-top:6px;"></div>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="table-wrap">
     <table>
@@ -2171,6 +2187,179 @@ function exportSemuaCSV() {
   a.click();
   document.body.removeChild(a);
 }
+
+// =========================================================================
+// FILTER BULAN & MULTI-TANGGAL UNTUK EXPORT CSV HISTORICAL
+// =========================================================================
+function initFilterExportCSV() {
+  var list = ambilSemuaWO();
+  var selBulan = document.getElementById("exportBulanSelect");
+  if (!selBulan) return;
+
+  var bulanSet = {};
+  list.forEach(function(w) {
+    var tgl = String(w.tanggal || "").slice(0, 7); // YYYY-MM
+    if (tgl && tgl.length === 7) bulanSet[tgl] = true;
+  });
+
+  var namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  var htmlOpt = '<option value="ALL">Semua Bulan (' + list.length + ')</option>';
+
+  Object.keys(bulanSet).sort().reverse().forEach(function(ym) {
+    var parts = ym.split("-");
+    var label = namaBulan[parseInt(parts[1], 10) - 1] + " " + parts[0];
+    htmlOpt += '<option value="' + ym + '">' + label + '</option>';
+  });
+
+  selBulan.innerHTML = htmlOpt;
+  updatePilihanTanggalExport();
+}
+
+function updatePilihanTanggalExport() {
+  var list = ambilSemuaWO();
+  var selBulan = document.getElementById("exportBulanSelect");
+  var bulanDipilih = selBulan ? selBulan.value : "ALL";
+  var wadah = document.getElementById("listCheckboxTanggalExport");
+  if (!wadah) return;
+
+  var tglSet = {};
+  list.forEach(function(w) {
+    var tgl = String(w.tanggal || "").slice(0, 10); // YYYY-MM-DD
+    if (!tgl) return;
+    if (bulanDipilih === "ALL" || tgl.indexOf(bulanDipilih) === 0) {
+      tglSet[tgl] = (tglSet[tgl] || 0) + 1;
+    }
+  });
+
+  var daftarTgl = Object.keys(tglSet).sort();
+  var htmlCek = "";
+  daftarTgl.forEach(function(t) {
+    var labelTgl = (typeof formatTanggalDdMmmYy === "function") ? formatTanggalDdMmmYy(t) : t;
+    htmlCek += '<label style="display:flex; align-items:center; justify-content:space-between; padding:4px 6px; font-size:12px; cursor:pointer; border-radius:4px;" onmouseover="this.style.background=\'#f1f5f9\'" onmouseout="this.style.background=\'transparent\'">' +
+               '<span><input type="checkbox" class="cb-tgl-export" value="' + t + '" checked onchange="updateLabelTanggalExport()"> ' + labelTgl + '</span>' +
+               '<span style="color:#64748b; font-size:11px;">(' + tglSet[t] + ')</span>' +
+               '</label>';
+  });
+
+  wadah.innerHTML = htmlCek || '<div style="font-size:12px; color:#94a3b8; padding:6px;">Tidak ada tanggal</div>';
+  var cekAll = document.getElementById("cekSemuaTanggalExport");
+  if (cekAll) cekAll.checked = true;
+  updateLabelTanggalExport();
+}
+
+function toggleDropdownTanggalExport() {
+  var dd = document.getElementById("dropdownTanggalExport");
+  if (dd) dd.style.display = (dd.style.display === "none" || dd.style.display === "") ? "block" : "none";
+}
+
+function pilihSemuaTanggalExport(el) {
+  var cbs = document.querySelectorAll(".cb-tgl-export");
+  cbs.forEach(function(cb) { cb.checked = el.checked; });
+  updateLabelTanggalExport();
+}
+
+function updateLabelTanggalExport() {
+  var cbs = document.querySelectorAll(".cb-tgl-export");
+  var checked = document.querySelectorAll(".cb-tgl-export:checked");
+  var lbl = document.getElementById("labelTanggalExport");
+  var cekAll = document.getElementById("cekSemuaTanggalExport");
+
+  if (!lbl) return;
+  if (cbs.length === 0 || checked.length === cbs.length) {
+    lbl.innerText = "Semua Tanggal";
+    if (cekAll) cekAll.checked = true;
+  } else if (checked.length === 0) {
+    lbl.innerText = "0 Tanggal Dipilih";
+    if (cekAll) cekAll.checked = false;
+  } else {
+    lbl.innerText = checked.length + " Tanggal Dipilih";
+    if (cekAll) cekAll.checked = false;
+  }
+}
+
+document.addEventListener("click", function(e) {
+  var dd = document.getElementById("dropdownTanggalExport");
+  var btn = document.getElementById("btnPilihTanggalExport");
+  if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) {
+    dd.style.display = "none";
+  }
+});
+
+function exportCSVTerfilter() {
+  var list = ambilSemuaWO();
+  if (!list.length) return alert("Belum ada data Work Order untuk di-export!");
+
+  var selBulan = document.getElementById("exportBulanSelect");
+  var bulanDipilih = selBulan ? selBulan.value : "ALL";
+  var checkedBoxes = document.querySelectorAll(".cb-tgl-export:checked");
+
+  if (checkedBoxes.length === 0) {
+    return alert("Pilih minimal satu tanggal yang ingin di-download CSV-nya!");
+  }
+
+  var tanggalTerpilih = {};
+  checkedBoxes.forEach(function(cb) { tanggalTerpilih[cb.value] = true; });
+
+  var hasilFilter = list.filter(function(w) {
+    var tgl = String(w.tanggal || "").slice(0, 10);
+    var cocokBulan = (bulanDipilih === "ALL" || tgl.indexOf(bulanDipilih) === 0);
+    var cocokTanggal = tanggalTerpilih[tgl] === true;
+    return cocokBulan && cocokTanggal;
+  });
+
+  if (!hasilFilter.length) {
+    return alert("Tidak ada data Work Order pada bulan/tanggal yang dipilih.");
+  }
+
+  var listUrutSubmit = hasilFilter.slice().sort(function(a, b) {
+    return (Number(a.id) || 0) - (Number(b.id) || 0);
+  });
+
+  var header = [
+    "Nomor WO", "Tanggal", "Lokasi", "Nomor Unit", "HM Unit", "Status Unit", "Shift",
+    "Jam BD", "Jam Start", "Jam RFU",
+    "Mekanik 1", "Mekanik 2", "Mekanik 3", "Mekanik 4", "Mekanik 5",
+    "Type Breakdown", "Action", "Component", "Problem Unit", "Detail Action",
+    "Part Replacement", "Plan Backlog", "Dilakukan Oleh", "Jabatan 1",
+    "Status Approval", "Disetujui Oleh", "Jabatan 2"
+  ];
+
+  var esc = function(val) {
+    return '"' + String(val || "").replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
+  };
+
+  var csv = "\uFEFFsep=;\n" + header.join(";") + "\n";
+
+  listUrutSubmit.forEach(function(w) {
+    var mp = ambilArrayMekanik(w);
+    var baris = [
+      w.nomorWO, formatTanggalDdMmmYy(w.tanggal), w.lokasi, w.nomorUnit, w.hmUnit, w.statusUnit, w.shift,
+      rapikanJamCetak(w.jamBD), rapikanJamCetak(w.jamStart), rapikanJamCetak(w.jamRFU),
+      mp[0] === "-" ? "" : mp[0],
+      mp[1] === "-" ? "" : mp[1],
+      mp[2] === "-" ? "" : mp[2],
+      mp[3] === "-" ? "" : mp[3],
+      mp[4] === "-" ? "" : mp[4],
+      w.typeBreakdown, w.actionType, w.component, w.problemUnit, w.detailAction,
+      w.partReplacement, w.planBacklog, w.nama1, w.jabatan1,
+      w.statusApproval, w.nama2, w.jabatan2
+    ];
+    csv += baris.map(esc).join(";") + "\n";
+  });
+
+  var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  var suffixNama = (bulanDipilih === "ALL") ? new Date().toISOString().slice(0, 10) : bulanDipilih;
+  a.download = "WorkOrder_Filter_" + suffixNama + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+window.addEventListener("DOMContentLoaded", initFilterExportCSV);
+
   // =========================================================================
   // AUTO-SYNC & KIRIM DATA OFFLINE KE GOOGLE SHEETS (Data_WO)
   // =========================================================================
