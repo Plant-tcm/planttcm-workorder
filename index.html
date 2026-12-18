@@ -209,7 +209,10 @@
       <button type="button" id="menuHistory" onclick="bukaHalaman('history')" style="padding:14px 16px; background:#6c757d; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
         <span>3. Historical Work Order</span><span>➔</span>
       <button type="button" id="btnAdminLogLogin" onclick="bukaHalamanLogLogin()" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
-        <span>📋 History Log Login (Admin)</span><span>→</span>
+        <span>📓 History Log Login (Admin)</span><span>→</span>
+      </button>
+      <button type="button" id="btnMenuKelolaUser" onclick="bukaHalamanKelolaUser()" style="display:none; padding:12px 16px; background:#334155; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
+        <span>👥 Kelola Akun User (Admin)</span><span>→</span>
       </button>
     </div>
     <div style="text-align:center; margin-top:22px; font-size:12px; color:#888; font-style:italic;">Versi Offline by PLANT</div>
@@ -472,6 +475,166 @@
     <button type="button" onclick="tutupModal()" style="background:#001f5b; color:#ffffff; border:none; padding:11px 20px; border-radius:6px; font-size:14px; font-weight:bold; cursor:pointer; width:100%;">OK, Mengerti</button>
   </div>
 </div>
+// =========================================================================
+// KELOLA AKUN USER (SYNC DENGAN TAB USERS GOOGLE SHEETS)
+// =========================================================================
+function bukaHalamanKelolaUser() {
+  var roleUser = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (roleUser !== "ADMINISTRATOR") return;
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "960px";
+  }
+  document.getElementById("pageKelolaUser").style.display = "block";
+  resetFormUser();
+  renderTabelUser();
+  if (navigator.onLine) muatDataUserDariSheet();
+}
+
+function muatDataUserDariSheet() {
+  if (!navigator.onLine) return alert("Perangkat offline. Menampilkan data user tersimpan di lokal.");
+  var tbody = document.getElementById("tbodyKelolaUser");
+  if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">Memuat data dari Google Sheets...</td></tr>';
+
+  window.terimaListUserAdmin = function(res) {
+    if (res && res.status === "success" && Array.isArray(res.user)) {
+      var listBaru = [];
+      for (var i = 1; i < res.user.length; i++) {
+        var r = res.user[i];
+        if (r[0] && r[1]) {
+          listBaru.push({
+            user: String(r[0]).trim(),
+            pass: String(r[1]).trim(),
+            nama: String(r[2] || "").trim(),
+            role: String(r[3] || "USER").trim().toUpperCase(),
+            section: String(r[4] || "-").trim()
+          });
+        }
+      }
+      DAFTAR_USER_OFFLINE = listBaru;
+      localStorage.setItem("MASTER_USER", JSON.stringify(listBaru));
+      renderTabelUser();
+    }
+  };
+
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=syncUsers&callback=terimaListUserAdmin&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+function renderTabelUser() {
+  var tbody = document.getElementById("tbodyKelolaUser");
+  if (!tbody) return;
+  var kata = (document.getElementById("cariDataUser").value || "").toLowerCase().trim();
+
+  var hasil = DAFTAR_USER_OFFLINE.filter(function(u) {
+    if (!kata) return true;
+    return (u.user + " " + u.nama + " " + u.role + " " + u.section).toLowerCase().indexOf(kata) > -1;
+  });
+
+  if (!hasil.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#64748b;">Tidak ada user ditemukan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = "";
+  hasil.forEach(function(u) {
+    var uSafe = String(u.user).replace(/'/g, "\\'");
+    tbody.innerHTML += '<tr>' +
+      '<td style="font-weight:bold;">' + u.user + '</td>' +
+      '<td>' + u.pass + '</td>' +
+      '<td>' + u.nama + '</td>' +
+      '<td><span style="background:#e2e8f0; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;">' + u.role + '</span></td>' +
+      '<td>' + u.section + '</td>' +
+      '<td style="text-align:center; white-space:nowrap;">' +
+        '<button type="button" onclick="pilihEditUser(\'' + uSafe + '\')" style="width:auto !important; margin:0 4px 0 0; background:#f59e0b; color:#fff; border:none; padding:4px 10px; border-radius:4px; font-size:12px; cursor:pointer;">Edit</button>' +
+        '<button type="button" onclick="hapusUserSheet(\'' + uSafe + '\')" style="width:auto !important; margin:0; background:#dc2626; color:#fff; border:none; padding:4px 10px; border-radius:4px; font-size:12px; cursor:pointer;">Hapus</button>' +
+      '</td>' +
+    '</tr>';
+  });
+}
+
+function pilihEditUser(username) {
+  var u = DAFTAR_USER_OFFLINE.find(function(item) { return String(item.user) === String(username); });
+  if (!u) return;
+  document.getElementById("editOldUsername").value = u.user;
+  document.getElementById("usrInputUser").value = u.user;
+  document.getElementById("usrInputPass").value = u.pass;
+  document.getElementById("usrInputNama").value = u.nama;
+  document.getElementById("usrInputRole").value = u.role || "USER";
+  document.getElementById("usrInputSection").value = u.section || "";
+  document.getElementById("judulFormUser").innerText = "✏️ Edit User: " + u.user + " (" + u.nama + ")";
+  document.getElementById("pageKelolaUser").scrollIntoView({ behavior: "smooth" });
+}
+
+function resetFormUser() {
+  document.getElementById("editOldUsername").value = "";
+  document.getElementById("usrInputUser").value = "";
+  document.getElementById("usrInputPass").value = "";
+  document.getElementById("usrInputNama").value = "";
+  document.getElementById("usrInputRole").value = "USER";
+  document.getElementById("usrInputSection").value = "";
+  document.getElementById("judulFormUser").innerText = "➕ Tambah User Baru";
+}
+
+function simpanDataUserSheet() {
+  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk menyimpan perubahan user ke Google Sheets!");
+  var oldUser = document.getElementById("editOldUsername").value.trim();
+  var username = document.getElementById("usrInputUser").value.trim();
+  var password = document.getElementById("usrInputPass").value.trim();
+  var nama = document.getElementById("usrInputNama").value.trim();
+  var role = document.getElementById("usrInputRole").value.trim();
+  var section = document.getElementById("usrInputSection").value.trim();
+
+  if (!username || !password || !nama) {
+    return alert("Username, Password, dan Nama Lengkap wajib diisi!");
+  }
+
+  if (typeof bukaLoadingSync === "function") bukaLoadingSync("Menyimpan User...", "Memperbarui tab Users di Google Sheets...");
+
+  window.terimaSimpanUser = function(res) {
+    if (typeof tutupLoadingSync === "function") tutupLoadingSync();
+    if (res && res.status === "success") {
+      alert("Data user berhasil disimpan ke Google Sheets!");
+      resetFormUser();
+      muatDataUserDariSheet();
+    } else {
+      alert("Gagal menyimpan user: " + (res ? res.message : "Error server"));
+    }
+  };
+
+  var url = WEB_APP_URL + "?action=saveUser" +
+            "&oldUser=" + encodeURIComponent(oldUser) +
+            "&username=" + encodeURIComponent(username) +
+            "&password=" + encodeURIComponent(password) +
+            "&nama=" + encodeURIComponent(nama) +
+            "&role=" + encodeURIComponent(role) +
+            "&section=" + encodeURIComponent(section) +
+            "&callback=terimaSimpanUser&t=" + Date.now();
+
+  var sc = document.createElement("script");
+  sc.src = url;
+  document.body.appendChild(sc);
+}
+
+function hapusUserSheet(username) {
+  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk menghapus user dari Google Sheets!");
+  if (!confirm("Hapus permanen akun user '" + username + "' dari Google Sheets?")) return;
+
+  if (typeof bukaLoadingSync === "function") bukaLoadingSync("Menghapus User...", "Menghapus " + username + " dari Google Sheets...");
+
+  window.terimaHapusUser = function(res) {
+    if (typeof tutupLoadingSync === "function") tutupLoadingSync();
+    alert("User berhasil dihapus!");
+    muatDataUserDariSheet();
+  };
+
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=deleteUser&username=" + encodeURIComponent(username) + "&callback=terimaHapusUser&t=" + Date.now();
+  document.body.appendChild(sc);
+}
 
 <div id="areaPrint" style="display:none;"></div>
 <script>
@@ -990,6 +1153,7 @@ function prosesLogout() {
     document.getElementById("pageApproval").style.display = "none";
     document.getElementById("pageHistory").style.display = "none";
       if (document.getElementById("pageLogLogin")) document.getElementById("pageLogLogin").style.display = "none";
+    if (document.getElementById("pageKelolaUser")) document.getElementById("pageKelolaUser").style.display = "none"; 
   }
 
   function tampilkanMenuSesuaiRole() {
@@ -1004,6 +1168,10 @@ function prosesLogout() {
   if (btnLog) {
     btnLog.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
   }
+    var btnUser = document.getElementById("btnMenuKelolaUser");
+    if (btnUser) {
+      btnUser.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
+    }
 
     semuaHalamanSembunyi();
     document.getElementById("dashboardMenu").style.display = "flex";
@@ -2800,6 +2968,166 @@ function renderTabelLogLogin() {
 
     pagEl.innerHTML = htmlBtn;
   }
+}
+// =========================================================================
+// KELOLA AKUN USER (SYNC DENGAN TAB USERS GOOGLE SHEETS)
+// =========================================================================
+function bukaHalamanKelolaUser() {
+  var roleUser = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (roleUser !== "ADMINISTRATOR") return;
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "960px";
+  }
+  document.getElementById("pageKelolaUser").style.display = "block";
+  resetFormUser();
+  renderTabelUser();
+  if (navigator.onLine) muatDataUserDariSheet();
+}
+
+function muatDataUserDariSheet() {
+  if (!navigator.onLine) return alert("Perangkat offline. Menampilkan data user tersimpan di lokal.");
+  var tbody = document.getElementById("tbodyKelolaUser");
+  if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">Memuat data dari Google Sheets...</td></tr>';
+
+  window.terimaListUserAdmin = function(res) {
+    if (res && res.status === "success" && Array.isArray(res.user)) {
+      var listBaru = [];
+      for (var i = 1; i < res.user.length; i++) {
+        var r = res.user[i];
+        if (r[0] && r[1]) {
+          listBaru.push({
+            user: String(r[0]).trim(),
+            pass: String(r[1]).trim(),
+            nama: String(r[2] || "").trim(),
+            role: String(r[3] || "USER").trim().toUpperCase(),
+            section: String(r[4] || "-").trim()
+          });
+        }
+      }
+      DAFTAR_USER_OFFLINE = listBaru;
+      localStorage.setItem("MASTER_USER", JSON.stringify(listBaru));
+      renderTabelUser();
+    }
+  };
+
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=syncUsers&callback=terimaListUserAdmin&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+function renderTabelUser() {
+  var tbody = document.getElementById("tbodyKelolaUser");
+  if (!tbody) return;
+  var kata = (document.getElementById("cariDataUser").value || "").toLowerCase().trim();
+
+  var hasil = DAFTAR_USER_OFFLINE.filter(function(u) {
+    if (!kata) return true;
+    return (u.user + " " + u.nama + " " + u.role + " " + u.section).toLowerCase().indexOf(kata) > -1;
+  });
+
+  if (!hasil.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#64748b;">Tidak ada user ditemukan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = "";
+  hasil.forEach(function(u) {
+    var uSafe = String(u.user).replace(/'/g, "\\'");
+    tbody.innerHTML += '<tr>' +
+      '<td style="font-weight:bold;">' + u.user + '</td>' +
+      '<td>' + u.pass + '</td>' +
+      '<td>' + u.nama + '</td>' +
+      '<td><span style="background:#e2e8f0; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;">' + u.role + '</span></td>' +
+      '<td>' + u.section + '</td>' +
+      '<td style="text-align:center; white-space:nowrap;">' +
+        '<button type="button" onclick="pilihEditUser(\'' + uSafe + '\')" style="width:auto !important; margin:0 4px 0 0; background:#f59e0b; color:#fff; border:none; padding:4px 10px; border-radius:4px; font-size:12px; cursor:pointer;">Edit</button>' +
+        '<button type="button" onclick="hapusUserSheet(\'' + uSafe + '\')" style="width:auto !important; margin:0; background:#dc2626; color:#fff; border:none; padding:4px 10px; border-radius:4px; font-size:12px; cursor:pointer;">Hapus</button>' +
+      '</td>' +
+    '</tr>';
+  });
+}
+
+function pilihEditUser(username) {
+  var u = DAFTAR_USER_OFFLINE.find(function(item) { return String(item.user) === String(username); });
+  if (!u) return;
+  document.getElementById("editOldUsername").value = u.user;
+  document.getElementById("usrInputUser").value = u.user;
+  document.getElementById("usrInputPass").value = u.pass;
+  document.getElementById("usrInputNama").value = u.nama;
+  document.getElementById("usrInputRole").value = u.role || "USER";
+  document.getElementById("usrInputSection").value = u.section || "";
+  document.getElementById("judulFormUser").innerText = "✏️ Edit User: " + u.user + " (" + u.nama + ")";
+  document.getElementById("pageKelolaUser").scrollIntoView({ behavior: "smooth" });
+}
+
+function resetFormUser() {
+  document.getElementById("editOldUsername").value = "";
+  document.getElementById("usrInputUser").value = "";
+  document.getElementById("usrInputPass").value = "";
+  document.getElementById("usrInputNama").value = "";
+  document.getElementById("usrInputRole").value = "USER";
+  document.getElementById("usrInputSection").value = "";
+  document.getElementById("judulFormUser").innerText = "➕ Tambah User Baru";
+}
+
+function simpanDataUserSheet() {
+  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk menyimpan perubahan user ke Google Sheets!");
+  var oldUser = document.getElementById("editOldUsername").value.trim();
+  var username = document.getElementById("usrInputUser").value.trim();
+  var password = document.getElementById("usrInputPass").value.trim();
+  var nama = document.getElementById("usrInputNama").value.trim();
+  var role = document.getElementById("usrInputRole").value.trim();
+  var section = document.getElementById("usrInputSection").value.trim();
+
+  if (!username || !password || !nama) {
+    return alert("Username, Password, dan Nama Lengkap wajib diisi!");
+  }
+
+  if (typeof bukaLoadingSync === "function") bukaLoadingSync("Menyimpan User...", "Memperbarui tab Users di Google Sheets...");
+
+  window.terimaSimpanUser = function(res) {
+    if (typeof tutupLoadingSync === "function") tutupLoadingSync();
+    if (res && res.status === "success") {
+      alert("Data user berhasil disimpan ke Google Sheets!");
+      resetFormUser();
+      muatDataUserDariSheet();
+    } else {
+      alert("Gagal menyimpan user: " + (res ? res.message : "Error server"));
+    }
+  };
+
+  var url = WEB_APP_URL + "?action=saveUser" +
+            "&oldUser=" + encodeURIComponent(oldUser) +
+            "&username=" + encodeURIComponent(username) +
+            "&password=" + encodeURIComponent(password) +
+            "&nama=" + encodeURIComponent(nama) +
+            "&role=" + encodeURIComponent(role) +
+            "&section=" + encodeURIComponent(section) +
+            "&callback=terimaSimpanUser&t=" + Date.now();
+
+  var sc = document.createElement("script");
+  sc.src = url;
+  document.body.appendChild(sc);
+}
+
+function hapusUserSheet(username) {
+  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk menghapus user dari Google Sheets!");
+  if (!confirm("Hapus permanen akun user '" + username + "' dari Google Sheets?")) return;
+
+  if (typeof bukaLoadingSync === "function") bukaLoadingSync("Menghapus User...", "Menghapus " + username + " dari Google Sheets...");
+
+  window.terimaHapusUser = function(res) {
+    if (typeof tutupLoadingSync === "function") tutupLoadingSync();
+    alert("User berhasil dihapus!");
+    muatDataUserDariSheet();
+  };
+
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=deleteUser&username=" + encodeURIComponent(username) + "&callback=terimaHapusUser&t=" + Date.now();
+  document.body.appendChild(sc);
 }
 
 </script>
