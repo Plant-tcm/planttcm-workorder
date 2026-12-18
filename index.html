@@ -618,7 +618,7 @@ function sinkronDataDariSheet(manual) {
         }
 
         updateMap[noWO] = {
-          id: adaLokal ? adaLokal.id : (Date.now() + k),
+          id: adaLokal ? adaLokal.id : (100000 + k),
           nomorWO: noWO,
           tanggal: String(row[2] || "").slice(0, 10),
           lokasi: String(row[3] || ""),
@@ -2119,8 +2119,15 @@ function cetakWOTerpilih() {
   }
 }
 function exportSemuaCSV() {
-    var list = ambilSemuaWO();
-    if (!list.length) return alert("Belum ada data Work Order untuk di-export!");
+  var list = ambilSemuaWO();
+  if (!list.length) return alert("Belum ada data Work Order untuk di-export!");
+
+  // Urutkan salinan data berdasarkan waktu submit (Lama -> Baru)
+  var listUrutSubmit = list.slice().sort(function(a, b) {
+    var idA = Number(a.id) || 0;
+    var idB = Number(b.id) || 0;
+    return idA - idB;
+  });
 
   var header = [
     "Nomor WO", "Tanggal", "Lokasi", "Nomor Unit", "HM Unit", "Status Unit", "Shift",
@@ -2138,7 +2145,7 @@ function exportSemuaCSV() {
   // Tambahkan 'sep=;' agar Microsoft Excel otomatis memisahkan kolom dengan rapi
   var csv = "\uFEFFsep=;\n" + header.join(";") + "\n";
 
-  list.forEach(function(w) {
+  listUrutSubmit.forEach(function(w) {
     var mp = ambilArrayMekanik(w);
     var baris = [
       w.nomorWO, formatTanggalDdMmmYy(w.tanggal), w.lokasi, w.nomorUnit, w.hmUnit, w.statusUnit, w.shift,
@@ -2155,15 +2162,15 @@ function exportSemuaCSV() {
     csv += baris.map(esc).join(";") + "\n";
   });
 
-    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "WorkOrder_Offline_" + new Date().toISOString().slice(0, 10) + ".csv";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  }
+  var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "WorkOrder_Offline_" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
   // =========================================================================
   // AUTO-SYNC & KIRIM DATA OFFLINE KE GOOGLE SHEETS (Data_WO)
   // =========================================================================
