@@ -1880,7 +1880,7 @@ var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRAT
         '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
         '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
      '<td><strong>' + (w.component || '-') + '</strong></td>' +'<td>' + (w.problemUnit || '-') + '</td>' +
-     '<td>' + (w.detailAction || '-') + '</td>' +
+'<td style="width:300px; min-width:300px; max-width:300px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">' + (w.detailAction || '-') + '</td>' +
         '<td><span class="badge-status ' + cls + '">' + w.statusApproval + '</span></td>' +
         '<td style="white-space:nowrap;">' +
           '<button class="btn-mini" style="background:#0d6efd;" onclick="cetakWO(' + w.id + ')">Cetak/PDF</button>' +
