@@ -2227,7 +2227,7 @@ function updatePilihanTanggalExport() {
     var tgl = String(w.tanggal || "").slice(0, 10); // YYYY-MM-DD
     if (!tgl) return;
     if (bulanDipilih === "ALL" || tgl.indexOf(bulanDipilih) === 0) {
-      tglSet[tgl] = (tglSet[tgl] || 0) + 1;
+      tglSet[tgl] = true;
     }
   });
 
@@ -2235,9 +2235,9 @@ function updatePilihanTanggalExport() {
   var htmlCek = "";
   daftarTgl.forEach(function(t) {
     var labelTgl = (typeof formatTanggalDdMmmYy === "function") ? formatTanggalDdMmmYy(t) : t;
-    htmlCek += '<label style="display:flex; align-items:center; justify-content:space-between; padding:4px 6px; font-size:12px; cursor:pointer; border-radius:4px;" onmouseover="this.style.background=\'#f1f5f9\'" onmouseout="this.style.background=\'transparent\'">' +
-               '<span><input type="checkbox" class="cb-tgl-export" value="' + t + '" checked onchange="updateLabelTanggalExport()"> ' + labelTgl + '</span>' +
-               '<span style="color:#64748b; font-size:11px;">(' + tglSet[t] + ')</span>' +
+    htmlCek += '<label style="display:flex; align-items:center; justify-content:flex-start; gap:8px; padding:6px 8px; font-size:13px; cursor:pointer; border-radius:4px; margin:0; text-align:left;" onmouseover="this.style.background=\'#f1f5f9\'" onmouseout="this.style.background=\'transparent\'">' +
+               '<input type="checkbox" class="cb-tgl-export" value="' + t + '" checked onchange="updateLabelTanggalExport()" style="width:15px !important; height:15px !important; margin:0 !important; flex-shrink:0;">' +
+               '<span>' + labelTgl + '</span>' +
                '</label>';
   });
 
