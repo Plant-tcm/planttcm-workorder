@@ -1896,35 +1896,47 @@ var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRAT
     });
   }
 
-  function hapusWO(id) {
-    var roleUser = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
-    if (roleUser === "USER") {
-      alert("Anda tidak memiliki akses untuk menghapus riwayat Work Order (Hanya GL up).");
-      return;
-    }
-    var semua = ambilSemuaWO();
-    var target = semua.find(function(w) { return w.id === id; });
-    var noWO = target ? String(target.nomorWO || "").trim() : "";
-
-    if (!confirm("Hapus permanen data Work Order" + (noWO ? " (" + noWO + ")" : "") + " ini dari perangkat & Google Sheets?")) return;
-
-    // 1. Hapus langsung dari memori lokal perangkat agar tampilan cepat hilang
-    var list = semua.filter(function(w) { return w.id !== id; });
-    simpanSemuaWO(list);
-    renderTabelHistory();
-
-    // 2. Hapus di Google Sheets lalu otomatis sync ulang setelah selesai
-    if (navigator.onLine && noWO) {
-      window.setelahHapusWO = function(res) {
-        if (typeof sinkronDataDariSheet === 'function') {
-          sinkronDataDariSheet(false); // Sync ulang diam-diam setelah baris di Sheets terhapus
-        }
-      };
-      var scHapus = document.createElement('script');
-      scHapus.src = WEB_APP_URL + "?action=hapus&nomorWO=" + encodeURIComponent(noWO) + "&callback=setelahHapusWO&t=" + Date.now();
-      document.body.appendChild(scHapus);
-    }
+function hapusWO(id) {
+  var roleUser = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
+  if (roleUser === "USER") {
+    alert("Anda tidak memiliki akses untuk menghapus riwayat Work Order (Hanya GL up).");
+    return;
   }
+  var semua = ambilSemuaWO();
+  var target = semua.find(function(w) { return String(w.id) === String(id); });
+  var noWO = target ? String(target.nomorWO || target.noWO || "").trim() : "";
+
+  if (!confirm("Hapus permanen data Work Order" + (noWO ? " (" + noWO + ")" : "") + " ini dari perangkat & Google Sheets?")) return;
+
+  // 1. Hapus langsung dari memori lokal perangkat agar tampilan cepat hilang
+  var list = semua.filter(function(w) { return String(w.id) !== String(id); });
+  simpanSemuaWO(list);
+  renderTabelHistory();
+  if (typeof renderTabelApproval === "function") renderTabelApproval();
+  if (typeof updateBadgeBelumSync === "function") updateBadgeBelumSync();
+  if (typeof initFilterExportCSV === "function") initFilterExportCSV();
+
+  // 2. Hapus di Google Sheets lalu otomatis sync ulang setelah selesai
+  if (navigator.onLine && noWO && typeof WEB_APP_URL !== "undefined" && WEB_APP_URL.startsWith("http")) {
+    if (typeof bukaLoadingSync === "function") {
+      bukaLoadingSync("Menghapus Data...", "Menghapus " + noWO + " dari Google Sheets & menyinkronkan...");
+    }
+
+    window.setelahHapusWO = function(res) {
+      if (typeof tutupLoadingSync === "function") tutupLoadingSync();
+      // Beri jeda 500ms agar Google Sheets selesai menyimpan penghapusan baris, lalu jalankan Delta Sync
+      if (typeof sinkronDataDariSheet === "function") {
+        setTimeout(function() {
+          sinkronDataDariSheet(false);
+        }, 500);
+      }
+    };
+
+    var scHapus = document.createElement("script");
+    scHapus.src = WEB_APP_URL + "?action=hapus&nomorWO=" + encodeURIComponent(noWO) + "&callback=setelahHapusWO&t=" + Date.now();
+    document.body.appendChild(scHapus);
+  }
+}
 function formatGambarTTD(src, namaKey) {
   var cacheKey = namaKey ? "ttd_permanen_" + namaKey.trim().toLowerCase() : "";
   var tersimpan = cacheKey ? localStorage.getItem(cacheKey) : "";
