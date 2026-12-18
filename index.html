@@ -504,179 +504,227 @@
       document.getElementById("loginOverlay").style.display = "flex";
     }
   });
-  function sinkronDataDariSheet(manual) {
-    if (!navigator.onLine) {
-      if (manual) alert("Perangkat sedang OFFLINE. Sambungkan ke internet untuk menarik data terbaru dari Google Sheets.");
-      return;
-    }
-    if (!WEB_APP_URL || !WEB_APP_URL.startsWith("http")) {
-      if (manual) alert("URL Web App Apps Script belum diisi pada variabel WEB_APP_URL di kode HTML!");
-      return;
-    }
-if (manual) {
-  bukaLoadingSync("Sedang Menyinkronkan...", "Menarik data Unit, Lokasi, User & Work Order...");
-}
+function sinkronDataDariSheet(manual) {
+  if (!navigator.onLine) {
+    if (manual) alert("Perangkat sedang OFFLINE. Sambungkan ke internet untuk menarik data terbaru dari Google Sheets.");
+    return;
+  }
+  if (!WEB_APP_URL || !WEB_APP_URL.startsWith("http")) {
+    if (manual) alert("URL Web App Apps Script belum diisi pada variabel WEB_APP_URL di kode HTML!");
+    return;
+  }
+  if (manual) {
+    bukaLoadingSync("Sedang Menyinkronkan...", "Mengecek pembaruan data Unit, Lokasi, User & Work Order...");
+  }
+
   window.terimaDataMaster = function(res) {
     if (typeof tutupLoadingSync === "function") tutupLoadingSync();
     if (!res || res.status !== "success") return;
 
-      // 1. Proses Sheet POP (A[0]=Lokasi, B[1]=Section, C[2]=CN/Unit, AB[27]=Atasan, AC[28]=Jabatan)
-      if (res.pop && res.pop.length > 2) {
-        var lokSet = [], unitSet = [], appSet = [], mapUnitSec = {};
-        for (var i = 2; i < res.pop.length; i++) {
-          var l = String(res.pop[i][0] || "").trim();
-          var sec = "";
-          for (var c = 0; c < res.pop[i].length; c++) {
-            var valCol = String(res.pop[i][c] || "").trim().toUpperCase();
-            if (valCol === "TRACK" || valCol === "WHEEL" || valCol === "SSE") {
-              sec = valCol;
-              break;
-            }
-          }
-          if (!sec) sec = "OTHER";
-
-          var u = String(res.pop[i][2] || "").trim();
-          var nmAtasan = String(res.pop[i][27] || "").trim();
-          var jbAtasan = String(res.pop[i][28] || "").trim();
-
-          if (l && lokSet.indexOf(l) === -1) lokSet.push(l);
-          if (u) {
-            if (unitSet.indexOf(u) === -1) unitSet.push(u);
-            mapUnitSec[u.toUpperCase()] = sec;
-          }
-          if (nmAtasan && !appSet.some(function(a) { return a.nama === nmAtasan; })) {
-            appSet.push({ nama: nmAtasan, jabatan: jbAtasan });
+    // 1. Proses Sheet POP (A[0]=Lokasi, B[1]=Section, C[2]=CN/Unit, AB[27]=Atasan, AC[28]=Jabatan)
+    if (res.pop && res.pop.length > 2) {
+      var lokSet = [], unitSet = [], appSet = [], mapUnitSec = {};
+      for (var i = 2; i < res.pop.length; i++) {
+        var l = String(res.pop[i][0] || "").trim();
+        var sec = "";
+        for (var c = 0; c < res.pop[i].length; c++) {
+          var valCol = String(res.pop[i][c] || "").trim().toUpperCase();
+          if (valCol === "TRACK" || valCol === "WHEEL" || valCol === "SSE") {
+            sec = valCol;
+            break;
           }
         }
-        if (lokSet.length)  { DATA_LOKASI = lokSet; localStorage.setItem("MASTER_LOKASI", JSON.stringify(lokSet)); }
-        if (unitSet.length) { DATA_UNIT = unitSet; localStorage.setItem("MASTER_UNIT", JSON.stringify(unitSet)); }
-        if (appSet.length)  { DATA_APPROVER = appSet; localStorage.setItem("MASTER_APPROVER", JSON.stringify(appSet)); }
-        localStorage.setItem("MAP_UNIT_SECTION", JSON.stringify(mapUnitSec));
-        isiDropdownMaster();
+        if (!sec) sec = "OTHER";
+
+        var u = String(res.pop[i][2] || "").trim();
+        var nmAtasan = String(res.pop[i][27] || "").trim();
+        var jbAtasan = String(res.pop[i][28] || "").trim();
+
+        if (l && lokSet.indexOf(l) === -1) lokSet.push(l);
+        if (u) {
+          if (unitSet.indexOf(u) === -1) unitSet.push(u);
+          mapUnitSec[u.toUpperCase()] = sec;
+        }
+        if (nmAtasan && !appSet.some(function(a) { return a.nama === nmAtasan; })) {
+          appSet.push({ nama: nmAtasan, jabatan: jbAtasan });
+        }
       }
-      // 2. Proses Sheet Users
-      if (res.user && res.user.length > 1) {
-        var userList = [];
-        for (var j = 1; j < res.user.length; j++) {
-          var r = res.user[j];
-          if (r[0] && r[1]) {
-            userList.push({
-              user: String(r[0]).trim(),
-              pass: String(r[1]).trim(),
-              nama: String(r[2] || r[0]).trim(),
-              role: String(r[3] || "USER").trim(),
-              section: String(r[4] || "-").trim()
+      if (lokSet.length)  { DATA_LOKASI = lokSet; localStorage.setItem("MASTER_LOKASI", JSON.stringify(lokSet)); }
+      if (unitSet.length) { DATA_UNIT = unitSet; localStorage.setItem("MASTER_UNIT", JSON.stringify(unitSet)); }
+      if (appSet.length)  { DATA_APPROVER = appSet; localStorage.setItem("MASTER_APPROVER", JSON.stringify(appSet)); }
+      localStorage.setItem("MAP_UNIT_SECTION", JSON.stringify(mapUnitSec));
+      isiDropdownMaster();
+    }
+
+    // 2. Proses Sheet Users
+    if (res.user && res.user.length > 1) {
+      var userList = [];
+      for (var j = 1; j < res.user.length; j++) {
+        var r = res.user[j];
+        if (r[0] && r[1]) {
+          userList.push({
+            user: String(r[0]).trim(),
+            pass: String(r[1]).trim(),
+            nama: String(r[2] || r[0]).trim(),
+            role: String(r[3] || "USER").trim(),
+            section: String(r[4] || "-").trim()
+          });
+        }
+      }
+      if (userList.length) {
+        DAFTAR_USER_OFFLINE = userList;
+        localStorage.setItem("MASTER_USER", JSON.stringify(userList));
+      }
+    }
+
+    // 3. Proses Delta Sync Data_WO (Hanya data baru/berubah + hapus yang hilang di server)
+    var lokalWO = ambilSemuaWO();
+    var jmlBaruUpdate = 0;
+    var jmlDihapus = 0;
+
+    // A. Pisahkan antrean offline (belum pernah di-upload ke server) agar tidak ikut terhapus
+    var belumSync = lokalWO.filter(function(w) { return !w.sudahSyncGS; });
+    var sudahSyncLokal = lokalWO.filter(function(w) { return w.sudahSyncGS; });
+
+    // B. Hapus data lokal jika sudah dihapus di Google Sheets (berdasarkan res.active_ids)
+    if (Array.isArray(res.active_ids)) {
+      var activeSet = {};
+      res.active_ids.forEach(function(id) { activeSet[String(id).trim()] = true; });
+
+      var sebelumHapus = sudahSyncLokal.length;
+      sudahSyncLokal = sudahSyncLokal.filter(function(w) {
+        var no = String(w.nomorWO || w.noWO || "").trim();
+        return activeSet[no] === true;
+      });
+      jmlDihapus = sebelumHapus - sudahSyncLokal.length;
+    }
+
+    // C. Parsing hanya baris WO baru atau yang statusnya berubah dari server
+    var updateMap = {};
+    if (res.wo && res.wo.length > 1) {
+      for (var k = 1; k < res.wo.length; k++) {
+        var row = res.wo[k];
+        var noWO = String(row[1] || "").trim();
+        if (!noWO) continue;
+
+        var adaLokal = lokalWO.find(function(item) { return (item.nomorWO || item.noWO) === noWO; });
+        var ttd2Sheet = "";
+        for (var c2 = 22; c2 <= 29; c2++) {
+          var val2 = String(row[c2] || "");
+          if (val2.startsWith("data:image") || val2.indexOf("http") === 0) {
+            ttd2Sheet = val2;
+            break;
+          }
+        }
+
+        updateMap[noWO] = {
+          id: adaLokal ? adaLokal.id : (Date.now() + k),
+          nomorWO: noWO,
+          tanggal: String(row[2] || "").slice(0, 10),
+          lokasi: String(row[3] || ""),
+          nomorUnit: String(row[4] || ""),
+          hmUnit: String(row[5] || ""),
+          statusUnit: String(row[6] || ""),
+          shift: String(row[7] || ""),
+          jamBD: (rapikanJamCetak(row[8]) === "-") ? "" : rapikanJamCetak(row[8]),
+          jamStart: (rapikanJamCetak(row[9]) === "-") ? "" : rapikanJamCetak(row[9]),
+          jamRFU: (rapikanJamCetak(row[10]) === "-") ? "" : rapikanJamCetak(row[10]),
+          manPower: String(row[11] || ""),
+          typeBreakdown: String(row[12] || ""),
+          actionType: String(row[13] || ""),
+          component: String(row[14] || ""),
+          problemUnit: String(row[15] || ""),
+          detailAction: String(row[16] || ""),
+          partReplacement: String(row[17] || ""),
+          planBacklog: String(row[18] || ""),
+          nama1: String(row[19] || ""),
+          jabatan1: String(row[20] || ""),
+          ttd1: (adaLokal && adaLokal.ttd1 && adaLokal.ttd1.startsWith("data:")) ? adaLokal.ttd1 : String(row[21] || ""),
+          statusApproval: String(row[25] || "PENDING").trim().toUpperCase(),
+          nama2: String(row[26] || ""),
+          jabatan2: String(row[27] || ""),
+          ttd2: (adaLokal && adaLokal.ttd2 && adaLokal.ttd2.startsWith("data:")) ? adaLokal.ttd2 : ttd2Sheet,
+          sudahSyncGS: true,
+          fotoList: (function() {
+            var rawFoto = row[29];
+            if (!rawFoto) return [];
+            var parsed = [];
+            try {
+              parsed = Array.isArray(rawFoto) ? rawFoto : JSON.parse(String(rawFoto));
+            } catch (e) {
+              return [];
+            }
+            if (!Array.isArray(parsed)) return [];
+
+            var getDriveId = function(str) {
+              var m = String(str || "").match(/[-\w]{25,}/);
+              return m ? m[0] : "";
+            };
+            var idTtd1 = getDriveId(row[21]);
+            var idTtd2 = getDriveId(row[28]);
+
+            return parsed.filter(function(f) {
+              var u = (typeof f === "string") ? f : (f.url || f.dataUrl || "");
+              var idFoto = getDriveId(u);
+              if (!u) return false;
+              if (idFoto && (idFoto === idTtd1 || idFoto === idTtd2)) return false;
+              return true;
             });
-          }
-        }
-        if (userList.length) {
-          DAFTAR_USER_OFFLINE = userList;
-          localStorage.setItem("MASTER_USER", JSON.stringify(userList));
-        }
+          })()
+        };
+        jmlBaruUpdate++;
       }
+    }
 
-      // 3. Proses Sheet Data_WO (Tarik riwayat WO dari Google Sheets ke memori offline)
-      if (res.wo && res.wo.length >= 1) {
-        var lokalWO = ambilSemuaWO();
-        // Pertahankan antrean offline yang belum sempat di-upload agar tidak hilang
-        var belumSync = lokalWO.filter(function(w) { return !w.sudahSyncGS; });
-        var dariSheet = [];
-
-        for (var k = 1; k < res.wo.length; k++) {
-          var row = res.wo[k];
-          var noWO = String(row[1] || "").trim();
-          if (!noWO) continue;
-
-          // Cek apakah WO ini sudah punya tanda tangan/foto lokal di memori HP/PC
-          var adaLokal = lokalWO.find(function(item) { return item.nomorWO === noWO; });
-          var ttd2Sheet = "";
-          for (var c2 = 22; c2 <= 29; c2++) {
-            var val2 = String(row[c2] || "");
-            if (val2.startsWith("data:image") || val2.indexOf("http") === 0) {
-              ttd2Sheet = val2;
-              break;
-            }
-          }
-          dariSheet.push({
-            id: adaLokal ? adaLokal.id : (100000 + k),
-            nomorWO: noWO,
-            tanggal: String(row[2] || "").slice(0, 10),
-            lokasi: String(row[3] || ""),
-            nomorUnit: String(row[4] || ""),
-            hmUnit: String(row[5] || ""),
-            statusUnit: String(row[6] || ""),
-            shift: String(row[7] || ""),
-            jamBD: (rapikanJamCetak(row[8]) === "-") ? "" : rapikanJamCetak(row[8]),
-            jamStart: (rapikanJamCetak(row[9]) === "-") ? "" : rapikanJamCetak(row[9]),
-            jamRFU: (rapikanJamCetak(row[10]) === "-") ? "" : rapikanJamCetak(row[10]),
-            manPower: String(row[11] || ""),
-            typeBreakdown: String(row[12] || ""),
-            actionType: String(row[13] || ""),
-            component: String(row[14] || ""),
-            problemUnit: String(row[15] || ""),
-            detailAction: String(row[16] || ""),
-            partReplacement: String(row[17] || ""),
-            planBacklog: String(row[18] || ""),
-            nama1: String(row[19] || ""),
-            jabatan1: String(row[20] || ""),
-            // Gunakan TTD lokal jika ada, jika tidak pakai dari Sheet
-            ttd1: (adaLokal && adaLokal.ttd1 && adaLokal.ttd1.startsWith("data:")) ? adaLokal.ttd1 : String(row[21] || ""),
-            statusApproval: String(row[25] || "PENDING").trim().toUpperCase(),
-            nama2: String(row[26] || ""),
-            jabatan2: String(row[27] || ""),
-         ttd2: (adaLokal && adaLokal.ttd2 && adaLokal.ttd2.startsWith("data:")) ? adaLokal.ttd2 : ttd2Sheet,
-            sudahSyncGS: true,
-        fotoList: (function() {
-          var rawFoto = row[29];
-          if (!rawFoto) return [];
-          var parsed = [];
-          try {
-            parsed = Array.isArray(rawFoto) ? rawFoto : JSON.parse(String(rawFoto));
-          } catch (e) {
-            return [];
-          }
-          if (!Array.isArray(parsed)) return [];
-
-          // Ambil ID file Google Drive dari ttd1 dan ttd2
-          var getDriveId = function(str) {
-            var m = String(str || "").match(/[-\w]{25,}/);
-            return m ? m[0] : "";
-          };
-          var idTtd1 = getDriveId(row[21]);
-          var idTtd2 = getDriveId(row[28]);
-
-          // Saring: buang item yang ID Google Drive-nya sama dengan ttd1 atau ttd2
-          return parsed.filter(function(f) {
-            var u = (typeof f === "string") ? f : (f.url || f.dataUrl || "");
-            var idFoto = getDriveId(u);
-            if (!u) return false;
-            if (idFoto && (idFoto === idTtd1 || idFoto === idTtd2)) return false;
-            return true;
-       });
-     })()
-   });
- }
- // Gabungkan antrean offline (paling atas) + data terbaru dari Google Sheets
-    var idBelumSync = belumSync.map(function(w) { return String(w.id); });
-    var noWOBelumSync = belumSync.map(function(w) { return String(w.noWO); });
-    var dariSheetBersih = dariSheet.reverse().filter(function(w) {
-      return idBelumSync.indexOf(String(w.id)) === -1 && noWOBelumSync.indexOf(String(w.noWO)) === -1;
+    // D. Timpa data lama yang statusnya berubah (misal PENDING -> APPROVED)
+    sudahSyncLokal = sudahSyncLokal.map(function(w) {
+      var no = String(w.nomorWO || w.noWO || "").trim();
+      if (updateMap[no]) {
+        var updatedItem = updateMap[no];
+        delete updateMap[no];
+        return updatedItem;
+      }
+      return w;
     });
-    var gabungan = belumSync.concat(dariSheetBersih);
+
+    // E. Ambil data yang benar-benar baru dari server (urutan terbaru di atas)
+    var woBaruDariServer = Object.keys(updateMap).map(function(k) { return updateMap[k]; }).reverse();
+
+    // F. Gabungkan semua data
+    var idBelumSync = belumSync.map(function(w) { return String(w.nomorWO || w.noWO); });
+    var gabungan = belumSync.concat(woBaruDariServer, sudahSyncLokal).filter(function(w) {
+      var no = String(w.nomorWO || w.noWO || "");
+      if (!w.sudahSyncGS) return true;
+      return idBelumSync.indexOf(no) === -1;
+    });
 
     simpanSemuaWO(gabungan);
     updateBadgeBelumSync();
     generateNomorWOOffline();
-  }
-  if (manual) {
-    alert("Sinkronisasi Berhasil!\nLokasi: " + DATA_LOKASI.length + " | Unit: " + DATA_UNIT.length + " | User: " + DAFTAR_USER_OFFLINE.length + " | Riwayat WO: " + ambilSemuaWO().length);
-  }
-};
 
-var sc = document.createElement("script");
-sc.src = WEB_APP_URL + "?action=sync&callback=terimaDataMaster&t=" + Date.now();
-document.body.appendChild(sc);
+    if (manual) {
+      alert(
+        "Sinkronisasi Cepat Berhasil!\n" +
+        "• Data Baru / Update: " + jmlBaruUpdate + "\n" +
+        "• Data Dihapus (mengikuti server): " + jmlDihapus + "\n" +
+        "• Total Riwayat WO Lokal: " + ambilSemuaWO().length
+      );
+    }
+  };
+
+  // Kirim daftar Nomor WO & Status yang sudah tersimpan di lokal agar tidak ditarik ulang
+  var lokalList = ambilSemuaWO().filter(function(w) { return w.sudahSyncGS; });
+  var ringkasanLokal = lokalList.map(function(w) {
+    var no = String(w.nomorWO || w.noWO || "").trim();
+    var st = String(w.statusApproval || "PENDING").trim().toUpperCase();
+    return no + ":" + st;
+  }).join(",");
+
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=sync&callback=terimaDataMaster&local_wo=" + encodeURIComponent(ringkasanLokal) + "&t=" + Date.now();
+  document.body.appendChild(sc);
 }
+
 
   function ambilSemuaWO() {
     try { return JSON.parse(localStorage.getItem(DB_KEY)) || []; }
