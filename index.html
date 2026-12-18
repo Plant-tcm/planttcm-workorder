@@ -1097,7 +1097,6 @@ function cekAksesApproval() {
   renderTabelApproval();
 }
 
-// 1. Pada fungsi bukaHalaman(namaPage)
 function bukaHalaman(namaPage) {
   if (namaPage === "history") {
     document.getElementById("dashboardMenu").style.display = "none";
@@ -1105,10 +1104,7 @@ function bukaHalaman(namaPage) {
     document.getElementById("navAtas").style.display = "flex";
     document.getElementById("navAtas").style.maxWidth = "98%";
     document.getElementById("pageHistory").style.display = "block";
-    
-    // TAMBAHKAN BARIS INI agar tanggal terbaru (misal 19-Dec-26) langsung muncul di dropdown
-    if (typeof updatePilihanTanggalExport === "function") updatePilihanTanggalExport();
-    
+    updatePilihanTanggalExport(); // <-- Tambahkan ini agar 19-Dec-26 selalu masuk dropdown
     renderTabelHistory();
   }
 }
@@ -1819,38 +1815,64 @@ function formatNamaBulan(kode) {
   return (namaBulan[idx] || p[1]) + " " + p[0];
 }
 
-  function renderTabelHistory() {
-    var tbody = document.getElementById("tbodyHistory");
-    var tabBox = document.getElementById("tabSectionHistory");
-    var q = document.getElementById("cariHistory").value.toLowerCase();
-    var st = document.getElementById("filterStatusHistory").value;
-    var roleUser = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
+function normalisasiTanggalISO(val) {
+  var s = String(val || "").trim();
+  if (!s) return "";
 
-    var semuaWO = ambilSemuaWO();
+  var mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (mIso) {
+    return mIso[1] + "-" + mIso[2].padStart(2, "0") + "-" + mIso[3].padStart(2, "0");
+  }
 
-    // Hitung jumlah WO per masing-masing Section
-    var hitungSec = { ALL: semuaWO.length };
-    var daftarSec = ["ALL"];
-    semuaWO.forEach(function(w) {
-      var s = getSectionDariUnit(w.nomorUnit);
-      w._section = s;
-      if (daftarSec.indexOf(s) === -1) daftarSec.push(s);
-      hitungSec[s] = (hitungSec[s] || 0) + 1;
+  var mDmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (mDmy) {
+    return mDmy[3] + "-" + mDmy[2].padStart(2, "0") + "-" + mDmy[1].padStart(2, "0");
+  }
+
+  var bulanMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+  var mDMonY = s.match(/^(\d{1,2})[\-\s]([A-Za-z]{3})[\-\s](\d{2,4})/);
+  if (mDMonY) {
+    var bln = bulanMap[mDMonY[2].toLowerCase()];
+    var thn = mDMonY[3].length === 2 ? "20" + mDMonY[3] : mDMonY[3];
+    if (bln) return thn + "-" + bln + "-" + mDMonY[1].padStart(2, "0");
+  }
+
+  return s.slice(0, 10);
+}
+
+function renderTabelHistory() {
+  var tbody = document.getElementById("tbodyHistory");
+  var tabBox = document.getElementById("tabSectionHistory");
+  var q = document.getElementById("cariHistory").value.toLowerCase();
+  var st = document.getElementById("filterStatusHistory").value;
+  var roleUser = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
+
+  var semuaWO = ambilSemuaWO();
+
+  // Hitung jumlah WO per masing-masing Section
+  var hitungSec = { ALL: semuaWO.length };
+  var daftarSec = ["ALL"];
+  semuaWO.forEach(function(w) {
+    var s = getSectionDariUnit(w.nomorUnit);
+    w._section = s;
+    if (daftarSec.indexOf(s) === -1) daftarSec.push(s);
+    hitungSec[s] = (hitungSec[s] || 0) + 1;
+  });
+
+  // Render tombol tab Section
+  if (tabBox) {
+    tabBox.innerHTML = "";
+    daftarSec.forEach(function(sec) {
+      var aktif = (sectionAktifHistory === sec);
+      var label = (sec === "ALL") ? "SEMUA SECTION" : sec;
+      var styleBtn = aktif
+        ? "background:#001f5b; color:#fff; border:1px solid #001f5b;"
+        : "background:#fff; color:#333; border:1px solid #ccc;";
+      tabBox.innerHTML += '<button type="button" onclick="pilihSectionHistory(\'' + sec + '\')" style="' + styleBtn + ' padding:6px 14px; border-radius:20px; font-size:12px; font-weight:bold; cursor:pointer;">' +
+        label + ' (' + (hitungSec[sec] || 0) + ')</button>';
     });
+  }
 
-    // Render tombol tab Section (SEMUA SECTION, TRACK, WHEEL, SSE, dll.)
-    if (tabBox) {
-      tabBox.innerHTML = "";
-      daftarSec.forEach(function(sec) {
-        var aktif = (sectionAktifHistory === sec);
-        var label = (sec === "ALL") ? "SEMUA SECTION" : sec;
-        var styleBtn = aktif
-          ? "background:#001f5b; color:#fff; border:1px solid #001f5b;"
-          : "background:#fff; color:#333; border:1px solid #ccc;";
-        tabBox.innerHTML += '<button type="button" onclick="pilihSectionHistory(\'' + sec + '\')" style="' + styleBtn + ' padding:6px 14px; border-radius:20px; font-size:12px; font-weight:bold; cursor:pointer;">' +
-          label + ' (' + (hitungSec[sec] || 0) + ')</button>';
-      });
-    }
   // Isi dropdown Arsip per Bulan secara otomatis dari data yang ada
   var elBulan = document.getElementById("filterBulanHistory");
   var bulanDipilih = elBulan ? elBulan.value : "";
@@ -1875,15 +1897,32 @@ function formatNamaBulan(kode) {
     bulanDipilih = elBulan.value;
   }
 
+  // Pastikan daftar checkbox tanggal selalu terisi (termasuk tanggal baru seperti 19-Dec-26)
+  var wadahTgl = document.getElementById("listCheckboxTanggalExport");
+  if (wadahTgl && wadahTgl.querySelectorAll(".cb-tgl-export").length === 0) {
+    updatePilihanTanggalExport();
+  }
+
+  // Ambil tanggal yang dicentang pada dropdown tanggal
+  var semuaCbTgl = document.querySelectorAll(".cb-tgl-export");
+  var cbTglTerpilih = document.querySelectorAll(".cb-tgl-export:checked");
+  var mapTglTerpilih = {};
+  cbTglTerpilih.forEach(function(cb) {
+    mapTglTerpilih[normalisasiTanggalISO(cb.value)] = true;
+  });
+
+  // FILTER UTAMA TABEL (Section + Status + Bulan + TANGGAL DIPILIH + Pencarian)
   var list = semuaWO.filter(function(w) {
     var cocokSec = (sectionAktifHistory === "ALL") || (w._section === sectionAktifHistory);
     var cocokSt = !st || w.statusApproval === st;
-    var cocokBln = !bulanDipilih || (ambilKodeBulan(w.tanggal) === bulanDipilih);
+    var tglISO = normalisasiTanggalISO(w.tanggal);
+    var cocokBln = !bulanDipilih || (tglISO.indexOf(bulanDipilih) === 0);
+    var cocokTgl = (semuaCbTgl.length === 0) ? true : (mapTglTerpilih[tglISO] === true);
     var teks = (w.nomorWO + " " + w.nomorUnit + " " + w.lokasi + " " + w.problemUnit + " " + w.nama1).toLowerCase();
-    return cocokSec && cocokSt && cocokBln && (!q || teks.includes(q));
+    return cocokSec && cocokSt && cocokBln && cocokTgl && (!q || teks.includes(q));
   });
 
-  // Hitung batas halaman (Maksimal 20 baris per halaman)
+  // Hitung batas halaman
   var totalData = list.length;
   var totalHalaman = Math.max(1, Math.ceil(totalData / BATAS_BARIS_HISTORY));
   if (halamanHistoryAktif > totalHalaman) halamanHistoryAktif = totalHalaman;
@@ -1893,7 +1932,6 @@ function formatNamaBulan(kode) {
   var indeksAkhir = Math.min(indeksMulai + BATAS_BARIS_HISTORY, totalData);
   var listTampil = list.slice(indeksMulai, indeksAkhir);
 
-  // Perbarui info teks & tombol navigasi halaman
   var infoEl = document.getElementById("infoHalamanHistory");
   var nomorEl = document.getElementById("nomorHalamanHistory");
   var btnPrev = document.getElementById("btnPrevHistory");
@@ -1904,57 +1942,57 @@ function formatNamaBulan(kode) {
   if (btnNext) { btnNext.disabled = (halamanHistoryAktif >= totalHalaman); btnNext.style.opacity = (halamanHistoryAktif >= totalHalaman) ? "0.5" : "1"; }
 
   tbody.innerHTML = "";
-if (!listTampil.length) {
-  tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Belum ada data riwayat pada filter ini.</td></tr>';
-  return;
-}
-
-var chkAll = document.getElementById("chkPilihSemuaHistory");
-if (chkAll) chkAll.checked = false;
-
-listTampil.forEach(function(w) {
-
-      var cls = w.statusApproval === "APPROVED" ? "st-approved" : (w.statusApproval === "REJECTED" ? "st-rejected" : "st-pending");
-      var fotoHtml = "-";
-      if (w.fotoList && w.fotoList.length) {
-        fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
-        w.fotoList.forEach(function(f) {
-          var urlGambar = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
-          if (!urlGambar) return;
-          fotoHtml += '<img src="' + urlGambar + '" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">';
-        });
-        fotoHtml += '</div>';
-      }
-
-      var mp = ambilArrayMekanik(w);
-var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRATOR")
-    ? ' <button class="btn mini" style="background:#dc3545;" onclick="hapusWO(\'' + w.id + '\')">Hapus</button>'
-    : '';
-      tbody.innerHTML += '<tr>' +
-        '<td style="text-align:center;"><input type="checkbox" class="chk-wo-history" value="' + w.nomorWO + '" onclick="cekStatusPilihSemuaHistory()" style="width:15px; height:15px; cursor:pointer;"></td>' +
-        '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
-        '<td style="white-space:nowrap;">' + formatTanggalDdMmmYy(w.tanggal) + '</td>' +
-        '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '</td>' +
-        '<td style="white-space:nowrap;"><strong>' + (w.hmUnit || '-') + '</strong></td>' +
-        '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
-        '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
-        '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
-     '<td><strong>' + (w.component || '-') + '</strong></td>' +'<td>' + (w.problemUnit || '-') + '</td>' +
-'<td style="width:300px; min-width:300px; max-width:300px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">' + (w.detailAction || '-') + '</td>' +
-        '<td><span class="badge-status ' + cls + '">' + w.statusApproval + '</span></td>' +
-        '<td style="white-space:nowrap;">' +
-          '<button class="btn-mini" style="background:#0d6efd;" onclick="cetakWO(' + w.id + ')">Cetak/PDF</button>' +
-          btnHapusHtml +
-        '</td>' +
-        '<td style="white-space:nowrap;">' + mp[0] + '</td>' +
-        '<td style="white-space:nowrap;">' + mp[1] + '</td>' +
-        '<td style="white-space:nowrap;">' + mp[2] + '</td>' +
-        '<td style="white-space:nowrap;">' + mp[3] + '</td>' +
-        '<td style="white-space:nowrap;">' + mp[4] + '</td>' +
-        '<td style="min-width:220px;">' + (fotoHtml || '-') + '</td>' +
-      '</tr>';
-    });
+  if (!listTampil.length) {
+    tbody.innerHTML = '<tr><td colspan="19" style="text-align:center; padding:16px;">Belum ada data riwayat pada filter tanggal/status ini.</td></tr>';
+    return;
   }
+
+  var chkAll = document.getElementById("chkPilihSemuaHistory");
+  if (chkAll) chkAll.checked = false;
+
+  listTampil.forEach(function(w) {
+    var cls = w.statusApproval === "APPROVED" ? "st-approved" : (w.statusApproval === "REJECTED" ? "st-rejected" : "st-pending");
+    var fotoHtml = "-";
+    if (w.fotoList && w.fotoList.length) {
+      fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
+      w.fotoList.forEach(function(f) {
+        var urlGambar = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
+        if (!urlGambar) return;
+        fotoHtml += '<img src="' + urlGambar + '" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">';
+      });
+      fotoHtml += '</div>';
+    }
+
+    var mp = ambilArrayMekanik(w);
+    var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRATOR")
+      ? ' <button class="btn mini" style="background:#dc3545;" onclick="hapusWO(\'' + w.id + '\')">Hapus</button>'
+      : '';
+    tbody.innerHTML += '<tr>' +
+      '<td style="text-align:center;"><input type="checkbox" class="chk-wo-history" value="' + w.nomorWO + '" onclick="cekStatusPilihSemuaHistory()" style="width:15px; height:15px; cursor:pointer;"></td>' +
+      '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
+      '<td style="white-space:nowrap;">' + formatTanggalDdMmmYy(w.tanggal) + '</td>' +
+      '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '</td>' +
+      '<td style="white-space:nowrap;"><strong>' + (w.hmUnit || '-') + '</strong></td>' +
+      '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
+      '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
+      '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
+      '<td><strong>' + (w.component || '-') + '</strong></td>' +
+      '<td>' + (w.problemUnit || '-') + '</td>' +
+      '<td style="width:300px; min-width:300px; max-width:300px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">' + (w.detailAction || '-') + '</td>' +
+      '<td><span class="badge-status ' + cls + '">' + w.statusApproval + '</span></td>' +
+      '<td style="white-space:nowrap;">' +
+        '<button class="btn-mini" style="background:#0d6efd;" onclick="cetakWO(' + w.id + ')">Cetak/PDF</button>' +
+        btnHapusHtml +
+      '</td>' +
+      '<td style="white-space:nowrap;">' + mp[0] + '</td>' +
+      '<td style="white-space:nowrap;">' + mp[1] + '</td>' +
+      '<td style="white-space:nowrap;">' + mp[2] + '</td>' +
+      '<td style="white-space:nowrap;">' + mp[3] + '</td>' +
+      '<td style="white-space:nowrap;">' + mp[4] + '</td>' +
+      '<td style="min-width:220px;">' + (fotoHtml || '-') + '</td>' +
+    '</tr>';
+  });
+}
 
 function hapusWO(id) {
   var roleUser = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
@@ -2336,28 +2374,37 @@ function updatePilihanTanggalExport() {
   var wadah = document.getElementById("listCheckboxTanggalExport");
   if (!wadah) return;
 
+  // Simpan tanggal yang sebelumnya dicentang agar tidak reset
+  var sudahAdaCheckbox = wadah.querySelectorAll(".cb-tgl-export").length > 0;
+  var terpilihSebelumnya = {};
+  if (sudahAdaCheckbox) {
+    wadah.querySelectorAll(".cb-tgl-export:checked").forEach(function(cb) {
+      terpilihSebelumnya[cb.value] = true;
+    });
+  }
+
   var tglSet = {};
   list.forEach(function(w) {
-    var tgl = String(w.tanggal || "").slice(0, 10);
+    var tgl = normalisasiTanggalISO(w.tanggal);
     if (!tgl) return;
     if (!bulanDipilih || tgl.indexOf(bulanDipilih) === 0) {
       tglSet[tgl] = true;
     }
   });
 
-  var daftarTgl = Object.keys(tglSet).sort();
+  // Urutkan dari tanggal terbaru (19-Dec-26) ke terlama
+  var daftarTgl = Object.keys(tglSet).sort().reverse();
   var htmlCek = "";
   daftarTgl.forEach(function(t) {
     var labelTgl = (typeof formatTanggalDdMmmYy === "function") ? formatTanggalDdMmmYy(t) : t;
+    var isChecked = (!sudahAdaCheckbox || terpilihSebelumnya[t]) ? "checked" : "";
     htmlCek += '<label style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:6px 8px; font-size:13px; cursor:pointer; border-radius:4px; margin:0; text-align:right;" onmouseover="this.style.background=\'#f1f5f9\'" onmouseout="this.style.background=\'transparent\'">' +
                '<span>' + labelTgl + '</span>' +
-               '<input type="checkbox" class="cb-tgl-export" value="' + t + '" checked onchange="updateLabelTanggalExport()" style="width:15px !important; height:15px !important; margin:0 !important; flex-shrink:0;">' +
+               '<input type="checkbox" class="cb-tgl-export" value="' + t + '" ' + isChecked + ' onchange="updateLabelTanggalExport(); halamanHistoryAktif=1; renderTabelHistory();" style="width:15px !important; height:15px !important; margin:0 !important; flex-shrink:0;">' +
                '</label>';
   });
 
   wadah.innerHTML = htmlCek || '<div style="font-size:12px; color:#94a3b8; padding:6px;">Tidak ada tanggal</div>';
-  var cekAll = document.getElementById("cekSemuaTanggalExport");
-  if (cekAll) cekAll.checked = true;
   updateLabelTanggalExport();
 }
 
@@ -2370,7 +2417,6 @@ function pilihSemuaTanggalExport(el) {
   var cbs = document.querySelectorAll(".cb-tgl-export");
   cbs.forEach(function(cb) { cb.checked = el.checked; });
   updateLabelTanggalExport();
-  // Langsung filter ulang tabel
   halamanHistoryAktif = 1;
   renderTabelHistory();
 }
@@ -2415,10 +2461,10 @@ function exportCSVTerfilter() {
   }
 
   var tanggalTerpilih = {};
-  checkedBoxes.forEach(function(cb) { tanggalTerpilih[cb.value] = true; });
+  checkedBoxes.forEach(function(cb) { tanggalTerpilih[normalisasiTanggalISO(cb.value)] = true; });
 
   var hasilFilter = list.filter(function(w) {
-    var tgl = String(w.tanggal || "").slice(0, 10);
+    var tgl = normalisasiTanggalISO(w.tanggal);
     var cocokBulan = (!bulanDipilih || tgl.indexOf(bulanDipilih) === 0);
     var cocokTanggal = tanggalTerpilih[tgl] === true;
     return cocokBulan && cocokTanggal;
@@ -2473,556 +2519,6 @@ function exportCSVTerfilter() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-}
-
-window.addEventListener("DOMContentLoaded", initFilterExportCSV);
-
-  // =========================================================================
-  // AUTO-SYNC & KIRIM DATA OFFLINE KE GOOGLE SHEETS (Data_WO)
-  // =========================================================================
-  function updateBadgeBelumSync() {
-    var belum = ambilSemuaWO().filter(function(w) { return !w.sudahSyncGS; }).length;
-    var el = document.getElementById("badgeBelumSync");
-    if (el) el.innerText = belum;
-  }
-
-window.addEventListener("DOMContentLoaded", updateBadgeBelumSync);
-
-window.addEventListener("online", function() {
-  if (ambilSemuaWO().some(function(w) { return !w.sudahSyncGS; })) {
-    kirimSemuaKeGoogleSheet(true);
-  }
-});
-
-setInterval(function() {
-  if (navigator.onLine && ambilSemuaWO().some(function(w) { return !w.sudahSyncGS; })) {
-    kirimSemuaKeGoogleSheet(true);
-  }
-}, 20000);
-
-function kirimSemuaKeGoogleSheet(otomatis) {
-  if (!navigator.onLine) {
-    if (!otomatis) alert("Perangkat masih OFFLINE. Data akan otomatis terkirim saat internet kembali terhubung.");
-    return;
-  }
-  if (!WEB_APP_URL || !WEB_APP_URL.startsWith("http")) {
-    if (!otomatis) alert("WEB_APP_URL belum diisi!");
-    return;
-  }
-  if (typeof sedangMengirimGS !== "undefined" && sedangMengirimGS) return;
-
-  var semua = ambilSemuaWO();
-  var antrean = semua.filter(function(w) { return !w.sudahSyncGS; });
-  if (!antrean.length) {
-    if (!otomatis) alert("Semua data Work Order sudah terkirim ke Google Sheets!");
-    return;
-  }
-
-  sedangMengirimGS = true;
-  var btn = document.getElementById("btnUploadGS");
-  if (btn) btn.style.opacity = "0.7";
-
-  var itemKirim = antrean[0];
-  var satuData = [itemKirim];
-  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-  if (!otomatis) {
-    bukaLoadingSync("Mengirim Data (1/" + antrean.length + ")...", "Mengunggah " + (itemKirim.nomorWO || "Work Order") + "...");
-  }
-
-  var tandaiBerhasil = function(nomorResmi) {
-    var dataTerbaru = ambilSemuaWO();
-    var idx = dataTerbaru.findIndex(function(w) {
-      return (w.nomorWO && String(w.nomorWO).trim() === String(nomorResmi).trim()) ||
-             (w.id !== undefined && w.id !== null && String(w.id) === String(itemKirim.id));
-    });
-    if (idx !== -1) {
-      dataTerbaru[idx].sudahSyncGS = true;
-      dataTerbaru[idx].nomorWO = nomorResmi;
-    }
-    simpanSemuaWO(dataTerbaru);
-    updateBadgeBelumSync();
-    if (typeof muatNotifApproval === "function") muatNotifApproval();
-    if (document.getElementById("pageApproval").style.display === "block") renderTabelApproval();
-    if (document.getElementById("pageHistory").style.display === "block") renderTabelHistory();
-
-    var sisa = ambilSemuaWO().filter(function(w) { return !w.sudahSyncGS; }).length;
-    if (sisa > 0) {
-      setTimeout(function() { kirimSemuaKeGoogleSheet(otomatis); }, 800);
-    } else if (!otomatis) {
-      setTimeout(function() {
-        tampilkanModal("Sync Berhasil!", "Semua Work Order berhasil disinkronkan ke Google Sheets!", false);
-      }, 300);
-    }
-  };
-
-  // JALUR KHUSUS IPHONE / SAFARI (Gunakan mode no-cors agar tidak diblokir redirect Google)
-  if (isIOS) {
-    fetch(WEB_APP_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "uploadWO", list: satuData })
-    })
-    .then(function() {
-      sedangMengirimGS = false;
-      if (btn) btn.style.opacity = "1";
-      if (!otomatis && typeof tutupLoadingSync === "function") tutupLoadingSync();
-
-      tandaiBerhasil(itemKirim.nomorWO);
-      if (typeof sinkronDataDariSheet === "function") {
-        setTimeout(function() { sinkronDataDariSheet(false); }, 1500);
-      }
-    })
-    .catch(function(err) {
-      sedangMengirimGS = false;
-      if (btn) btn.style.opacity = "1";
-      if (!otomatis && typeof tutupLoadingSync === "function") tutupLoadingSync();
-      if (!otomatis) {
-        tampilkanModal("Koneksi Terputus (iOS)", "Gagal mengirim data dari iPhone. Pastikan sinyal internet stabil lalu coba lagi.", false);
-      }
-    });
-    return;
-  }
-
-  // JALUR NORMAL UNTUK ANDROID & LAPTOP
-  fetch(WEB_APP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "uploadWO", list: satuData })
-  })
-  .then(function(res) { return res.json(); })
-  .then(function(res) {
-    sedangMengirimGS = false;
-    if (btn) btn.style.opacity = "1";
-    if (!otomatis && typeof tutupLoadingSync === "function") tutupLoadingSync();
-
-    if (res.status === "success" && res.terkirim && res.terkirim.length) {
-      tandaiBerhasil(res.terkirim[0].nomorResmi);
-    } else if (!otomatis) {
-      tampilkanModal("Gagal Sync", "Gagal mengirim: " + (res.message || "Error server"), false);
-    }
-  })
-  .catch(function(err) {
-    sedangMengirimGS = false;
-    if (btn) btn.style.opacity = "1";
-    if (!otomatis && typeof tutupLoadingSync === "function") tutupLoadingSync();
-    if (!otomatis) {
-      tampilkanModal("Koneksi Terputus", "Gagal terhubung ke server Google Sheets. Pastikan sinyal stabil & Apps Script sudah Deploy Versi Baru.", false);
-    }
-  });
-}
-// Validasi otomatis format HH:MM (Jam maks 24, Menit maks 59/60)
-function batasiFormatJam(inputEl) {
-  inputEl.addEventListener("input", function () {
-    // Ambil hanya angka saja (maksimal 4 digit)
-    let angka = this.value.replace(/\D/g, "").slice(0, 4);
-
-    if (angka.length >= 2) {
-      let jam = parseInt(angka.slice(0, 2), 10);
-      // Jika jam lebih dari 24, otomatis ubah menjadi 24 (atau ganti 23 jika maks 23:59)
-      if (jam > 24) jam = 24;
-      let jamStr = String(jam).padStart(2, "0");
-
-      if (angka.length > 2) {
-        let menitRaw = angka.slice(2);
-        let menit = parseInt(menitRaw, 10);
-
-        if (menitRaw.length === 2) {
-          // Batasi menit maksimal 59 (ubah angka 59 menjadi 60 jika benar-benar ingin 60)
-          if (menit > 59) menit = 59;
-          if (jam === 24) menit = 0; // Jika jam 24, menit otomatis 00 (24:00)
-          this.value = jamStr + ":" + String(menit).padStart(2, "0");
-        } else {
-          // Saat baru mengetik 1 digit menit pertama (angka puluhan menit maks 5)
-          if (parseInt(menitRaw, 10) > 5) {
-            menitRaw = "5";
-          }
-          if (jam === 24) menitRaw = "0";
-          this.value = jamStr + ":" + menitRaw;
-        }
-      } else {
-        this.value = jamStr;
-      }
-    } else {
-      this.value = angka;
-    }
-  });
-}
-
-// Terapkan ke ketiga kolom jam (sesuaikan ID jika berbeda di HTML Anda)
-["jamBD", "jamStart", "jamRFU"].forEach(function (id) {
-  var el = document.getElementById(id);
-  if (el) batasiFormatJam(el);
-});
-function ambilArrayMekanik(w) {
-  var hasil = ["-", "-", "-", "-", "-"];
-  var teks = String(w.manPower || "").trim();
-  if (!teks) {
-    if (w.nama1) hasil[0] = w.nama1;
-    return hasil;
-  }
-  var bagian = teks
-    .replace(/\s*(?=[2-5]\.\s*)/g, "\n")
-    .split(/[\n;]+/)
-    .map(function(item) { return item.replace(/^[1-5]\.\s*/, "").trim(); })
-    .filter(Boolean);
-  for (var i = 0; i < 5; i++) {
-    if (bagian[i]) hasil[i] = bagian[i];
-  }
-  return hasil;
-}
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => console.log('Mode Offline Siap'))
-        .catch((err) => console.error('Gagal pasang offline:', err));
-    });
-  }
-// ==========================================
-// FUNGSI PENCATAT LOG LOGIN (ONLINE & OFFLINE)
-// ==========================================
-function catatLogLoginWeb(nrp, nama, statusLogin) {
-  var sekarang = new Date();
-  var tanggal = sekarang.toLocaleDateString("id-ID", {
-    timeZone: "Asia/Makassar", day: "2-digit", month: "2-digit", year: "numeric"
-  });
-  var jam = sekarang.toLocaleTimeString("id-ID", {
-    timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-  }).replace(/\./g, ":");
-
-  var payload = {
-    action: "log_login",
-    tanggal: tanggal,
-    jam: jam,
-    username: nrp,
-    nama: nama,
-    status: statusLogin,
-    keterangan: navigator.onLine ? "Online" : "Offline (Tersimpan Lokal)"
-  };
-
-  var antrean = JSON.parse(localStorage.getItem("offline_login_logs") || "[]");
-  antrean.push(payload);
-  localStorage.setItem("offline_login_logs", JSON.stringify(antrean));
-
-  if (navigator.onLine) {
-    kirimAntreanLogLogin();
-  }
-}
-
-async function kirimAntreanLogLogin() {
-  var antrean = JSON.parse(localStorage.getItem("offline_login_logs") || "[]");
-  if (antrean.length === 0 || !navigator.onLine) return;
-
-  // Otomatis mendeteksi variabel URL Web App yang sudah ada di skrip Anda
-  var targetUrl = typeof SCRIPT_URL !== 'undefined' ? SCRIPT_URL : 
-                  (typeof API_URL !== 'undefined' ? API_URL : 
-                  (typeof WEB_APP_URL !== 'undefined' ? WEB_APP_URL : ""));
-                  
-  if (!targetUrl) {
-    console.warn("URL Web App tidak ditemukan untuk kirim log login.");
-    return;
-  }
-
-  try {
-    for (var i = 0; i < antrean.length; i++) {
-      await fetch(targetUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(antrean[i])
-      });
-    }
-    localStorage.removeItem("offline_login_logs");
-  } catch (e) {
-    console.error("Gagal kirim log login:", e);
-  }
-}
-window.addEventListener("online", kirimAntreanLogLogin);
-
-function bukaHalamanLogLogin() {
-  var roleUser = (localStorage.getItem("user_role") || "").trim().toUpperCase();
-  if (roleUser !== "ADMINISTRATOR") return;
-  document.getElementById("dashboardMenu").style.display = "none";
-  semuaHalamanSembunyi();
-  if (document.getElementById("navAtas")) {
-    document.getElementById("navAtas").style.display = "flex";
-    document.getElementById("navAtas").style.maxWidth = "960px";
-  }
-  document.getElementById("pageLogLogin").style.display = "block";
-  muatDataLogLogin();
-}
-
-var semuaDataLogLogin = [];
-var hasilFilterLogLogin = [];
-var halamanLogLoginAktif = 1;
-var barisPerHalamanLog = 10;
-
-function muatDataLogLogin() {
-  var tbody = document.getElementById("tbodyLogLogin");
-  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">Sedang mengambil data dari server...</td></tr>';
-
-  fetch(WEB_APP_URL + "?action=getLogLogin")
-    .then(function(res) { return res.json(); })
-    .then(function(res) {
-      if (res.status === "success" && res.data) {
-        semuaDataLogLogin = res.data;
-        resetDanFilterLogLogin();
-      } else {
-        semuaDataLogLogin = [];
-        resetDanFilterLogLogin();
-      }
-    })
-    .catch(function() {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data. Pastikan perangkat online.</td></tr>';
-    });
-}
-
-function resetDanFilterLogLogin() {
-  var kata = (document.getElementById("cariLogLogin").value || "").toLowerCase().trim();
-  hasilFilterLogLogin = semuaDataLogLogin.filter(function(row) {
-    if (!kata) return true;
-    return row.join(" ").toLowerCase().indexOf(kata) > -1;
-  });
-  halamanLogLoginAktif = 1;
-  renderTabelLogLogin();
-}
-
-function pindahHalamanLogLogin(hal) {
-  var totalHalaman = Math.ceil(hasilFilterLogLogin.length / barisPerHalamanLog) || 1;
-  if (hal < 1) hal = 1;
-  if (hal > totalHalaman) hal = totalHalaman;
-  halamanLogLoginAktif = hal;
-  renderTabelLogLogin();
-}
-
-function renderTabelLogLogin() {
-  var tbody = document.getElementById("tbodyLogLogin");
-  var infoEl = document.getElementById("infoHalamanLogLogin");
-  var pagEl = document.getElementById("paginationLogLogin");
-  var totalData = hasilFilterLogLogin.length;
-
-  if (totalData === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data riwayat login ditemukan.</td></tr>';
-    if (infoEl) infoEl.innerText = "Menampilkan 0 data";
-    if (pagEl) pagEl.innerHTML = "";
-    return;
-  }
-
-  var totalHalaman = Math.ceil(totalData / barisPerHalamanLog);
-  var mulai = (halamanLogLoginAktif - 1) * barisPerHalamanLog;
-  var akhir = Math.min(mulai + barisPerHalamanLog, totalData);
-  var potongan = hasilFilterLogLogin.slice(mulai, akhir);
-
-  tbody.innerHTML = "";
-  potongan.forEach(function(row, idx) {
-    var nomorUrut = mulai + idx + 1;
-    var isBerhasil = (row[4] === "Berhasil");
-    var badgeStyle = isBerhasil
-      ? "background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:12px; font-weight:bold; font-size:12px;"
-      : "background:#fee2e2; color:#b91c1c; padding:3px 10px; border-radius:12px; font-weight:bold; font-size:12px;";
-    var bgBaris = (idx % 2 === 1) ? "background:#f8fafc;" : "background:#ffffff;";
-
-    tbody.innerHTML += '<tr style="border-bottom:1px solid #e2e8f0; ' + bgBaris + '">' +
-      '<td style="padding:10px 12px; text-align:center; color:#64748b;">' + nomorUrut + '</td>' +
-      '<td style="padding:10px 12px; white-space:nowrap;">' + (row[0] || '-') + '</td>' +
-      '<td style="padding:10px 12px; white-space:nowrap;">' + (row[1] || '-') + '</td>' +
-      '<td style="padding:10px 12px; font-weight:bold; color:#0f172a;">' + (row[2] || '-') + '</td>' +
-      '<td style="padding:10px 12px;">' + (row[3] || '-') + '</td>' +
-      '<td style="padding:10px 12px;"><span style="' + badgeStyle + '">' + (row[4] || '-') + '</span></td>' +
-      '<td style="padding:10px 12px; color:#475569;">' + (row[5] || '-') + '</td>' +
-    '</tr>';
-  });
-
-  if (infoEl) {
-    infoEl.innerText = "Menampilkan " + (mulai + 1) + "–" + akhir + " dari " + totalData + " data";
-  }
-
-  if (pagEl) {
-    var htmlBtn = "";
-    var btnBase = "padding:6px 11px; border-radius:6px; border:1px solid #cbd5e1; font-size:12px; font-weight:bold; cursor:pointer;";
-
-    htmlBtn += '<button type="button" onclick="pindahHalamanLogLogin(' + (halamanLogLoginAktif - 1) + ')" ' +
-      (halamanLogLoginAktif === 1 ? 'disabled style="' + btnBase + ' background:#f1f5f9; color:#94a3b8; cursor:not-allowed;"' : 'style="' + btnBase + ' background:#fff; color:#334155;"') + '>‹</button>';
-
-    for (var p = 1; p <= totalHalaman; p++) {
-      if (p === 1 || p === totalHalaman || (p >= halamanLogLoginAktif - 2 && p <= halamanLogLoginAktif + 2)) {
-        var styleAktif = (p === halamanLogLoginAktif)
-          ? btnBase + " background:#001f5b; color:#fff; border-color:#001f5b;"
-          : btnBase + " background:#fff; color:#334155;";
-        htmlBtn += '<button type="button" onclick="pindahHalamanLogLogin(' + p + ')" style="' + styleAktif + '">' + p + '</button>';
-      } else if (p === halamanLogLoginAktif - 3 || p === halamanLogLoginAktif + 3) {
-        htmlBtn += '<span style="padding:6px 4px; color:#64748b;">...</span>';
-      }
-    }
-
-    htmlBtn += '<button type="button" onclick="pindahHalamanLogLogin(' + (halamanLogLoginAktif + 1) + ')" ' +
-      (halamanLogLoginAktif === totalHalaman ? 'disabled style="' + btnBase + ' background:#f1f5f9; color:#94a3b8; cursor:not-allowed;"' : 'style="' + btnBase + ' background:#fff; color:#334155;"') + '>›</button>';
-
-    pagEl.innerHTML = htmlBtn;
-  }
-}
-// =========================================================================
-// KELOLA AKUN USER (SYNC DENGAN TAB USERS GOOGLE SHEETS)
-// =========================================================================
-function bukaHalamanKelolaUser() {
-  var roleUser = (localStorage.getItem("user_role") || "").trim().toUpperCase();
-  if (roleUser !== "ADMINISTRATOR") return;
-  document.getElementById("dashboardMenu").style.display = "none";
-  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
-  if (document.getElementById("navAtas")) {
-    document.getElementById("navAtas").style.display = "flex";
-    document.getElementById("navAtas").style.maxWidth = "960px";
-  }
-  document.getElementById("pageKelolaUser").style.display = "block";
-  resetFormUser();
-  renderTabelUser();
-  if (navigator.onLine) muatDataUserDariSheet();
-}
-
-function muatDataUserDariSheet() {
-  if (!navigator.onLine) return alert("Perangkat offline. Menampilkan data user tersimpan di lokal.");
-  var tbody = document.getElementById("tbodyKelolaUser");
-  if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">Memuat data dari Google Sheets...</td></tr>';
-
-  window.terimaListUserAdmin = function(res) {
-    if (res && res.status === "success" && Array.isArray(res.user)) {
-      var listBaru = [];
-      for (var i = 1; i < res.user.length; i++) {
-        var r = res.user[i];
-        if (r[0] && r[1]) {
-          listBaru.push({
-            user: String(r[0]).trim(),
-            pass: String(r[1]).trim(),
-            nama: String(r[2] || "").trim(),
-            role: String(r[3] || "USER").trim().toUpperCase(),
-            section: String(r[4] || "-").trim()
-          });
-        }
-      }
-      DAFTAR_USER_OFFLINE = listBaru;
-      localStorage.setItem("MASTER_USER", JSON.stringify(listBaru));
-      renderTabelUser();
-    }
-  };
-
-  var sc = document.createElement("script");
-  sc.src = WEB_APP_URL + "?action=syncUsers&callback=terimaListUserAdmin&t=" + Date.now();
-  document.body.appendChild(sc);
-}
-
-function renderTabelUser() {
-  var tbody = document.getElementById("tbodyKelolaUser");
-  if (!tbody) return;
-  var kata = (document.getElementById("cariDataUser").value || "").toLowerCase().trim();
-
-  var hasil = DAFTAR_USER_OFFLINE.filter(function(u) {
-    if (!kata) return true;
-    return (u.user + " " + u.nama + " " + u.role + " " + u.section).toLowerCase().indexOf(kata) > -1;
-  });
-
-  if (!hasil.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#64748b;">Tidak ada user ditemukan.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = "";
-  hasil.forEach(function(u) {
-    var uSafe = String(u.user).replace(/'/g, "\\'");
-    tbody.innerHTML += '<tr>' +
-      '<td style="font-weight:bold;">' + u.user + '</td>' +
-      '<td>' + u.pass + '</td>' +
-      '<td>' + u.nama + '</td>' +
-      '<td><span style="background:#e2e8f0; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;">' + u.role + '</span></td>' +
-      '<td>' + u.section + '</td>' +
-      '<td style="text-align:center; white-space:nowrap;">' +
-        '<button type="button" onclick="pilihEditUser(\'' + uSafe + '\')" style="width:auto !important; margin:0 4px 0 0; background:#f59e0b; color:#fff; border:none; padding:4px 10px; border-radius:4px; font-size:12px; cursor:pointer;">Edit</button>' +
-        '<button type="button" onclick="hapusUserSheet(\'' + uSafe + '\')" style="width:auto !important; margin:0; background:#dc2626; color:#fff; border:none; padding:4px 10px; border-radius:4px; font-size:12px; cursor:pointer;">Hapus</button>' +
-      '</td>' +
-    '</tr>';
-  });
-}
-
-function pilihEditUser(username) {
-  var u = DAFTAR_USER_OFFLINE.find(function(item) { return String(item.user) === String(username); });
-  if (!u) return;
-  document.getElementById("editOldUsername").value = u.user;
-  document.getElementById("usrInputUser").value = u.user;
-  document.getElementById("usrInputPass").value = u.pass;
-  document.getElementById("usrInputNama").value = u.nama;
-  document.getElementById("usrInputRole").value = u.role || "USER";
-  document.getElementById("usrInputSection").value = u.section || "";
-  document.getElementById("judulFormUser").innerText = "✏️ Edit User: " + u.user + " (" + u.nama + ")";
-  document.getElementById("pageKelolaUser").scrollIntoView({ behavior: "smooth" });
-}
-
-function resetFormUser() {
-  document.getElementById("editOldUsername").value = "";
-  document.getElementById("usrInputUser").value = "";
-  document.getElementById("usrInputPass").value = "";
-  document.getElementById("usrInputNama").value = "";
-  document.getElementById("usrInputRole").value = "USER";
-  document.getElementById("usrInputSection").value = "";
-  document.getElementById("judulFormUser").innerText = "➕ Tambah User Baru";
-}
-
-function simpanDataUserSheet() {
-  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk menyimpan perubahan user ke Google Sheets!");
-  var oldUser = document.getElementById("editOldUsername").value.trim();
-  var username = document.getElementById("usrInputUser").value.trim();
-  var password = document.getElementById("usrInputPass").value.trim();
-  var nama = document.getElementById("usrInputNama").value.trim();
-  var role = document.getElementById("usrInputRole").value.trim();
-  var section = document.getElementById("usrInputSection").value.trim();
-
-  if (!username || !password || !nama) {
-    return alert("Username, Password, dan Nama Lengkap wajib diisi!");
-  }
-
-  if (typeof bukaLoadingSync === "function") bukaLoadingSync("Menyimpan User...", "Memperbarui tab Users di Google Sheets...");
-
-  window.terimaSimpanUser = function(res) {
-    if (typeof tutupLoadingSync === "function") tutupLoadingSync();
-    if (res && res.status === "success") {
-      alert("Data user berhasil disimpan ke Google Sheets!");
-      resetFormUser();
-      muatDataUserDariSheet();
-    } else {
-      alert("Gagal menyimpan user: " + (res ? res.message : "Error server"));
-    }
-  };
-
-  var url = WEB_APP_URL + "?action=saveUser" +
-            "&oldUser=" + encodeURIComponent(oldUser) +
-            "&username=" + encodeURIComponent(username) +
-            "&password=" + encodeURIComponent(password) +
-            "&nama=" + encodeURIComponent(nama) +
-            "&role=" + encodeURIComponent(role) +
-            "&section=" + encodeURIComponent(section) +
-            "&callback=terimaSimpanUser&t=" + Date.now();
-
-  var sc = document.createElement("script");
-  sc.src = url;
-  document.body.appendChild(sc);
-}
-
-function hapusUserSheet(username) {
-  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk menghapus user dari Google Sheets!");
-  if (!confirm("Hapus permanen akun user '" + username + "' dari Google Sheets?")) return;
-
-  if (typeof bukaLoadingSync === "function") bukaLoadingSync("Menghapus User...", "Menghapus " + username + " dari Google Sheets...");
-
-  window.terimaHapusUser = function(res) {
-    if (typeof tutupLoadingSync === "function") tutupLoadingSync();
-    alert("User berhasil dihapus!");
-    muatDataUserDariSheet();
-  };
-
-  var sc = document.createElement("script");
-  sc.src = WEB_APP_URL + "?action=deleteUser&username=" + encodeURIComponent(username) + "&callback=terimaHapusUser&t=" + Date.now();
-  document.body.appendChild(sc);
 }
 
 </script>
