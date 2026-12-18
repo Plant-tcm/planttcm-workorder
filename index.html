@@ -1097,6 +1097,7 @@ function cekAksesApproval() {
   renderTabelApproval();
 }
 
+// 1. Pada fungsi bukaHalaman(namaPage)
 function bukaHalaman(namaPage) {
   if (namaPage === "history") {
     document.getElementById("dashboardMenu").style.display = "none";
@@ -1104,9 +1105,14 @@ function bukaHalaman(namaPage) {
     document.getElementById("navAtas").style.display = "flex";
     document.getElementById("navAtas").style.maxWidth = "98%";
     document.getElementById("pageHistory").style.display = "block";
+    
+    // TAMBAHKAN BARIS INI agar tanggal terbaru (misal 19-Dec-26) langsung muncul di dropdown
+    if (typeof updatePilihanTanggalExport === "function") updatePilihanTanggalExport();
+    
     renderTabelHistory();
   }
 }
+
 
   function muatNotifApproval() {
     var pendingCount = ambilSemuaWO().filter(function(w) { return w.statusApproval === "PENDING"; }).length;
@@ -2364,6 +2370,9 @@ function pilihSemuaTanggalExport(el) {
   var cbs = document.querySelectorAll(".cb-tgl-export");
   cbs.forEach(function(cb) { cb.checked = el.checked; });
   updateLabelTanggalExport();
+  // Langsung filter ulang tabel
+  halamanHistoryAktif = 1;
+  renderTabelHistory();
 }
 
 function updateLabelTanggalExport() {
