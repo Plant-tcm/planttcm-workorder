@@ -547,19 +547,18 @@
       <thead>
         <tr>
           <th style="width:45px; text-align:center;">NO</th>
-          <th>NO DTG</th>
           <th>TGL DTG</th>
           <th>UNIT</th>
           <th>PART NUMBER</th>
           <th>DESCRIPTION</th>
           <th style="text-align:center;">QTY</th>
           <th style="text-align:center;">UoM</th>
-          <th>NO MRP</th>
+          <th>NO PRF</th>
           <th>NO PO</th>
         </tr>
       </thead>
       <tbody id="tbodyCekBL">
-        <tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Silakan pilih Nomor Unit lalu klik Tampilkan Data.</td></tr>
+        <tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Silakan pilih Nomor Unit lalu klik Tampilkan Data.</td></tr>
       </tbody>
     </table>
   </div>
@@ -3504,18 +3503,17 @@ function renderTabelCekBL() {
 
   var list = dataCacheCekBL.filter(function(r) {
     if (!q) return true;
-    return r.join(" ").toLowerCase().indexOf(q) > -1;
+    return r.slice(1).join(" ").toLowerCase().indexOf(q) > -1;
   });
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data Backlog Ready untuk unit tersebut.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data Backlog Ready untuk unit tersebut.</td></tr>';
     return;
   }
 
   tbody.innerHTML = list.map(function(r, idx) {
     return '<tr>' +
-      '<td style="text-align:center;">' + (r[0] || (idx + 1)) + '</td>' +
-      '<td>' + (r[1] || "-") + '</td>' +
+      '<td style="text-align:center;">' + (r[1] || (idx + 1)) + '</td>' +
       '<td>' + (r[2] || "-") + '</td>' +
       '<td style="font-weight:bold; color:#001f5b;">' + (r[3] || "-") + '</td>' +
       '<td style="font-weight:bold;">' + (r[4] || "-") + '</td>' +
