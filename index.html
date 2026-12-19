@@ -1075,33 +1075,28 @@ function simpanSemuaWO(list) {
 
 
 function generateNomorWOOffline() {
-  var list = ambilSemuaWO();
-  var now = new Date();
+  var tglInput = document.getElementById("tanggal") ? document.getElementById("tanggal").value : "";
+  var now = tglInput ? new Date(tglInput) : new Date();
+  if (isNaN(now.getTime())) now = new Date();
+
   var tahun = now.getFullYear();
   var bulan = String(now.getMonth() + 1).padStart(2, '0');
-  var prefix = "WO/PJPN/" + tahun + "/" + bulan + "/";
+  var hari = String(now.getDate()).padStart(2, '0');
 
-  // Cari nomor urut tertinggi dari data yang sudah ada agar tidak dobel meski ada data terhapus
-  var maxUrut = 0;
-  list.forEach(function(item) {
-    var no = item.nomorWO || item.noWO || "";
-    if (no.indexOf(prefix) === 0) {
-      var sisa = no.replace(prefix, "");
-      var angka = parseInt(sisa.split("-")[0], 10);
-      if (!isNaN(angka) && angka > maxUrut) {
-        maxUrut = angka;
-      }
-    }
-  });
+  // Buat 5 karakter acak huruf besar & angka (tanpa karakter membingungkan seperti O/0 atau I/1)
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var acak = "";
+  for (var i = 0; i < 5; i++) {
+    acak += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
 
-  var urut = String(maxUrut + 1).padStart(4, '0');
-  // Tambahkan 3 karakter unik di belakang agar 100% tidak kembar saat diinput offline bersamaan
-  var kodeUnik = Math.random().toString(36).substring(2, 5).toUpperCase();
+  // Hasil format acak unik: WO/PJPN/2026/12/19-8K4P2
+  var nomorBaru = "WO/PJPN/" + tahun + "/" + bulan + "/" + hari + "-" + acak;
 
   var elWO = document.getElementById("nomorWO");
-  if (elWO) elWO.value = prefix + urut + "-" + kodeUnik;
+  if (elWO) elWO.value = nomorBaru;
+  return nomorBaru;
 }
-
   function isiDropdownMaster() {
     var selLok = document.getElementById("lokasi");
     if (selLok) {
