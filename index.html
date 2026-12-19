@@ -510,7 +510,7 @@
 <!-- =========================================================================
      HALAMAN 4: CEK BACKLOG READY DI SCM BY UNIT
      ========================================================================= -->
-<div id="pageCekBL" class="box" style="display:none; max-width:1050px; margin:20px auto; padding:24px;">
+<div id="pageCekBL" class="box" style="display:none; max-width:98%; margin:20px auto; padding:24px;">
   <div style="text-align:center; margin-bottom:16px;">
     <h2 style="margin:0 0 4px 0; color:#001f5b;">CEK BACKLOG READY DI SCM BY UNIT</h2>
     <div class="sub" style="color:#64748b; font-size:13px;">Pilih Nomor Unit dari populasi Master POP untuk melihat status Part Ready di SCM</div>
@@ -566,7 +566,7 @@
 <!-- =========================================================================
      HALAMAN 5: MONITORING PRF A2B BY UNIT
      ========================================================================= -->
-<div id="pagePrfA2B" class="box" style="display:none; max-width:1150px; margin:20px auto; padding:24px;">
+<div id="pagePrfA2B" class="box" style="display:none; max-width:98%; margin:20px auto; padding:24px;">
   <div style="text-align:center; margin-bottom:16px;">
     <h2 style="margin:0 0 4px 0; color:#001f5b;">MONITORING PRF A2B BY UNIT (Hanya untuk GL Up)</h2>
     <div class="sub" style="color:#64748b; font-size:13px;">Filter data PRF A2B berdasarkan Unit ID dari Master POP</div>
@@ -3617,14 +3617,14 @@ var dataCachePrfA2B = [];
 function bukaHalamanPrfA2B() {
   var roleUser = (localStorage.getItem("user_role") || "").trim().toUpperCase();
   if (roleUser !== "ALL" && roleUser !== "ADMINISTRATOR") {
-    return alert("Akses ditolak! Menu ini khusus Untuk GL Up.");
+    return alert("Akses ditolak! Menu ini khusus role ALL dan ADMINISTRATOR.");
   }
 
   document.getElementById("dashboardMenu").style.display = "none";
   if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
   if (document.getElementById("navAtas")) {
     document.getElementById("navAtas").style.display = "flex";
-    document.getElementById("navAtas").style.maxWidth = "1150px";
+    document.getElementById("navAtas").style.maxWidth = "98%"; // <-- UBAH JADI 98%
   }
   document.getElementById("pagePrfA2B").style.display = "block";
   muatDataPrfA2B();
