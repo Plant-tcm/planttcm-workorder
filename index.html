@@ -1880,30 +1880,27 @@ function normalisasiTanggalYMD(raw) {
 
 function getDataHistoryTerfilter(abaikanSection) {
   var q = (document.getElementById("cariHistory") ? document.getElementById("cariHistory").value : "").toLowerCase();
-  var st = document.getElementById("filterStatusHistory") ? document.getElementById("filterStatusHistory").value : "";
   var elBulan = document.getElementById("filterBulanHistory");
   var bulanDipilih = elBulan ? String(elBulan.value || "").trim() : "";
 
+  var semuaSt = document.querySelectorAll(".cb-status-history");
+  var checkedSt = document.querySelectorAll(".cb-status-history:checked");
+  var statusMap = {};
+  checkedSt.forEach(function(cb) { statusMap[String(cb.value).toUpperCase()] = true; });
+
   var semuaCbs = document.querySelectorAll(".cb-tgl-export");
   var checkedCbs = document.querySelectorAll(".cb-tgl-export:checked");
-  var cekAll = document.getElementById("cekSemuaTanggalExport");
-
-  // Aktifkan filter tanggal jika tidak semua kotak dicentang
-  var filterTanggalAktif = (semuaCbs.length > 0 && !(cekAll && cekAll.checked) && checkedCbs.length < semuaCbs.length);
   var tglMap = {};
-  if (filterTanggalAktif) {
-    checkedCbs.forEach(function(cb) {
-      tglMap[normalisasiTanggalYMD(cb.value)] = true;
-    });
-  }
+  checkedCbs.forEach(function(cb) { tglMap[normalisasiTanggalYMD(cb.value)] = true; });
 
   return ambilSemuaWO().filter(function(w) {
     w._section = getSectionDariUnit(w.nomorUnit);
     var ymd = normalisasiTanggalYMD(w.tanggal);
+    var stWO = String(w.statusApproval || "PENDING").trim().toUpperCase();
 
     var cocokBln = !bulanDipilih || (ymd.indexOf(bulanDipilih) === 0);
-    var cocokTgl = !filterTanggalAktif || (checkedCbs.length > 0 && tglMap[ymd] === true);
-    var cocokSt = !st || w.statusApproval === st;
+    var cocokTgl = (semuaCbs.length === 0) ? true : (checkedCbs.length > 0 && tglMap[ymd] === true);
+    var cocokSt  = (semuaSt.length === 0)  ? true : (checkedSt.length > 0 && statusMap[stWO] === true);
     var teks = (w.nomorWO + " " + w.nomorUnit + " " + w.lokasi + " " + w.problemUnit + " " + w.nama1).toLowerCase();
     var cocokCari = !q || teks.includes(q);
     var cocokSec = abaikanSection || (typeof sectionAktifHistory === "undefined" || sectionAktifHistory === "ALL") || (w._section === sectionAktifHistory);
@@ -2463,44 +2460,47 @@ function updatePilihanTanggalExport() {
   updateLabelTanggalExport();
 }
 
-function toggleDropdownTanggalExport() {
-  var dd = document.getElementById("dropdownTanggalExport");
+function toggleDropdownStatusHistory() {
+  var dd = document.getElementById("dropdownStatusHistory");
   if (dd) dd.style.display = (dd.style.display === "none" || dd.style.display === "") ? "block" : "none";
 }
 
-function pilihSemuaTanggalExport(el) {
-  document.querySelectorAll(".cb-tgl-export").forEach(function(cb) { cb.checked = el.checked; });
-  onUbahTanggalHistory();
+function pilihSemuaStatusHistory(el) {
+  document.querySelectorAll(".cb-status-history").forEach(function(cb) { cb.checked = el.checked; });
+  onUbahStatusHistory();
 }
 
-function onUbahTanggalHistory() {
-  updateLabelTanggalExport();
+function onUbahStatusHistory() {
+  var cbs = document.querySelectorAll(".cb-status-history");
+  var checked = document.querySelectorAll(".cb-status-history:checked");
+  var lbl = document.getElementById("labelStatusHistory");
+  var cekAll = document.getElementById("cekSemuaStatusHistory");
+
+  if (lbl) {
+    if (cbs.length === 0 || checked.length === cbs.length) {
+      lbl.innerText = "Semua Status";
+      if (cekAll) cekAll.checked = true;
+    } else if (checked.length === 0) {
+      lbl.innerText = "0 Status Dipilih";
+      if (cekAll) cekAll.checked = false;
+    } else if (checked.length === 1) {
+      lbl.innerText = checked[0].value;
+      if (cekAll) cekAll.checked = false;
+    } else {
+      lbl.innerText = checked.length + " Status Dipilih";
+      if (cekAll) cekAll.checked = false;
+    }
+  }
   halamanHistoryAktif = 1;
   renderTabelHistory();
 }
 
-function updateLabelTanggalExport() {
-  var cbs = document.querySelectorAll(".cb-tgl-export");
-  var checked = document.querySelectorAll(".cb-tgl-export:checked");
-  var lbl = document.getElementById("labelTanggalExport");
-  var cekAll = document.getElementById("cekSemuaTanggalExport");
-  if (!lbl) return;
-  if (cbs.length === 0 || checked.length === cbs.length) {
-    lbl.innerText = "Semua Tanggal";
-    if (cekAll) cekAll.checked = true;
-  } else if (checked.length === 0) {
-    lbl.innerText = "0 Tanggal Dipilih";
-    if (cekAll) cekAll.checked = false;
-  } else {
-    lbl.innerText = checked.length + " Tanggal Dipilih";
-    if (cekAll) cekAll.checked = false;
-  }
-}
-
 document.addEventListener("click", function(e) {
-  var dd = document.getElementById("dropdownTanggalExport");
-  var btn = document.getElementById("btnPilihTanggalExport");
-  if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) dd.style.display = "none";
+  var ddSt = document.getElementById("dropdownStatusHistory");
+  var btnSt = document.getElementById("btnPilihStatusHistory");
+  if (ddSt && btnSt && !ddSt.contains(e.target) && !btnSt.contains(e.target)) {
+    ddSt.style.display = "none";
+  }
 });
 
 function exportCSVTerfilter() {
