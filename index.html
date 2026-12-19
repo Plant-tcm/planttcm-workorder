@@ -29,10 +29,10 @@
     .row span { font-size: 12px; font-weight: bold; min-width: 60px; }
     .btn-save { width: 100%; background: #001f5b; color: #fff; padding: 12px; border: none; border-radius: 5px; font-size: 15px; font-weight: bold; margin-top: 20px; cursor: pointer; }
     .btn-save:disabled { background: #7f8fa6; cursor: not-allowed; }
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
-    th { background: #001f5b; color: #fff; }
+  .table-wrap { overflow: auto; max-height: 520px; margin-top: 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+  th { background: #001f5b; color: #fff; position: sticky; top: 0; z-index: 5; }
     .badge-status { padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 11px; display: inline-block; }
     .st-pending { background: #fff3cd; color: #856404; }
     .st-approved { background: #d4edda; color: #155724; }
