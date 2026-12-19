@@ -514,21 +514,15 @@
 <div id="pageCekBL" class="box" style="display:none; max-width:1050px; margin:20px auto; padding:24px;">
   <div style="text-align:center; margin-bottom:16px;">
     <h2 style="margin:0 0 4px 0; color:#001f5b;">CEK BACKLOG READY DI SCM BY UNIT</h2>
-    <div class="sub" style="color:#64748b; font-size:13px;">Pilih maksimal 2 Unit dari populasi Master POP untuk melihat status Part Ready di SCM</div>
+    <div class="sub" style="color:#64748b; font-size:13px;">Pilih Nomor Unit dari populasi Master POP untuk melihat status Part Ready di SCM</div>
   </div>
 
+  <!-- Filter Pilihan 1 Unit (Dropdown dari Kolom C POP) -->
   <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
-    <div style="flex:1; min-width:180px;">
-      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Nomor Unit 1:</label>
+    <div style="flex:1; min-width:220px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Pilih Nomor Unit:</label>
       <select id="selBLUnit1" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#fff; margin:0;">
-        <option value="">-- Pilih Unit 1 --</option>
-      </select>
-    </div>
-
-    <div style="flex:1; min-width:180px;">
-      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Nomor Unit 2:</label>
-      <select id="selBLUnit2" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#fff; margin:0;">
-        <option value="">-- Pilih Unit 2 --</option>
+        <option value="">-- Pilih Nomor Unit --</option>
       </select>
     </div>
 
@@ -538,10 +532,12 @@
     </div>
   </div>
 
+  <!-- Pencarian Cepat dalam Tabel -->
   <div style="margin-bottom:10px;">
-    <input type="text" id="cariTabelCekBL" oninput="renderTabelCekBL()" placeholder="🔍 Filter Part Number, Description, No MRP, atau No PO..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; box-sizing:border-box; margin:0;">
+    <input type="text" id="cariTabelCekBL" oninput="renderTabelCekBL()" placeholder="🔍 Filter Part Number, Description, No PRF, atau No PO..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; box-sizing:border-box; margin:0;">
   </div>
 
+  <!-- Tabel Data Cek_BL (Tanpa Kolom A) -->
   <div class="table-wrap" style="max-height:480px; overflow-y:auto;">
     <table>
       <thead>
@@ -3439,7 +3435,7 @@ function hapusItemPOP(tipe, row) {
 
 window.addEventListener("DOMContentLoaded", cekAksesMenuMasterPOP);
 // =========================================================================
-// MENU TAMBAHAN: CEK BACKLOG READY DI SCM BY UNIT
+// MENU TAMBAHAN: CEK BACKLOG READY DI SCM BY UNIT (1 UNIT)
 // =========================================================================
 var dataCacheCekBL = [];
 
@@ -3457,39 +3453,36 @@ function bukaHalamanCekBL() {
 function muatDataCekBL(pakaiPilihanDropdown) {
   if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk mengambil data Backlog SCM.");
 
-  var u1 = pakaiPilihanDropdown ? document.getElementById("selBLUnit1").value : "";
-  var u2 = pakaiPilihanDropdown ? document.getElementById("selBLUnit2").value : "";
+  var uPilih = pakaiPilihanDropdown ? document.getElementById("selBLUnit1").value : "";
+  if (pakaiPilihanDropdown && !uPilih) {
+    return alert("Silakan pilih Nomor Unit terlebih dahulu!");
+  }
 
   var tbody = document.getElementById("tbodyCekBL");
-  tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px;">⏳ Mengambil data dari Google Sheets (Cek_BL)...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;">⏳ Mengambil data dari Google Sheets (Cek_BL)...</td></tr>';
 
   window.cbTerimaCekBL = function(res) {
     if (!res || res.status !== "ok") {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data Cek_BL.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data Cek_BL.</td></tr>';
       return;
     }
 
-    // Isi kedua dropdown dari populasi Kolom C sheet POP
     var s1 = document.getElementById("selBLUnit1");
-    var s2 = document.getElementById("selBLUnit2");
-    var optHTML = '<option value="">-- Pilih Unit --</option>';
+    var optHTML = '<option value="">-- Pilih Nomor Unit --</option>';
     (res.popUnit || []).forEach(function(cn) {
       optHTML += '<option value="' + cn + '">' + cn + '</option>';
     });
     s1.innerHTML = optHTML;
-    s2.innerHTML = optHTML;
 
-    // Set nilai dropdown sesuai yang aktif di sheet Cek_BL (sel E4 & H4)
-    if (res.unit1) s1.value = res.unit1;
-    if (res.unit2) s2.value = res.unit2;
+    if (res.unit) s1.value = res.unit;
 
     dataCacheCekBL = res.data || [];
     renderTabelCekBL();
   };
 
   var url = WEB_APP_URL + "?action=getCekBL" +
-            "&unit1=" + encodeURIComponent(u1) +
-            "&unit2=" + encodeURIComponent(u2) +
+            "&unit=" + encodeURIComponent(uPilih) +
+            "&update=" + (pakaiPilihanDropdown ? "1" : "0") +
             "&callback=cbTerimaCekBL&t=" + Date.now();
 
   var sc = document.createElement("script");
@@ -3528,9 +3521,8 @@ function renderTabelCekBL() {
 
 function resetFilterCekBL() {
   document.getElementById("selBLUnit1").value = "";
-  document.getElementById("selBLUnit2").value = "";
   document.getElementById("cariTabelCekBL").value = "";
-  document.getElementById("tbodyCekBL").innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Filter direset. Silakan pilih unit lalu klik Tampilkan Data.</td></tr>';
+  document.getElementById("tbodyCekBL").innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Filter direset. Silakan pilih Nomor Unit lalu klik Tampilkan Data.</td></tr>';
 }
 
 </script>
