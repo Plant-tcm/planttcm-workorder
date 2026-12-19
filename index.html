@@ -508,7 +508,62 @@
     <button type="button" onclick="tutupModal()" style="background:#001f5b; color:#ffffff; border:none; padding:11px 20px; border-radius:6px; font-size:14px; font-weight:bold; cursor:pointer; width:100%;">OK, Mengerti</button>
   </div>
 </div>
-if (document.getElementById("pageCekBL")) document.getElementById("pageCekBL").style.display = "none";
+<!-- =========================================================================
+     HALAMAN 4: CEK BACKLOG READY DI SCM BY UNIT
+     ========================================================================= -->
+<div id="pageCekBL" class="box" style="display:none; max-width:1050px; margin:20px auto; padding:24px;">
+  <div style="text-align:center; margin-bottom:16px;">
+    <h2 style="margin:0 0 4px 0; color:#001f5b;">CEK BACKLOG READY DI SCM BY UNIT</h2>
+    <div class="sub" style="color:#64748b; font-size:13px;">Pilih maksimal 2 Unit dari populasi Master POP untuk melihat status Part Ready di SCM</div>
+  </div>
+
+  <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
+    <div style="flex:1; min-width:180px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Nomor Unit 1:</label>
+      <select id="selBLUnit1" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#fff; margin:0;">
+        <option value="">-- Pilih Unit 1 --</option>
+      </select>
+    </div>
+
+    <div style="flex:1; min-width:180px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Nomor Unit 2:</label>
+      <select id="selBLUnit2" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#fff; margin:0;">
+        <option value="">-- Pilih Unit 2 --</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button type="button" onclick="muatDataCekBL(true)" style="width:auto !important; margin:0; padding:9px 18px; background:#0d6efd; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">🔍 Tampilkan Data</button>
+      <button type="button" onclick="resetFilterCekBL()" style="width:auto !important; margin:0; padding:9px 14px; background:#64748b; color:#fff; border:none; border-radius:6px; font-size:13px; cursor:pointer;">Reset</button>
+    </div>
+  </div>
+
+  <div style="margin-bottom:10px;">
+    <input type="text" id="cariTabelCekBL" oninput="renderTabelCekBL()" placeholder="🔍 Filter Part Number, Description, No MRP, atau No PO..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; box-sizing:border-box; margin:0;">
+  </div>
+
+  <div class="table-wrap" style="max-height:480px; overflow-y:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:45px; text-align:center;">NO</th>
+          <th>NO DTG</th>
+          <th>TGL DTG</th>
+          <th>UNIT</th>
+          <th>PART NUMBER</th>
+          <th>DESCRIPTION</th>
+          <th style="text-align:center;">QTY</th>
+          <th style="text-align:center;">UoM</th>
+          <th>NO MRP</th>
+          <th>NO PO</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyCekBL">
+        <tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Silakan pilih Nomor Unit lalu klik Tampilkan Data.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 
 <!-- =========================================================================
      HALAMAN 1: KELOLA AKUN USER (GOOGLE SHEETS)
