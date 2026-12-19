@@ -2502,6 +2502,23 @@ document.addEventListener("click", function(e) {
     ddSt.style.display = "none";
   }
 });
+function updateLabelTanggalExport() {
+  var cbs = document.querySelectorAll(".cb-tgl-export");
+  var checked = document.querySelectorAll(".cb-tgl-export:checked");
+  var lbl = document.getElementById("labelTanggalExport");
+  var cekAll = document.getElementById("cekSemuaTanggalExport");
+  if (!lbl) return;
+  if (cbs.length === 0 || checked.length === cbs.length) {
+    lbl.innerText = "Semua Tanggal";
+    if (cekAll) cekAll.checked = true;
+  } else if (checked.length === 0) {
+    lbl.innerText = "0 Tanggal Dipilih";
+    if (cekAll) cekAll.checked = false;
+  } else {
+    lbl.innerText = checked.length + " Tanggal Dipilih";
+    if (cekAll) cekAll.checked = false;
+  }
+}
 
 function exportCSVTerfilter() {
   var checkedBoxes = document.querySelectorAll(".cb-tgl-export:checked");
