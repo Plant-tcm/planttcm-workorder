@@ -3760,10 +3760,24 @@ function resetFilterPrfA2B() {
     return s;
   }
 
+// Otomatis perbaiki URL foto Google Drive agar selalu muncul di Approval & History
+(function() {
+  var prefixCDN = "https://lh3." + "https://googleusercontent.com";
+  var prefixThumb = "https://drive." + "https://google.com";
+
+  function konversiUrlDrive(url) {
+    var s = String(url || "");
+    var m = s.match(/[-\w]{25,}/);
+    if (m && (s.indexOf("drive.google.com") > -1 || s.indexOf("googleusercontent.com") > -1)) {
+      return prefixCDN + m[0] + "=s400";
+    }
+    return s;
+  }
+
   function perbaikiSemuaGambarDrive() {
     document.querySelectorAll("img").forEach(function(img) {
       var src = img.getAttribute("src") || "";
-      if (src.indexOf("drive.google.com") > -1 || (src.indexOf("googleusercontent.com") > -1 && src.indexOf("https://googleusercontent.com") === -1)) {
+      if (src.indexOf("drive.google.com") > -1 || (src.indexOf("googleusercontent.com") > -1 && src.indexOf("/d/") === -1)) {
         var baru = konversiUrlDrive(src);
         if (baru && baru !== src) {
           img.setAttribute("src", baru);
@@ -3772,13 +3786,13 @@ function resetFilterPrfA2B() {
     });
   }
 
-  // Pantau perubahan tabel (saat pindah halaman History, Approval, atau filter section)
+  // Pantau perubahan tabel saat pindah halaman atau filter
   var observer = new MutationObserver(function() {
     perbaikiSemuaGambarDrive();
   });
   observer.observe(document.body, { childList: true, subtree: true });
 
-  // Tangkap jika ada gambar yang gagal dimuat lalu alihkan ke thumbnail Drive
+  // Cadangan otomatis jika gambar pertama gagal dimuat
   window.addEventListener("error", function(e) {
     var el = e.target;
     if (el && el.tagName === "IMG" && !el.dataset.retried) {
@@ -3786,7 +3800,7 @@ function resetFilterPrfA2B() {
       var src = el.getAttribute("src") || "";
       var m = src.match(/[-\w]{25,}/);
       if (m) {
-        el.src = "https://google.com" + m[0] + "&sz=w400";
+        el.src = prefixThumb + m[0] + "&sz=w400";
       }
     }
   }, true);
