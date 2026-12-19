@@ -2144,6 +2144,17 @@ function getDataHistoryTerfilter(abaikanSection) {
     return cocokBln && cocokTgl && cocokSt && cocokCari && cocokSec;
   });
 }
+function ubahKeLinkGambarDrive(url) {
+  var s = String(url || "").trim();
+  if (!s) return "";
+  if (s.indexOf("data:image") === 0) return s;
+
+  var match = s.match(/[-\w]{25,}/);
+  if (match && (s.indexOf("https://google.com") > -1 || s.indexOf("googleusercontent.com") > -1)) {
+    return "https://googleusercontent.com" + match[0] + "=s400";
+  }
+  return s;
+}
 
 function renderTabelHistory() {
   if (typeof halamanHistoryAktif === "undefined" || isNaN(halamanHistoryAktif)) window.halamanHistoryAktif = 1;
