@@ -590,34 +590,42 @@
     </div>
   </div>
 
-  <!-- Tabel Data PRF_A2B -->
-  <div class="table-wrap" style="max-height:500px; overflow:auto;">
-    <table style="min-width:1100px;">
+  <!-- Tabel Data PRF_A2B (Lengkap sesuai gambar 1 & 2) -->
+  <div class="table-wrap" style="max-height:520px; overflow:auto;">
+    <table style="min-width:2100px; font-size:12px;">
       <thead>
         <tr>
-          <th style="width:45px; text-align:center;">No</th>
+          <th style="width:40px; text-align:center;">No</th>
+          <th>Tanggal</th>
           <th>Unit ID</th>
           <th>CN Site</th>
           <th>EGI</th>
           <th>DOC PRF</th>
           <th>Part Number</th>
-          <th>Description</th>
+          <th>Description by ERP</th>
+          <th>Description by PRF Manual</th>
           <th style="text-align:center;">Qty</th>
           <th>Component</th>
-          <th>BL / BD / SA</th>
-          <th>Plan Execution</th>
-          <th>Plan HM</th>
-          <th>Stock Code</th>
-          <th>Status Approval</th>
+          <th style="text-align:center;">BL / BD / SA</th>
+          <th>Status Approval PRF</th>
+          <th>Approval PRF Date</th>
+          <th>Po Number</th>
+          <th>Po Date</th>
+          <th>Po Eta</th>
+          <th>Update ETA</th>
+          <th>Po Status</th>
+          <th>Vendor</th>
+          <th>GR Date (Site)</th>
+          <th>Good Issue Date</th>
+          <th>User / Penerima</th>
+          <th>Good Issue Status</th>
         </tr>
       </thead>
       <tbody id="tbodyPrfA2B">
-        <tr><td colspan="14" style="text-align:center; padding:20px; color:#64748b;">Memuat data PRF_A2B...</td></tr>
+        <tr><td colspan="24" style="text-align:center; padding:20px; color:#64748b;">Memuat data PRF_A2B...</td></tr>
       </tbody>
     </table>
   </div>
-</div>
-
 <!-- =========================================================================
      HALAMAN 1: KELOLA AKUN USER (GOOGLE SHEETS)
      ========================================================================= -->
@@ -3655,40 +3663,58 @@ function renderTabelPrfA2B() {
   var q = (document.getElementById("cariTabelPrf").value || "").toLowerCase().trim();
 
   var list = dataCachePrfA2B.filter(function(r) {
-    var uRow = String(r[0] || "").trim().toUpperCase();
-    var cnRow = String(r[1] || "").trim().toUpperCase();
+    // r[1] = Unit ID (Kolom E), r[2] = CN Site (Kolom F)
+    var uRow = String(r[1] || "").trim().toUpperCase();
+    var cnRow = String(r[2] || "").trim().toUpperCase();
     var cocokUnit = !unitFilter || (uRow === unitFilter || cnRow === unitFilter);
     var cocokCari = !q || r.join(" ").toLowerCase().indexOf(q) > -1;
     return cocokUnit && cocokCari;
   });
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data PRF A2B untuk filter tersebut.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="24" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data PRF A2B untuk filter tersebut.</td></tr>';
     return;
   }
 
   tbody.innerHTML = list.map(function(r, idx) {
-    // Index kolom dari E (0) s/d W (18):
-    // 0:Unit ID, 1:CN Site, 2:EGI, 3:DOC PRF, 4:Part Number, 5:Description,
-    // 8:Qty, 9:Component, 10:BL/BD/SA, 11:Plan Exec 1, 12:Plan HM, 14:Stock Code, 15:Status Approval
-    var st = String(r[15] || "-").trim();
-    var warnaStatus = st.toLowerCase().includes("approved") ? "#15803d" : (st.toLowerCase().includes("cancel") ? "#dc2626" : "#b45309");
+    // Mapping index dari Kolom D (0) sampai Kolom AF (28):
+    // 0:D(Tanggal), 1:E(Unit ID), 2:F(CN Site), 3:G(EGI), 4:H(DOC PRF), 5:I(Part Number),
+    // 6:J(Desc ERP), 7:K(Desc Manual), 10:N(Qty), 11:O(Component), 12:P(BL/BD/SA),
+    // 17:U(Status Approval PRF), 18:V(Approval PRF Date), 19:W(Po Number), 20:X(Po Date),
+    // 21:Y(Po Eta), 22:Z(Update ETA), 23:AA(Po Status), 24:AB(Vendor),
+    // 25:AC(GR Date), 26:AD(Good Issue Date), 27:AE(User/Penerima), 28:AF(Good Issue Status)
+
+    var stApp = String(r[17] || "-").trim();
+    var warnaApp = stApp.toLowerCase().includes("approved") ? "#15803d" : (stApp.toLowerCase().includes("cancel") ? "#dc2626" : "#b45309");
+
+    var stGI = String(r[28] || "-").trim();
+    var warnaGI = stGI.toLowerCase() === "close" ? "#15803d" : "#b45309";
 
     return '<tr>' +
       '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-      '<td style="font-weight:bold; color:#001f5b;">' + (r[0] || "-") + '</td>' +
-      '<td>' + (r[1] || "-") + '</td>' +
-      '<td>' + (r[2] || "-") + '</td>' +
-      '<td style="font-weight:bold;">' + (r[3] || "-") + '</td>' +
-      '<td style="font-weight:bold;">' + (r[4] || "-") + '</td>' +
-      '<td>' + (r[5] || "-") + '</td>' +
-      '<td style="text-align:center; font-weight:bold;">' + (r[8] || "0") + '</td>' +
-      '<td>' + (r[9] || "-") + '</td>' +
-      '<td style="text-align:center;">' + (r[10] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[0] || "-") + '</td>' +
+      '<td style="font-weight:bold; color:#001f5b; white-space:nowrap;">' + (r[1] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[2] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[3] || "-") + '</td>' +
+      '<td style="font-weight:bold; white-space:nowrap;">' + (r[4] || "-") + '</td>' +
+      '<td style="font-weight:bold; white-space:nowrap;">' + (r[5] || "-") + '</td>' +
+      '<td>' + (r[6] || "-") + '</td>' +
+      '<td>' + (r[7] || "-") + '</td>' +
+      '<td style="text-align:center; font-weight:bold;">' + (r[10] || "0") + '</td>' +
       '<td>' + (r[11] || "-") + '</td>' +
-      '<td>' + (r[12] || "-") + '</td>' +
-      '<td>' + (r[14] || "-") + '</td>' +
-      '<td style="font-weight:bold; color:' + warnaStatus + ';">' + st + '</td>' +
+      '<td style="text-align:center;">' + (r[12] || "-") + '</td>' +
+      '<td style="font-weight:bold; color:' + warnaApp + '; white-space:nowrap;">' + stApp + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[18] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[19] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[20] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[21] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[22] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[23] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[24] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[25] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[26] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[27] || "-") + '</td>' +
+      '<td style="font-weight:bold; color:' + warnaGI + '; white-space:nowrap;">' + stGI + '</td>' +
     '</tr>';
   }).join("");
 }
