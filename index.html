@@ -1820,12 +1820,39 @@ function formatNamaBulan(kode) {
 function normalisasiTanggalYMD(raw) {
   if (!raw) return "";
   var s = String(raw).trim();
+  
+  // 1. Jika sudah diawali YYYY-MM-DD (termasuk ISO 2026-12-19T...)
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  var blnMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", mei:"05", jun:"06", jul:"07", aug:"08", agu:"08", sep:"09", oct:"10", okt:"10", nov:"11", dec:"12", des:"12" };
+
+  var blnMap = {
+    jan:"01", feb:"02", mar:"03", apr:"04", may:"05", mei:"05",
+    jun:"06", jul:"07", aug:"08", agu:"08", sep:"09",
+    oct:"10", okt:"10", nov:"11", dec:"12", des:"12"
+  };
+
+  // 2. Format 19-Dec-26 atau 19-Dec-2026
   var mText = s.match(/^(\d{1,2})[-\/\s]([A-Za-z]{3})[-\/\s](\d{2,4})/);
-  if (mText) return (mText[3].length === 2 ? "20" + mText[3] : mText[3]) + "-" + (blnMap[mText[2].toLowerCase()] || "01") + "-" + mText[1].padStart(2, "0");
-  var mSlash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if (mSlash) return mSlash[3] + "-" + mSlash[2].padStart(2, "0") + "-" + mSlash[1].padStart(2, "0");
+  if (mText) {
+    return (mText[3].length === 2 ? "20" + mText[3] : mText[3]) + "-" +
+           (blnMap[mText[2].toLowerCase()] || "01") + "-" +
+           mText[1].padStart(2, "0");
+  }
+
+  // 3. Format DD/MM/YYYY atau DD-MM-YYYY
+  var mSlash = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+  if (mSlash) {
+    return mSlash[3] + "-" + mSlash[2].padStart(2, "0") + "-" + mSlash[1].padStart(2, "0");
+  }
+
+  // 4. Fallback jika format string Date JS (misal "Sat Dec 19 2026...")
+  var d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    var yyyy = d.getFullYear();
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    return yyyy + "-" + mm + "-" + dd;
+  }
+
   return s.slice(0, 10);
 }
 
@@ -1833,25 +1860,32 @@ function getDataHistoryTerfilter(abaikanSection) {
   var q = (document.getElementById("cariHistory") ? document.getElementById("cariHistory").value : "").toLowerCase();
   var st = document.getElementById("filterStatusHistory") ? document.getElementById("filterStatusHistory").value : "";
   var elBulan = document.getElementById("filterBulanHistory");
-  var bulanDipilih = elBulan ? String(elBulan.value || "") : "";
+  var bulanDipilih = elBulan ? String(elBulan.value || "").trim() : "";
 
   var semuaCbs = document.querySelectorAll(".cb-tgl-export");
   var checkedCbs = document.querySelectorAll(".cb-tgl-export:checked");
   var cekAll = document.getElementById("cekSemuaTanggalExport");
 
+  // Aktifkan filter tanggal jika tidak semua kotak dicentang
   var filterTanggalAktif = (semuaCbs.length > 0 && !(cekAll && cekAll.checked) && checkedCbs.length < semuaCbs.length);
   var tglMap = {};
-  if (filterTanggalAktif) checkedCbs.forEach(function(cb) { tglMap[cb.value] = true; });
+  if (filterTanggalAktif) {
+    checkedCbs.forEach(function(cb) {
+      tglMap[normalisasiTanggalYMD(cb.value)] = true;
+    });
+  }
 
   return ambilSemuaWO().filter(function(w) {
     w._section = getSectionDariUnit(w.nomorUnit);
     var ymd = normalisasiTanggalYMD(w.tanggal);
-    var cocokBln = !bulanDipilih || (ambilKodeBulan(ymd) === bulanDipilih) || (ymd.indexOf(bulanDipilih) === 0);
+
+    var cocokBln = !bulanDipilih || (ymd.indexOf(bulanDipilih) === 0);
     var cocokTgl = !filterTanggalAktif || (checkedCbs.length > 0 && tglMap[ymd] === true);
     var cocokSt = !st || w.statusApproval === st;
     var teks = (w.nomorWO + " " + w.nomorUnit + " " + w.lokasi + " " + w.problemUnit + " " + w.nama1).toLowerCase();
     var cocokCari = !q || teks.includes(q);
     var cocokSec = abaikanSection || (typeof sectionAktifHistory === "undefined" || sectionAktifHistory === "ALL") || (w._section === sectionAktifHistory);
+
     return cocokBln && cocokTgl && cocokSt && cocokCari && cocokSec;
   });
 }
