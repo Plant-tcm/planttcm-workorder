@@ -2502,6 +2502,30 @@ document.addEventListener("click", function(e) {
     ddSt.style.display = "none";
   }
 });
+function toggleDropdownTanggalExport() {
+  var dd = document.getElementById("dropdownTanggalExport");
+  if (dd) dd.style.display = (dd.style.display === "none" || dd.style.display === "") ? "block" : "none";
+}
+
+function pilihSemuaTanggalExport(el) {
+  document.querySelectorAll(".cb-tgl-export").forEach(function(cb) { cb.checked = el.checked; });
+  onUbahTanggalHistory();
+}
+
+function onUbahTanggalHistory() {
+  updateLabelTanggalExport();
+  halamanHistoryAktif = 1;
+  renderTabelHistory();
+}
+
+document.addEventListener("click", function(e) {
+  var dd = document.getElementById("dropdownTanggalExport");
+  var btn = document.getElementById("btnPilihTanggalExport");
+  if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) {
+    dd.style.display = "none";
+  }
+});
+  
 function updateLabelTanggalExport() {
   var cbs = document.querySelectorAll(".cb-tgl-export");
   var checked = document.querySelectorAll(".cb-tgl-export:checked");
