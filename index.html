@@ -1139,14 +1139,15 @@ function prosesLogout() {
   document.getElementById("loginOverlay").style.display = "flex";
 }
 
-  function semuaHalamanSembunyi() {
-    document.getElementById("navAtas").style.display = "none";
-    document.getElementById("pageReport").style.display = "none";
-    document.getElementById("pageApproval").style.display = "none";
-    document.getElementById("pageHistory").style.display = "none";
-      if (document.getElementById("pageLogLogin")) document.getElementById("pageLogLogin").style.display = "none";
-    if (document.getElementById("pageKelolaUser")) document.getElementById("pageKelolaUser").style.display = "none"; 
-  }
+function semuaHalamanSembunyi() {
+  document.getElementById("navAtas").style.display = "none";
+  document.getElementById("pageReport").style.display = "none";
+  document.getElementById("pageApproval").style.display = "none";
+  document.getElementById("pageHistory").style.display = "none";
+  if (document.getElementById("pageLogLogin")) document.getElementById("pageLogLogin").style.display = "none";
+  if (document.getElementById("pageKelolaUser")) document.getElementById("pageKelolaUser").style.display = "none";
+  if (document.getElementById("pageMasterPOP")) document.getElementById("pageMasterPOP").style.display = "none"; // <-- TAMBAHAN WAJIB
+}
 
   function tampilkanMenuSesuaiRole() {
     var nama = localStorage.getItem("user_name") || "-";
@@ -3219,13 +3220,18 @@ function bukaHalamanMasterPOP() {
   var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
   if (role !== "ADMINISTRATOR") return alert("Akses ditolak! Menu ini khusus Administrator.");
 
-  // Sembunyikan halaman lain & tampilkan navbar atas (seragam dengan bukaHalamanKelolaUser)
-  document.querySelectorAll(".box").forEach(function(el) { el.style.display = "none"; });
-  var nav = document.getElementById("topNavMenu");
-  if (nav) nav.style.display = "flex";
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "960px";
+  }
+
   document.getElementById("pageMasterPOP").style.display = "block";
+  gantiTabMasterPOP("lokasi");
   muatDataMasterPOP();
 }
+
 
 function gantiTabMasterPOP(tab) {
   ["lokasi", "unit", "approval"].forEach(function(t) {
