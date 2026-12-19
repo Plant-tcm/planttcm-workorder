@@ -442,22 +442,39 @@
     <button type="button" onclick="exportCSVTerfilter()" style="background:#198754; color:#fff; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer; white-space:nowrap;">Export CSV</button>
   </div>
   <div class="table-wrap">
-    <table>
+    <table style="table-layout: fixed; width: 100%; min-width: 1750px;">
       <thead>
         <tr>
-          <th style="text-align:center; width:40px;">
+          <th style="text-align:center; width:42px;">
             <label style="display:inline-flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; font-size:10px; margin:0;">
               <input type="checkbox" id="chkPilihSemuaHistory" onclick="togglePilihSemuaHistory(this)" style="width:15px; height:15px; cursor:pointer; margin:0;">
               <span>Pilih</span>
             </label>
           </th>
-          <th>No. WO</th><th>Tanggal</th><th>Unit / Lokasi</th><th>HM</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th style="width:180px; max-width:180px; white-space:normal;">Detail Action</th>
-          <th>Status</th><th>Cetak / Hapus</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th>
+          <th style="width:145px;">No. WO</th>
+          <th style="width:85px;">Tanggal</th>
+          <th style="width:95px;">Unit / Lokasi</th>
+          <th style="width:65px;">HM</th>
+          <th style="width:62px;">Jam BD</th>
+          <th style="width:72px;">Jam Action</th>
+          <th style="width:65px;">Jam RFU</th>
+          <th style="width:120px;">Component</th>
+          <th style="width:170px; max-width:170px; white-space:normal; word-wrap:break-word;">Problem</th>
+          <th style="width:190px; max-width:190px; white-space:normal; word-wrap:break-word;">Detail Action</th>
+          <th style="width:85px; text-align:center;">Status</th>
+          <th style="width:110px; text-align:center;">Cetak / Hapus</th>
+          <th style="width:105px;">Mekanik 1</th>
+          <th style="width:105px;">Mekanik 2</th>
+          <th style="width:105px;">Mekanik 3</th>
+          <th style="width:105px;">Mekanik 4</th>
+          <th style="width:105px;">Mekanik 5</th>
+          <th style="width:220px;">Foto Dokumentasi</th>
         </tr>
       </thead>
       <tbody id="tbodyHistory"></tbody>
     </table>
   </div>
+
   <div id="paginationHistory" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:10px; border-top:1px solid #eee; font-size:13px; color:#555;">
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <span id="infoHalamanHistory" style="white-space:nowrap;">Menampilkan 0 - 0 dari 0 data</span>
