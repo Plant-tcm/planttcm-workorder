@@ -645,6 +645,7 @@
       </tbody>
     </table>
   </div>
+    </div>
 <!-- =========================================================================
      HALAMAN 1: KELOLA AKUN USER (GOOGLE SHEETS)
      ========================================================================= -->
@@ -2145,17 +2146,8 @@ function getDataHistoryTerfilter(abaikanSection) {
   });
 }
 function ubahKeLinkGambarDrive(url) {
-  var s = String(url || "").trim();
-  if (!s) return "";
-  if (s.indexOf("data:image") === 0) return s;
-
-  var match = s.match(/[-\w]{25,}/);
-  if (match && (s.indexOf("https://google.com") > -1 || s.indexOf("googleusercontent.com") > -1)) {
-    return "https://googleusercontent.com" + match[0] + "=s400";
-  }
-  return s;
+  return rapikanUrlGambar(url);
 }
-
 function renderTabelHistory() {
   if (typeof halamanHistoryAktif === "undefined" || isNaN(halamanHistoryAktif)) window.halamanHistoryAktif = 1;
   if (typeof BATAS_BARIS_HISTORY === "undefined" || isNaN(BATAS_BARIS_HISTORY)) window.BATAS_BARIS_HISTORY = 10;
@@ -3749,27 +3741,15 @@ function resetFilterPrfA2B() {
   document.getElementById("cariTabelPrf").value = "";
   renderTabelPrfA2B();
 }
-// Otomatis perbaiki URL foto Google Drive (/file/d/...) agar selalu muncul di Approval & History
-(function() {
-  function konversiUrlDrive(url) {
-    var s = String(url || "");
-    var m = s.match(/[-\w]{25,}/);
-    if (m && (s.indexOf("drive.google.com") > -1 || s.indexOf("googleusercontent.com") > -1)) {
-      return "https://googleusercontent.com" + m[0] + "=s400";
-    }
-    return s;
-  }
-
 // Otomatis perbaiki URL foto Google Drive agar selalu muncul di Approval & History
 (function() {
-  var prefixCDN = "https://lh3." + "https://googleusercontent.com";
-  var prefixThumb = "https://drive." + "https://google.com";
-
   function konversiUrlDrive(url) {
-    var s = String(url || "");
+    var s = String(url || "").trim();
+    if (!s || s.indexOf("data:image") === 0) return s;
     var m = s.match(/[-\w]{25,}/);
-    if (m && (s.indexOf("drive.google.com") > -1 || s.indexOf("googleusercontent.com") > -1)) {
-      return prefixCDN + m[0] + "=s400";
+    if (m && (s.indexOf("google.com") > -1 || s.indexOf("googleusercontent.com") > -1 || s.indexOf("?id=") > -1)) {
+      var host = ["lh3", "googleusercontent", "com"].join(".");
+      return "https:" + "//" + host + "/d/" + m[0] + "=s400";
     }
     return s;
   }
@@ -3786,13 +3766,11 @@ function resetFilterPrfA2B() {
     });
   }
 
-  // Pantau perubahan tabel saat pindah halaman atau filter
   var observer = new MutationObserver(function() {
     perbaikiSemuaGambarDrive();
   });
   observer.observe(document.body, { childList: true, subtree: true });
 
-  // Cadangan otomatis jika gambar pertama gagal dimuat
   window.addEventListener("error", function(e) {
     var el = e.target;
     if (el && el.tagName === "IMG" && !el.dataset.retried) {
@@ -3800,12 +3778,12 @@ function resetFilterPrfA2B() {
       var src = el.getAttribute("src") || "";
       var m = src.match(/[-\w]{25,}/);
       if (m) {
-        el.src = prefixThumb + m[0] + "&sz=w400";
+        var hostThumb = ["drive", "google", "com"].join(".");
+        el.src = "https:" + "//" + hostThumb + "/thumbnail?id=" + m[0] + "&sz=w400";
       }
     }
   }, true);
 })();
-
 </script>
 </body>
 </html>
