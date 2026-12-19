@@ -511,19 +511,27 @@
 <!-- =========================================================================
      HALAMAN 4: CEK BACKLOG READY DI SCM BY UNIT
      ========================================================================= -->
+<!-- =========================================================================
+     HALAMAN 4: CEK BACKLOG READY DI SCM BY UNIT
+     ========================================================================= -->
 <div id="pageCekBL" class="box" style="display:none; max-width:1050px; margin:20px auto; padding:24px;">
   <div style="text-align:center; margin-bottom:16px;">
     <h2 style="margin:0 0 4px 0; color:#001f5b;">CEK BACKLOG READY DI SCM BY UNIT</h2>
     <div class="sub" style="color:#64748b; font-size:13px;">Pilih Nomor Unit dari populasi Master POP untuk melihat status Part Ready di SCM</div>
   </div>
 
-  <!-- Filter Pilihan 1 Unit (Dropdown dari Kolom C POP) -->
+  <!-- Filter Pilihan Unit & Info REG PJ (Read-Only dari G4) -->
   <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
-    <div style="flex:1; min-width:220px;">
-      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Pilih Nomor Unit:</label>
+    <div style="flex:1; min-width:200px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Nomor Unit:</label>
       <select id="selBLUnit1" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#fff; margin:0;">
         <option value="">-- Pilih Nomor Unit --</option>
       </select>
+    </div>
+
+    <div style="flex:1; min-width:180px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">REG PJ (Auto VLOOKUP):</label>
+      <input type="text" id="viewRegPJ" readonly placeholder="-" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#e2e8f0; color:#0f172a; font-weight:bold; box-sizing:border-box; margin:0;">
     </div>
 
     <div style="display:flex; gap:8px;">
@@ -537,18 +545,18 @@
     <input type="text" id="cariTabelCekBL" oninput="renderTabelCekBL()" placeholder="🔍 Filter Part Number, Description, No PRF, atau No PO..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; box-sizing:border-box; margin:0;">
   </div>
 
-  <!-- Tabel Data Cek_BL (Tanpa Kolom A) -->
+  <!-- Tabel Data Cek_BL (Mulai Kolom B 'No' sampai Kolom J 'NO PO') -->
   <div class="table-wrap" style="max-height:480px; overflow-y:auto;">
     <table>
       <thead>
         <tr>
-          <th style="width:45px; text-align:center;">NO</th>
+          <th style="width:45px; text-align:center;">No</th>
           <th>TGL DTG</th>
           <th>UNIT</th>
           <th>PART NUMBER</th>
           <th>DESCRIPTION</th>
           <th style="text-align:center;">QTY</th>
-          <th style="text-align:center;">UoM</th>
+          <th style="text-align:center;">OEM</th>
           <th>NO PRF</th>
           <th>NO PO</th>
         </tr>
@@ -3435,7 +3443,7 @@ function hapusItemPOP(tipe, row) {
 
 window.addEventListener("DOMContentLoaded", cekAksesMenuMasterPOP);
 // =========================================================================
-// MENU TAMBAHAN: CEK BACKLOG READY DI SCM BY UNIT (1 UNIT)
+// MENU TAMBAHAN: CEK BACKLOG READY DI SCM BY UNIT
 // =========================================================================
 var dataCacheCekBL = [];
 
@@ -3460,10 +3468,12 @@ function muatDataCekBL(pakaiPilihanDropdown) {
 
   var tbody = document.getElementById("tbodyCekBL");
   tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;">⏳ Mengambil data dari Google Sheets (Cek_BL)...</td></tr>';
+  if (pakaiPilihanDropdown) document.getElementById("viewRegPJ").value = "Memuat...";
 
   window.cbTerimaCekBL = function(res) {
     if (!res || res.status !== "ok") {
       tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data Cek_BL.</td></tr>';
+      document.getElementById("viewRegPJ").value = "-";
       return;
     }
 
@@ -3475,6 +3485,7 @@ function muatDataCekBL(pakaiPilihanDropdown) {
     s1.innerHTML = optHTML;
 
     if (res.unit) s1.value = res.unit;
+    document.getElementById("viewRegPJ").value = res.regPJ || "-";
 
     dataCacheCekBL = res.data || [];
     renderTabelCekBL();
@@ -3521,6 +3532,7 @@ function renderTabelCekBL() {
 
 function resetFilterCekBL() {
   document.getElementById("selBLUnit1").value = "";
+  document.getElementById("viewRegPJ").value = "-";
   document.getElementById("cariTabelCekBL").value = "";
   document.getElementById("tbodyCekBL").innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Filter direset. Silakan pilih Nomor Unit lalu klik Tampilkan Data.</td></tr>';
 }
