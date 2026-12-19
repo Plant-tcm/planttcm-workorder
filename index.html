@@ -1152,8 +1152,10 @@ function semuaHalamanSembunyi() {
   document.getElementById("pageHistory").style.display = "none";
   if (document.getElementById("pageLogLogin")) document.getElementById("pageLogLogin").style.display = "none";
   if (document.getElementById("pageKelolaUser")) document.getElementById("pageKelolaUser").style.display = "none";
-  if (document.getElementById("pageMasterPOP")) document.getElementById("pageMasterPOP").style.display = "none"; // <-- TAMBAHAN WAJIB
+  if (document.getElementById("pageMasterPOP")) document.getElementById("pageMasterPOP").style.display = "none";
+  if (document.getElementById("pageCekBL")) document.getElementById("pageCekBL").style.display = "none"; // <-- HARUS DI DALAM SINI
 }
+
 
   function tampilkanMenuSesuaiRole() {
     var nama = localStorage.getItem("user_name") || "-";
