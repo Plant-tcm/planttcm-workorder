@@ -208,6 +208,10 @@
       </button>
       <button type="button" id="menuHistory" onclick="bukaHalaman('history')" style="padding:14px 16px; background:#6c757d; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
         <span>3. Historical Work Order</span><span>➔</span>
+      </button>
+      <button type="button" id="menuCekBL" onclick="bukaHalamanCekBL()" style="padding:14px 16px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
+        <span>4. Cek Backlog Ready di SCM</span><span>➔</span>
+      </button>
       <button type="button" id="btnAdminLogLogin" onclick="bukaHalamanLogLogin()" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
         <span>📓 History Log Login (Admin)</span><span>→</span>
       </button>
@@ -237,6 +241,7 @@
     <button type="button" onclick="bukaFormReport()" style="background:#0d6efd; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">1. Report WO</button>
     <button type="button" onclick="cekAksesApproval()" style="background:#198754; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">2. Approval WO</button>
     <button type="button" onclick="bukaHalaman('history')" style="background:#5a6268; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">3. Historical WO</button>
+    <button type="button" onclick="bukaHalamanCekBL()" style="background:#0f766e; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">4. Cek Backlog SCM</button>
   </div>
   <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">Logout</button>
 </div>
@@ -503,6 +508,7 @@
     <button type="button" onclick="tutupModal()" style="background:#001f5b; color:#ffffff; border:none; padding:11px 20px; border-radius:6px; font-size:14px; font-weight:bold; cursor:pointer; width:100%;">OK, Mengerti</button>
   </div>
 </div>
+if (document.getElementById("pageCekBL")) document.getElementById("pageCekBL").style.display = "none";
 
 <!-- =========================================================================
      HALAMAN 1: KELOLA AKUN USER (GOOGLE SHEETS)
@@ -3376,6 +3382,101 @@ function hapusItemPOP(tipe, row) {
 }
 
 window.addEventListener("DOMContentLoaded", cekAksesMenuMasterPOP);
+// =========================================================================
+// MENU TAMBAHAN: CEK BACKLOG READY DI SCM BY UNIT
+// =========================================================================
+var dataCacheCekBL = [];
+
+function bukaHalamanCekBL() {
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "1050px";
+  }
+  document.getElementById("pageCekBL").style.display = "block";
+  muatDataCekBL(false);
+}
+
+function muatDataCekBL(pakaiPilihanDropdown) {
+  if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk mengambil data Backlog SCM.");
+
+  var u1 = pakaiPilihanDropdown ? document.getElementById("selBLUnit1").value : "";
+  var u2 = pakaiPilihanDropdown ? document.getElementById("selBLUnit2").value : "";
+
+  var tbody = document.getElementById("tbodyCekBL");
+  tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px;">⏳ Mengambil data dari Google Sheets (Cek_BL)...</td></tr>';
+
+  window.cbTerimaCekBL = function(res) {
+    if (!res || res.status !== "ok") {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data Cek_BL.</td></tr>';
+      return;
+    }
+
+    // Isi kedua dropdown dari populasi Kolom C sheet POP
+    var s1 = document.getElementById("selBLUnit1");
+    var s2 = document.getElementById("selBLUnit2");
+    var optHTML = '<option value="">-- Pilih Unit --</option>';
+    (res.popUnit || []).forEach(function(cn) {
+      optHTML += '<option value="' + cn + '">' + cn + '</option>';
+    });
+    s1.innerHTML = optHTML;
+    s2.innerHTML = optHTML;
+
+    // Set nilai dropdown sesuai yang aktif di sheet Cek_BL (sel E4 & H4)
+    if (res.unit1) s1.value = res.unit1;
+    if (res.unit2) s2.value = res.unit2;
+
+    dataCacheCekBL = res.data || [];
+    renderTabelCekBL();
+  };
+
+  var url = WEB_APP_URL + "?action=getCekBL" +
+            "&unit1=" + encodeURIComponent(u1) +
+            "&unit2=" + encodeURIComponent(u2) +
+            "&callback=cbTerimaCekBL&t=" + Date.now();
+
+  var sc = document.createElement("script");
+  sc.src = url;
+  document.body.appendChild(sc);
+}
+
+function renderTabelCekBL() {
+  var tbody = document.getElementById("tbodyCekBL");
+  var q = (document.getElementById("cariTabelCekBL").value || "").toLowerCase().trim();
+
+  var list = dataCacheCekBL.filter(function(r) {
+    if (!q) return true;
+    return r.join(" ").toLowerCase().indexOf(q) > -1;
+  });
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data Backlog Ready untuk unit tersebut.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(function(r, idx) {
+    return '<tr>' +
+      '<td style="text-align:center;">' + (r[0] || (idx + 1)) + '</td>' +
+      '<td>' + (r[1] || "-") + '</td>' +
+      '<td>' + (r[2] || "-") + '</td>' +
+      '<td style="font-weight:bold; color:#001f5b;">' + (r[3] || "-") + '</td>' +
+      '<td style="font-weight:bold;">' + (r[4] || "-") + '</td>' +
+      '<td>' + (r[5] || "-") + '</td>' +
+      '<td style="text-align:center; font-weight:bold;">' + (r[6] || "0") + '</td>' +
+      '<td style="text-align:center;">' + (r[7] || "-") + '</td>' +
+      '<td>' + (r[8] || "-") + '</td>' +
+      '<td>' + (r[9] || "-") + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function resetFilterCekBL() {
+  document.getElementById("selBLUnit1").value = "";
+  document.getElementById("selBLUnit2").value = "";
+  document.getElementById("cariTabelCekBL").value = "";
+  document.getElementById("tbodyCekBL").innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Filter direset. Silakan pilih unit lalu klik Tampilkan Data.</td></tr>';
+}
 
 </script>
 </body>
