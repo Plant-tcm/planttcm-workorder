@@ -214,6 +214,9 @@
       <button type="button" id="btnMenuKelolaUser" onclick="bukaHalamanKelolaUser()" style="display:none; padding:12px 16px; background:#334155; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
         <span>👥 Kelola Akun User (Admin)</span><span>→</span>
       </button>
+        <button type="button" id="btnMenuMasterPOP" onclick="bukaHalamanMasterPOP()" style="display:none; padding:12px 16px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer; justify-content:space-between; align-items:center;">
+          <span>⚙️ Kelola Lokasi, Unit & Approval (Admin)</span><span>→</span>
+        </button>        
     </div>
     <div style="text-align:center; margin-top:22px; font-size:12px; color:#888; font-style:italic;">Versi Offline by PLANT</div>
   </div>
@@ -548,7 +551,74 @@
     </table>
   </div>
 </div>
-<div id="areaPrint" style="display:none;"></div>
+<div id="pageMasterPOP" class="box" style="display:none; max-width:960px; margin:20px auto; padding:24px;">
+  <div style="text-align:center; margin-bottom:16px;">
+    <h2 style="margin:0 0 4px 0; color:#001f5b;">KELOLA MASTER DATA POP (GOOGLE SHEETS)</h2>
+    <div class="sub" style="color:#64748b; font-size:13px;">Tambah & Edit Lokasi (Kolom A), Unit & Section (Kolom C & I), serta Akses Approval (Kolom AB & AC)</div>
+  </div>
+
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
+    <button type="button" id="tabPopLokasi" onclick="gantiTabMasterPOP('lokasi')" style="padding:8px 16px; border-radius:6px; border:none; background:#001f5b; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">📍 Lokasi (Kolom A)</button>
+    <button type="button" id="tabPopUnit" onclick="gantiTabMasterPOP('unit')" style="padding:8px 16px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">🚜 Unit & Section (Kolom C & I)</button>
+    <button type="button" id="tabPopApproval" onclick="gantiTabMasterPOP('approval')" style="padding:8px 16px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">✍️ Akses Approval (Kolom AB & AC)</button>
+    <button type="button" onclick="muatDataMasterPOP()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh Data</button>
+  </div>
+
+  <div id="panelPopLokasi">
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input type="hidden" id="editRowLokasi" value="">
+      <input type="text" id="inpPopLokasi" placeholder="Nama Lokasi (cth: Workshop, Blok 12)" style="flex:2; min-width:200px; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin:0;">
+      <button type="button" onclick="simpanItemPOP('lokasi')" style="padding:8px 16px; background:#15803d; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">💾 Simpan Lokasi</button>
+      <button type="button" onclick="resetFormPOP('lokasi')" style="padding:8px 12px; background:#64748b; color:#fff; border:none; border-radius:6px; cursor:pointer;">Reset</button>
+    </div>
+    <div class="table-wrap" style="max-height:380px; overflow-y:auto;">
+      <table>
+        <thead><tr><th style="width:70px;">Baris</th><th>Nama Lokasi (Kolom A)</th><th style="width:140px; text-align:center;">Aksi</th></tr></thead>
+        <tbody id="tbodyPopLokasi"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="panelPopUnit" style="display:none;">
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input type="hidden" id="editRowUnit" value="">
+      <input type="text" id="inpPopSite" value="TCM" placeholder="Site (cth: TCM)" style="width:90px; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin:0;">
+      <input type="text" id="inpPopCN" placeholder="No. Unit / CN (cth: DT036R)" style="flex:1; min-width:150px; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin:0;">
+      <select id="inpPopSection" style="flex:1; min-width:140px; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
+        <option value="WHEEL">WHEEL</option>
+        <option value="TRACK">TRACK</option>
+        <option value="SSE">SSE</option>
+      </select>
+      <button type="button" onclick="simpanItemPOP('unit')" style="padding:8px 16px; background:#15803d; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">💾 Simpan Unit</button>
+      <button type="button" onclick="resetFormPOP('unit')" style="padding:8px 12px; background:#64748b; color:#fff; border:none; border-radius:6px; cursor:pointer;">Reset</button>
+    </div>
+    <input type="text" id="cariPopUnit" oninput="renderTabelPopUnit()" placeholder="🔍 Cari CN Unit atau Section..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:10px; box-sizing:border-box;">
+    <div class="table-wrap" style="max-height:380px; overflow-y:auto;">
+      <table>
+        <thead><tr><th style="width:70px;">Baris</th><th>Site</th><th>CN / Nomor Unit (Kolom C)</th><th>Section (Kolom I)</th><th style="width:140px; text-align:center;">Aksi</th></tr></thead>
+        <tbody id="tbodyPopUnit"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="panelPopApproval" style="display:none;">
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input type="hidden" id="editRowApproval" value="">
+      <input type="text" id="inpPopNamaApp" placeholder="Nama Atasan (Kolom AB)" style="flex:1; min-width:180px; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin:0;">
+      <input type="text" id="inpPopJabApp" placeholder="Jabatan (cth: Group Leader, Section Head)" style="flex:1; min-width:180px; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin:0;">
+      <button type="button" onclick="simpanItemPOP('approval')" style="padding:8px 16px; background:#15803d; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">💾 Simpan Approval</button>
+      <button type="button" onclick="resetFormPOP('approval')" style="padding:8px 12px; background:#64748b; color:#fff; border:none; border-radius:6px; cursor:pointer;">Reset</button>
+    </div>
+    <div class="table-wrap" style="max-height:380px; overflow-y:auto;">
+      <table>
+        <thead><tr><th style="width:70px;">Baris</th><th>Nama Atasan (Kolom AB)</th><th>Jabatan (Kolom AC)</th><th style="width:140px; text-align:center;">Aksi</th></tr></thead>
+        <tbody id="tbodyPopApproval"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+  <div id="areaPrint" style="display:none;"></div>
 <script>
   const DB_KEY = "DB_WORK_ORDER_PJPN_OFFLINE_V1";
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyyOU70mzibCD1qx9aYhWpZ7qJETUEhzbJMyRsqAG0LaD6izDqQvkSB2MA-_dfwlysn4g/exec"; // <-- Ganti dengan URL /exec Anda
@@ -1083,6 +1153,10 @@ function prosesLogout() {
     var btnUser = document.getElementById("btnMenuKelolaUser");
     if (btnUser) {
       btnUser.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
+    }
+    var btnPop = document.getElementById("btnMenuMasterPOP");
+    if (btnPop) {
+      btnPop.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
     }
 
     semuaHalamanSembunyi();
@@ -3123,6 +3197,169 @@ function hapusUserSheet(username) {
   sc.src = WEB_APP_URL + "?action=deleteUser&username=" + encodeURIComponent(username) + "&callback=terimaHapusUser&t=" + Date.now();
   document.body.appendChild(sc);
 }
+var cacheMasterPOP = { lokasi: [], unit: [], approval: [] };
+
+function cekAksesMenuMasterPOP() {
+  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  var btn = document.getElementById("btnMenuMasterPOP");
+  if (btn) btn.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
+}
+
+function bukaHalamanMasterPOP() {
+  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (role !== "ADMINISTRATOR") return alert("Akses ditolak! Menu ini khusus Administrator.");
+
+  // Sembunyikan halaman lain & tampilkan navbar atas (seragam dengan bukaHalamanKelolaUser)
+  document.querySelectorAll(".box").forEach(function(el) { el.style.display = "none"; });
+  var nav = document.getElementById("topNavMenu");
+  if (nav) nav.style.display = "flex";
+  document.getElementById("pageMasterPOP").style.display = "block";
+  muatDataMasterPOP();
+}
+
+function gantiTabMasterPOP(tab) {
+  ["lokasi", "unit", "approval"].forEach(function(t) {
+    var cap = t.charAt(0).toUpperCase() + t.slice(1);
+    document.getElementById("panelPop" + cap).style.display = (t === tab) ? "block" : "none";
+    var btn = document.getElementById("tabPop" + cap);
+    btn.style.background = (t === tab) ? "#001f5b" : "#fff";
+    btn.style.color = (t === tab) ? "#fff" : "#334155";
+    btn.style.border = (t === tab) ? "none" : "1px solid #cbd5e1";
+  });
+}
+
+function muatDataMasterPOP() {
+  if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk memuat Master Data POP.");
+  window.cbGetMasterPOP = function(res) {
+    if (res && res.status === "ok") {
+      cacheMasterPOP = res;
+      renderTabelPopLokasi();
+      renderTabelPopUnit();
+      renderTabelPopApproval();
+    }
+  };
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=getMasterPOP&callback=cbGetMasterPOP&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+function renderTabelPopLokasi() {
+  var tb = document.getElementById("tbodyPopLokasi");
+  tb.innerHTML = cacheMasterPOP.lokasi.map(function(item) {
+    return '<tr><td>' + item.row + '</td><td><strong>' + item.lokasi + '</strong></td>' +
+      '<td style="text-align:center; white-space:nowrap;">' +
+      '<button type="button" onclick="editPopLokasi(' + item.row + ', \'' + item.lokasi.replace(/'/g, "\\'") + '\')" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; margin-right:4px;">Edit</button>' +
+      '<button type="button" onclick="hapusItemPOP(\'lokasi\', ' + item.row + ')" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Hapus</button>' +
+      '</td></tr>';
+  }).join("") || '<tr><td colspan="3" style="text-align:center;">Belum ada data lokasi.</td></tr>';
+}
+
+function renderTabelPopUnit() {
+  var q = (document.getElementById("cariPopUnit").value || "").toLowerCase();
+  var tb = document.getElementById("tbodyPopUnit");
+  var list = cacheMasterPOP.unit.filter(function(u) {
+    return !q || (u.cn + " " + u.section + " " + u.site).toLowerCase().includes(q);
+  });
+  tb.innerHTML = list.map(function(item) {
+    return '<tr><td>' + item.row + '</td><td>' + item.site + '</td><td><strong>' + item.cn + '</strong></td><td>' + item.section + '</td>' +
+      '<td style="text-align:center; white-space:nowrap;">' +
+      '<button type="button" onclick="editPopUnit(' + item.row + ', \'' + item.site + '\', \'' + item.cn + '\', \'' + item.section + '\')" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; margin-right:4px;">Edit</button>' +
+      '<button type="button" onclick="hapusItemPOP(\'unit\', ' + item.row + ')" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Hapus</button>' +
+      '</td></tr>';
+  }).join("") || '<tr><td colspan="5" style="text-align:center;">Belum ada data unit.</td></tr>';
+}
+
+function renderTabelPopApproval() {
+  var tb = document.getElementById("tbodyPopApproval");
+  tb.innerHTML = cacheMasterPOP.approval.map(function(item) {
+    return '<tr><td>' + item.row + '</td><td><strong>' + item.nama + '</strong></td><td>' + item.jabatan + '</td>' +
+      '<td style="text-align:center; white-space:nowrap;">' +
+      '<button type="button" onclick="editPopApproval(' + item.row + ', \'' + item.nama.replace(/'/g, "\\'") + '\', \'' + item.jabatan.replace(/'/g, "\\'") + '\')" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; margin-right:4px;">Edit</button>' +
+      '<button type="button" onclick="hapusItemPOP(\'approval\', ' + item.row + ')" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Hapus</button>' +
+      '</td></tr>';
+  }).join("") || '<tr><td colspan="4" style="text-align:center;">Belum ada data approval.</td></tr>';
+}
+
+function editPopLokasi(row, lok) {
+  document.getElementById("editRowLokasi").value = row;
+  document.getElementById("inpPopLokasi").value = lok;
+}
+function editPopUnit(row, site, cn, sec) {
+  document.getElementById("editRowUnit").value = row;
+  document.getElementById("inpPopSite").value = site || "TCM";
+  document.getElementById("inpPopCN").value = cn;
+  document.getElementById("inpPopSection").value = sec || "WHEEL";
+}
+function editPopApproval(row, nama, jab) {
+  document.getElementById("editRowApproval").value = row;
+  document.getElementById("inpPopNamaApp").value = nama;
+  document.getElementById("inpPopJabApp").value = jab;
+}
+
+function resetFormPOP(tipe) {
+  if (tipe === "lokasi") {
+    document.getElementById("editRowLokasi").value = "";
+    document.getElementById("inpPopLokasi").value = "";
+  } else if (tipe === "unit") {
+    document.getElementById("editRowUnit").value = "";
+    document.getElementById("inpPopCN").value = "";
+  } else if (tipe === "approval") {
+    document.getElementById("editRowApproval").value = "";
+    document.getElementById("inpPopNamaApp").value = "";
+    document.getElementById("inpPopJabApp").value = "";
+  }
+}
+
+function simpanItemPOP(tipe) {
+  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (role !== "ADMINISTRATOR") return alert("Khusus Administrator!");
+
+  var qs = "?action=simpanMasterPOP&tipe=" + tipe + "&role=" + encodeURIComponent(role);
+  if (tipe === "lokasi") {
+    var lok = document.getElementById("inpPopLokasi").value.trim();
+    if (!lok) return alert("Isi nama lokasi!");
+    qs += "&row=" + document.getElementById("editRowLokasi").value + "&lokasi=" + encodeURIComponent(lok);
+  } else if (tipe === "unit") {
+    var cn = document.getElementById("inpPopCN").value.trim();
+    if (!cn) return alert("Isi nomor unit / CN!");
+    qs += "&row=" + document.getElementById("editRowUnit").value +
+          "&site=" + encodeURIComponent(document.getElementById("inpPopSite").value.trim()) +
+          "&cn=" + encodeURIComponent(cn) +
+          "&section=" + encodeURIComponent(document.getElementById("inpPopSection").value);
+  } else if (tipe === "approval") {
+    var nama = document.getElementById("inpPopNamaApp").value.trim();
+    var jab = document.getElementById("inpPopJabApp").value.trim();
+    if (!nama || !jab) return alert("Isi nama atasan dan jabatan!");
+    qs += "&row=" + document.getElementById("editRowApproval").value +
+          "&nama=" + encodeURIComponent(nama) +
+          "&jabatan=" + encodeURIComponent(jab);
+  }
+
+  window.cbSimpanMasterPOP = function(res) {
+    alert(res.message || "Tersimpan!");
+    resetFormPOP(tipe);
+    muatDataMasterPOP();
+    if (typeof sinkronDataDariSheet === "function") sinkronDataDariSheet(false);
+  };
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + qs + "&callback=cbSimpanMasterPOP&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+function hapusItemPOP(tipe, row) {
+  if (!confirm("Hapus data baris ke-" + row + " pada sheet POP?")) return;
+  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  window.cbHapusMasterPOP = function(res) {
+    alert(res.message || "Terhapus!");
+    muatDataMasterPOP();
+    if (typeof sinkronDataDariSheet === "function") sinkronDataDariSheet(false);
+  };
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=hapusMasterPOP&tipe=" + tipe + "&row=" + row + "&role=" + encodeURIComponent(role) + "&callback=cbHapusMasterPOP&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+window.addEventListener("DOMContentLoaded", cekAksesMenuMasterPOP);
 
 </script>
 </body>
