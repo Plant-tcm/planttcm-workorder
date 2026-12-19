@@ -504,6 +504,9 @@
   </div>
 </div>
 
+<!-- =========================================================================
+     HALAMAN 1: KELOLA AKUN USER (GOOGLE SHEETS)
+     ========================================================================= -->
 <div id="pageKelolaUser" class="box" style="display:none; max-width:960px; margin:20px auto; padding:24px;">
   <div style="text-align:center; margin-bottom:18px;">
     <h2 style="margin:0 0 4px 0; color:#001f5b;">KELOLA AKUN USER (GOOGLE SHEETS)</h2>
@@ -551,6 +554,10 @@
     </table>
   </div>
 </div>
+
+<!-- =========================================================================
+     HALAMAN 2: KELOLA MASTER DATA POP (LOKASI, UNIT & APPROVAL)
+     ========================================================================= -->
 <div id="pageMasterPOP" class="box" style="display:none; max-width:960px; margin:20px auto; padding:24px;">
   <div style="text-align:center; margin-bottom:16px;">
     <h2 style="margin:0 0 4px 0; color:#001f5b;">KELOLA MASTER DATA POP (GOOGLE SHEETS)</h2>
@@ -564,6 +571,7 @@
     <button type="button" onclick="muatDataMasterPOP()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh Data</button>
   </div>
 
+  <!-- Sub-tab Lokasi -->
   <div id="panelPopLokasi">
     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <input type="hidden" id="editRowLokasi" value="">
@@ -579,6 +587,7 @@
     </div>
   </div>
 
+  <!-- Sub-tab Unit & Section -->
   <div id="panelPopUnit" style="display:none;">
     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <input type="hidden" id="editRowUnit" value="">
@@ -601,6 +610,7 @@
     </div>
   </div>
 
+  <!-- Sub-tab Akses Approval -->
   <div id="panelPopApproval" style="display:none;">
     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <input type="hidden" id="editRowApproval" value="">
