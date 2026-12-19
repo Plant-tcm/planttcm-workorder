@@ -212,6 +212,7 @@
       <button type="button" id="menuCekBL" onclick="bukaHalamanCekBL()" style="padding:14px 16px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
         <span>4. Cek Backlog Ready di SCM</span><span>➔</span>
       </button>
+<button type="button" id="navPrfA2B" onclick="bukaHalamanPrfA2B()" style="display:none; background:#0369a1; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">5. Monitoring PRF A2B</button>
       <button type="button" id="btnAdminLogLogin" onclick="bukaHalamanLogLogin()" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
         <span>📓 History Log Login (Admin)</span><span>→</span>
       </button>
@@ -242,6 +243,7 @@
     <button type="button" onclick="cekAksesApproval()" style="background:#198754; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">2. Approval WO</button>
     <button type="button" onclick="bukaHalaman('history')" style="background:#5a6268; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">3. Historical WO</button>
     <button type="button" onclick="bukaHalamanCekBL()" style="background:#0f766e; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">4. Cek Backlog SCM</button>
+<button type="button" onclick="bukaHalamanPrfA2B()" style="background:#0369a1; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">5. Monitoring PRF A2B</button>
   </div>
   <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">Logout</button>
 </div>
@@ -555,6 +557,62 @@
       </thead>
       <tbody id="tbodyCekBL">
         <tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Silakan pilih Nomor Unit lalu klik Tampilkan Data.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- =========================================================================
+     HALAMAN 5: MONITORING PRF A2B BY UNIT
+     ========================================================================= -->
+<div id="pagePrfA2B" class="box" style="display:none; max-width:1150px; margin:20px auto; padding:24px;">
+  <div style="text-align:center; margin-bottom:16px;">
+    <h2 style="margin:0 0 4px 0; color:#001f5b;">MONITORING PRF A2B BY UNIT</h2>
+    <div class="sub" style="color:#64748b; font-size:13px;">Filter data PRF A2B berdasarkan Unit ID dari Master POP</div>
+  </div>
+
+  <!-- Filter Unit & Tombol Refresh -->
+  <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
+    <div style="flex:1; min-width:220px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Filter Unit ID:</label>
+      <select id="selPrfUnit" onchange="renderTabelPrfA2B()" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#fff; margin:0;">
+        <option value="">-- Semua Unit --</option>
+      </select>
+    </div>
+
+    <div style="flex:1; min-width:220px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Pencarian Cepat:</label>
+      <input type="text" id="cariTabelPrf" oninput="renderTabelPrfA2B()" placeholder="🔍 Cari DOC PRF, Part Number, Description, Stock Code..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; box-sizing:border-box; margin:0;">
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button type="button" onclick="muatDataPrfA2B()" style="width:auto !important; margin:0; padding:9px 16px; background:#0d6efd; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh</button>
+      <button type="button" onclick="resetFilterPrfA2B()" style="width:auto !important; margin:0; padding:9px 14px; background:#64748b; color:#fff; border:none; border-radius:6px; font-size:13px; cursor:pointer;">Reset</button>
+    </div>
+  </div>
+
+  <!-- Tabel Data PRF_A2B -->
+  <div class="table-wrap" style="max-height:500px; overflow:auto;">
+    <table style="min-width:1100px;">
+      <thead>
+        <tr>
+          <th style="width:45px; text-align:center;">No</th>
+          <th>Unit ID</th>
+          <th>CN Site</th>
+          <th>EGI</th>
+          <th>DOC PRF</th>
+          <th>Part Number</th>
+          <th>Description</th>
+          <th style="text-align:center;">Qty</th>
+          <th>Component</th>
+          <th>BL / BD / SA</th>
+          <th>Plan Execution</th>
+          <th>Plan HM</th>
+          <th>Stock Code</th>
+          <th>Status Approval</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyPrfA2B">
+        <tr><td colspan="14" style="text-align:center; padding:20px; color:#64748b;">Memuat data PRF_A2B...</td></tr>
       </tbody>
     </table>
   </div>
@@ -1204,10 +1262,11 @@ function semuaHalamanSembunyi() {
   if (document.getElementById("pageKelolaUser")) document.getElementById("pageKelolaUser").style.display = "none";
   if (document.getElementById("pageMasterPOP")) document.getElementById("pageMasterPOP").style.display = "none";
   if (document.getElementById("pageCekBL")) document.getElementById("pageCekBL").style.display = "none"; // <-- HARUS DI DALAM SINI
+if (document.getElementById("pagePrfA2B")) document.getElementById("pagePrfA2B").style.display = "none";
 }
 
 
-  function tampilkanMenuSesuaiRole() {
+function tampilkanMenuSesuaiRole() {
     var nama = localStorage.getItem("user_name") || "-";
     var role = (localStorage.getItem("user_role") || "USER").toUpperCase().trim();
     var section = localStorage.getItem("user_section") || "-";
@@ -1215,10 +1274,10 @@ function semuaHalamanSembunyi() {
     document.getElementById("displayUserName").textContent = nama;
     document.getElementById("displayUserRole").textContent = section;
     document.getElementById("menuApproval").style.opacity = (role === "USER") ? "0.75" : "1";
-  var btnLog = document.getElementById("btnAdminLogLogin");
-  if (btnLog) {
-    btnLog.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
-  }
+    var btnLog = document.getElementById("btnAdminLogLogin");
+    if (btnLog) {
+      btnLog.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
+    }
     var btnUser = document.getElementById("btnMenuKelolaUser");
     if (btnUser) {
       btnUser.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
@@ -1227,6 +1286,18 @@ function semuaHalamanSembunyi() {
     if (btnPop) {
       btnPop.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
     }
+
+    // ---> TEMPELKAN DI SINI (KHUSUS ROLE ALL & ADMINISTRATOR) <---
+    var bolehPrf = (role === "ALL" || role === "ADMINISTRATOR");
+    var btnPrf = document.getElementById("menuPrfA2B");
+    if (btnPrf) {
+      btnPrf.style.display = bolehPrf ? "flex" : "none";
+    }
+    var navPrf = document.getElementById("navPrfA2B");
+    if (navPrf) {
+      navPrf.style.display = bolehPrf ? "inline-block" : "none";
+    }
+    // ---> BATAS TEMPELAN <---
 
     semuaHalamanSembunyi();
     document.getElementById("dashboardMenu").style.display = "flex";
@@ -3527,6 +3598,105 @@ function resetFilterCekBL() {
   document.getElementById("viewRegPJ").value = "-";
   document.getElementById("cariTabelCekBL").value = "";
   document.getElementById("tbodyCekBL").innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Filter direset. Silakan pilih Nomor Unit lalu klik Tampilkan Data.</td></tr>';
+}
+// =========================================================================
+// MENU TAMBAHAN: MONITORING PRF A2B BY UNIT
+// =========================================================================
+var dataCachePrfA2B = [];
+
+function bukaHalamanPrfA2B() {
+  var roleUser = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (roleUser !== "ALL" && roleUser !== "ADMINISTRATOR") {
+    return alert("Akses ditolak! Menu ini khusus Untuk GL Up.");
+  }
+
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "1150px";
+  }
+  document.getElementById("pagePrfA2B").style.display = "block";
+  muatDataPrfA2B();
+}
+
+function muatDataPrfA2B() {
+  if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk mengambil data PRF_A2B.");
+  var tbody = document.getElementById("tbodyPrfA2B");
+  tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px;">⏳ Mengambil data PRF_A2B dari Google Sheets...</td></tr>';
+
+  window.cbTerimaPrfA2B = function(res) {
+    if (!res || res.status !== "ok") {
+      tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data PRF_A2B.</td></tr>';
+      return;
+    }
+
+    var sel = document.getElementById("selPrfUnit");
+    var nilaiLama = sel.value;
+    var optHTML = '<option value="">-- Semua Unit --</option>';
+    (res.popUnit || []).forEach(function(cn) {
+      optHTML += '<option value="' + cn + '">' + cn + '</option>';
+    });
+    sel.innerHTML = optHTML;
+    if (nilaiLama) sel.value = nilaiLama;
+
+    dataCachePrfA2B = res.data || [];
+    renderTabelPrfA2B();
+  };
+
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=getPrfA2B&callback=cbTerimaPrfA2B&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+function renderTabelPrfA2B() {
+  var tbody = document.getElementById("tbodyPrfA2B");
+  var unitFilter = (document.getElementById("selPrfUnit").value || "").trim().toUpperCase();
+  var q = (document.getElementById("cariTabelPrf").value || "").toLowerCase().trim();
+
+  var list = dataCachePrfA2B.filter(function(r) {
+    var uRow = String(r[0] || "").trim().toUpperCase();
+    var cnRow = String(r[1] || "").trim().toUpperCase();
+    var cocokUnit = !unitFilter || (uRow === unitFilter || cnRow === unitFilter);
+    var cocokCari = !q || r.join(" ").toLowerCase().indexOf(q) > -1;
+    return cocokUnit && cocokCari;
+  });
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data PRF A2B untuk filter tersebut.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(function(r, idx) {
+    // Index kolom dari E (0) s/d W (18):
+    // 0:Unit ID, 1:CN Site, 2:EGI, 3:DOC PRF, 4:Part Number, 5:Description,
+    // 8:Qty, 9:Component, 10:BL/BD/SA, 11:Plan Exec 1, 12:Plan HM, 14:Stock Code, 15:Status Approval
+    var st = String(r[15] || "-").trim();
+    var warnaStatus = st.toLowerCase().includes("approved") ? "#15803d" : (st.toLowerCase().includes("cancel") ? "#dc2626" : "#b45309");
+
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="font-weight:bold; color:#001f5b;">' + (r[0] || "-") + '</td>' +
+      '<td>' + (r[1] || "-") + '</td>' +
+      '<td>' + (r[2] || "-") + '</td>' +
+      '<td style="font-weight:bold;">' + (r[3] || "-") + '</td>' +
+      '<td style="font-weight:bold;">' + (r[4] || "-") + '</td>' +
+      '<td>' + (r[5] || "-") + '</td>' +
+      '<td style="text-align:center; font-weight:bold;">' + (r[8] || "0") + '</td>' +
+      '<td>' + (r[9] || "-") + '</td>' +
+      '<td style="text-align:center;">' + (r[10] || "-") + '</td>' +
+      '<td>' + (r[11] || "-") + '</td>' +
+      '<td>' + (r[12] || "-") + '</td>' +
+      '<td>' + (r[14] || "-") + '</td>' +
+      '<td style="font-weight:bold; color:' + warnaStatus + ';">' + st + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function resetFilterPrfA2B() {
+  document.getElementById("selPrfUnit").value = "";
+  document.getElementById("cariTabelPrf").value = "";
+  renderTabelPrfA2B();
 }
 
 </script>
