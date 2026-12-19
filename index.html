@@ -380,12 +380,34 @@
   <div id="tabSectionHistory" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center;">
     <input type="text" id="cariHistory" placeholder="Cari No WO, Unit, Lokasi, Problem..." oninput="halamanHistoryAktif=1; renderTabelHistory();" style="flex:2; min-width:180px;">
-    <select id="filterStatusHistory" onchange="halamanHistoryAktif=1; renderTabelHistory();" style="flex:1; min-width:120px;">
-      <option value="">Semua Status</option>
-      <option value="PENDING">PENDING</option>
-      <option value="APPROVED">APPROVED</option>
-      <option value="REJECTED">REJECTED</option>
-    </select>
+    
+    <!-- DROPDOWN MULTI-CENTANG STATUS -->
+    <div style="position:relative; flex:1; min-width:140px;">
+      <button type="button" onclick="toggleDropdownStatusHistory()" id="btnPilihStatusHistory" style="width:100% !important; margin:0; padding:8px 12px; border-radius:4px; border:1px solid #cbd5e1; font-size:13px; background:#fff; color:#1e293b; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:6px; white-space:nowrap;">
+        <span id="labelStatusHistory">Semua Status</span> <span>▾</span>
+      </button>
+      <div id="dropdownStatusHistory" style="display:none; position:absolute; left:0; top:110%; width:190px; background:#fff; border:1px solid #cbd5e1; border-radius:6px; box-shadow:0 10px 20px rgba(0,0,0,0.15); z-index:999; padding:8px;">
+        <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-bottom:1px solid #e2e8f0; font-weight:bold; font-size:12px; cursor:pointer; margin:0;">
+          <span>Pilih Semua Status</span>
+          <input type="checkbox" id="cekSemuaStatusHistory" checked onchange="pilihSemuaStatusHistory(this)" style="width:15px !important; height:15px !important; margin:0 !important;">
+        </label>
+        <div style="display:flex; flex-direction:column; gap:4px; padding-top:6px;">
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 8px; font-size:13px; cursor:pointer; border-radius:4px; margin:0;">
+            <span>PENDING</span>
+            <input type="checkbox" class="cb-status-history" value="PENDING" checked onchange="onUbahStatusHistory()" style="width:15px !important; height:15px !important; margin:0 !important;">
+          </label>
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 8px; font-size:13px; cursor:pointer; border-radius:4px; margin:0;">
+            <span>APPROVED</span>
+            <input type="checkbox" class="cb-status-history" value="APPROVED" checked onchange="onUbahStatusHistory()" style="width:15px !important; height:15px !important; margin:0 !important;">
+          </label>
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 8px; font-size:13px; cursor:pointer; border-radius:4px; margin:0;">
+            <span>REJECTED</span>
+            <input type="checkbox" class="cb-status-history" value="REJECTED" checked onchange="onUbahStatusHistory()" style="width:15px !important; height:15px !important; margin:0 !important;">
+          </label>
+        </div>
+      </div>
+    </div>
+
     <select id="filterBulanHistory" onchange="halamanHistoryAktif=1; updatePilihanTanggalExport(); renderTabelHistory();" style="flex:1; min-width:140px; padding:8px; border:1px solid #ccc; border-radius:4px;">
       <option value="">Semua Bulan</option>
     </select>
