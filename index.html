@@ -1006,6 +1006,12 @@ function sinkronDataDariSheet(manual) {
     bukaLoadingSync("Sedang Menyinkronkan...", "Mengecek pembaruan data Unit, Lokasi, User & Work Order...");
   }
 
+  // Tambahkan baris ini agar data PRF_A2B ikut ter-sync & tersimpan offline di HP (khusus role ALL / ADMINISTRATOR)
+  var roleAktif = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  if ((roleAktif === "ALL" || roleAktif === "ADMINISTRATOR") && typeof muatDataPrfA2B === "function") {
+    muatDataPrfA2B(false);
+  }
+
   window.terimaDataMaster = function(res) {
     if (typeof tutupLoadingSync === "function") tutupLoadingSync();
     if (!res || res.status !== "success") return;
@@ -3875,9 +3881,10 @@ function resetFilterCekBL() {
   document.getElementById("tbodyCekBL").innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Filter direset. Silakan pilih Nomor Unit lalu klik Tampilkan Data.</td></tr>';
 }
 // =========================================================================
-// MENU TAMBAHAN: MONITORING PRF A2B BY UNIT
+// MENU TAMBAHAN: MONITORING PRF A2B BY UNIT (SUPPORT OFFLINE & AUTO-SYNC)
 // =========================================================================
 var dataCachePrfA2B = [];
+var KEY_OFFLINE_PRF = "offline_prf_a2b_v1";
 
 function bukaHalamanPrfA2B() {
   var roleUser = (localStorage.getItem("user_role") || "").trim().toUpperCase();
@@ -3889,24 +3896,18 @@ function bukaHalamanPrfA2B() {
   if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
   if (document.getElementById("navAtas")) {
     document.getElementById("navAtas").style.display = "flex";
-    document.getElementById("navAtas").style.maxWidth = "98%"; // <-- UBAH JADI 98%
+    document.getElementById("navAtas").style.maxWidth = "98%";
   }
   document.getElementById("pagePrfA2B").style.display = "block";
-  muatDataPrfA2B();
+  
+  // Muat dari HP dulu agar instan & bisa dibuka offline, lalu cek pembaruan di latar belakang jika online
+  muatDataPrfA2B(false);
 }
 
-function muatDataPrfA2B() {
-  if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk mengambil data PRF_A2B.");
-  var tbody = document.getElementById("tbodyPrfA2B");
-  tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px;">⏳ Mengambil data PRF_A2B dari Google Sheets...</td></tr>';
-
-  window.cbTerimaPrfA2B = function(res) {
-    if (!res || res.status !== "ok") {
-      tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data PRF_A2B.</td></tr>';
-      return;
-    }
-
-    var sel = document.getElementById("selPrfUnit");
+// Fungsi bantu untuk memasang data ke dropdown Unit dan tabel
+function terapkanDataPrfKeTampilan(res) {
+  var sel = document.getElementById("selPrfUnit");
+  if (sel) {
     var nilaiLama = sel.value;
     var optHTML = '<option value="">-- Semua Unit --</option>';
     (res.popUnit || []).forEach(function(cn) {
@@ -3914,12 +3915,71 @@ function muatDataPrfA2B() {
     });
     sel.innerHTML = optHTML;
     if (nilaiLama) sel.value = nilaiLama;
+  }
 
-    dataCachePrfA2B = res.data || [];
-    renderTabelPrfA2B();
+  dataCachePrfA2B = res.data || [];
+  renderTabelPrfA2B();
+}
+
+// Parameter paksaRefresh = true jika dipanggil dari tombol Refresh/Sync
+function muatDataPrfA2B(paksaRefresh) {
+  var tbody = document.getElementById("tbodyPrfA2B");
+  var dataTersimpan = localStorage.getItem(KEY_OFFLINE_PRF);
+
+  // 1. Jika di HP sudah ada data tersimpan, langsung tampilkan (tanpa peduli sinyal)
+  if (dataTersimpan) {
+    try {
+      var parsedLama = JSON.parse(dataTersimpan);
+      terapkanDataPrfKeTampilan(parsedLama);
+    } catch (e) {
+      console.error("Gagal membaca cache PRF lokal:", e);
+    }
+  } else {
+    // Jika HP masih kosong & tidak ada internet
+    if (!navigator.onLine) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="24" style="text-align:center; padding:20px; color:#dc2626;">📴 Anda sedang offline dan data PRF_A2B belum pernah di-sync di HP ini.</td></tr>';
+      return;
+    }
+    if (tbody) tbody.innerHTML = '<tr><td colspan="24" style="text-align:center; padding:20px;">⏳ Mengambil data PRF_A2B dari Google Sheets...</td></tr>';
+  }
+
+  // 2. Jika sedang offline, berhenti sampai di sini (tetap pakai data HP)
+  if (!navigator.onLine) {
+    if (paksaRefresh) alert("Tidak ada koneksi internet. Menampilkan data offline terakhir di HP.");
+    return;
+  }
+
+  // 3. Jika online, tarik data dari Google Sheets dan cek apakah ada perubahan
+  window.cbTerimaPrfA2B = function(res) {
+    if (!res || res.status !== "ok") {
+      if (!dataTersimpan && tbody) {
+        tbody.innerHTML = '<tr><td colspan="24" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data PRF_A2B.</td></tr>';
+      }
+      return;
+    }
+
+    // Bandingkan isi data & popUnit baru dengan yang tersimpan di HP
+    var paketBaruStr = JSON.stringify({ popUnit: res.popUnit || [], data: res.data || [] });
+
+    if (paketBaruStr !== dataTersimpan) {
+      // Ada perubahan pada data asal! Simpan ke HP & perbarui tabel
+      try {
+        localStorage.setItem(KEY_OFFLINE_PRF, paketBaruStr);
+      } catch (err) {
+        console.warn("Memori penyimpanan HP penuh untuk cache PRF:", err);
+      }
+      terapkanDataPrfKeTampilan(res);
+      console.log("Data PRF_A2B di HP diperbarui karena ada perubahan di Google Sheets.");
+    } else {
+      console.log("Data PRF_A2B tidak ada perubahan, tetap menggunakan data di HP.");
+    }
   };
 
+  var scLama = document.getElementById("scriptJsonpPrf");
+  if (scLama) scLama.remove();
+
   var sc = document.createElement("script");
+  sc.id = "scriptJsonpPrf";
   sc.src = WEB_APP_URL + "?action=getPrfA2B&callback=cbTerimaPrfA2B&t=" + Date.now();
   document.body.appendChild(sc);
 }
