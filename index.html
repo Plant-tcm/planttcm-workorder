@@ -3982,6 +3982,13 @@ function resetFilterPrfA2B() {
 var cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || '{"plan":[],"historical":[]}');
 
 function bukaHalamanServiceTCM() {
+  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (role !== "ADMINISTRATOR") {
+    alert("Akses ditolak! Menu Service sementara khusus untuk Administrator.");
+    kembaliKeMenu();
+    return;
+  }
+
   document.getElementById("dashboardMenu").style.display = "none";
   if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
   if (document.getElementById("navAtas")) {
@@ -3990,22 +3997,8 @@ function bukaHalamanServiceTCM() {
   }
   document.getElementById("pageServiceTCM").style.display = "block";
 
-  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
-  if (role !== "ADMINISTRATOR") {
-    alert("Akses ditolak! Menu Service sementara khusus untuk Administrator.");
-    kembaliKeMenu();
-    return;
-  }
-
-  document.getElementById("pageServiceTCM").style.display = "block";
-
   var boxForm = document.getElementById("boxFormBuatPlan");
-  if (boxForm) boxForm.style.display = (role === "ADMINISTRATOR") ? "block" : "none";
-
-  var uAsli = document.getElementById("nomorUnit");
-  var lAsli = document.getElementById("lokasi");
-  if (uAsli) document.getElementById("svcPlanUnit").innerHTML = uAsli.innerHTML;
-  if (lAsli) document.getElementById("svcPlanLokasi").innerHTML = lAsli.innerHTML;
+  if (boxForm) boxForm.style.display = "flex";
 
   gantiTabService("plan");
   muatDataServiceTCM();
