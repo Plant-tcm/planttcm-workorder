@@ -323,6 +323,27 @@
     <textarea id="problemUnit" rows="2"></textarea>
     <div class="sec">Detail Action</div>
     <textarea id="detailAction" rows="2"></textarea>
+        <!-- BOX KOMPOSISI SPARE PART SERVICE (HANYA MUNCUL KETIKA MEMILIH JADWAL PLAN SERVICE) -->
+    <div id="boxKomposisiPartPS" style="display:none; margin-top:12px; background:#f5f3ff; border:1px solid #c4b5fd; border-radius:8px; padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <span style="font-weight:bold; color:#5b21b6; font-size:13px;">🧰 Komposisi Spare Part Periodic Service (Centang yang Terpasang):</span>
+        <button type="button" onclick="tambahBarisPartServiceManual()" style="width:auto !important; margin:0; padding:4px 10px; background:#15803d; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">➕ Tambah Part</button>
+      </div>
+      <div style="overflow-x:auto; background:#fff; border-radius:6px; border:1px solid #ddd6fe;">
+        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <thead>
+            <tr style="background:#ede9fe; color:#4c1d95;">
+              <th style="width:36px; text-align:center; padding:6px;">Pakai</th>
+              <th style="padding:6px; text-align:left;">Part Number</th>
+              <th style="padding:6px; text-align:left;">Part Name</th>
+              <th style="width:65px; text-align:center; padding:6px;">Qty</th>
+              <th style="width:55px; text-align:center; padding:6px;">Sat</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPartServiceWO"></tbody>
+        </table>
+      </div>
+    </div>
     <div class="sec">Part Replacement Backlog</div>
     <textarea id="partReplacement" rows="2" placeholder="Nama Part | Part Number | Qty | Satuan | Ket"></textarea>
     <div class="sec">Plan Backlog Next Progress</div>
@@ -4055,7 +4076,11 @@ function muatDataServiceTCM() {
         });
       }
 
-      cacheDataServiceTCM = { openList: rawOpen, historical: rawHist };
+cacheDataServiceTCM = {
+  openList: rawOpen,
+  historical: rawHist,
+  fcParts: res.fcParts || []
+};
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
       renderTabelSvcPlan();
       renderTabelSvcHist();
@@ -4241,8 +4266,10 @@ function isiDropdownPlanMekanik() {
 }
 
 function terapkanPlanServiceKeWO(val) {
+  var boxPart = document.getElementById("boxKomposisiPartPS");
   if (!val) {
     generateNomorWOOffline();
+    if (boxPart) boxPart.style.display = "none";
     return;
   }
   var plan = (cacheDataServiceTCM.openList || []).find(function(p) {
@@ -4253,18 +4280,96 @@ function terapkanPlanServiceKeWO(val) {
   if (plan.nomorWO) document.getElementById("nomorWO").value = plan.nomorWO;
   if (plan.lokasi) document.getElementById("lokasi").value = plan.lokasi;
   if (plan.unit) document.getElementById("nomorUnit").value = plan.unit;
-  if (plan.planHM) document.getElementById("hmUnit").value = plan.planHM;
 
+  // 1. Kosongkan HM Unit agar mekanik menginput HM aktual di lapangan
+  document.getElementById("hmUnit").value = "";
+
+  // 2. Set otomatis Type Breakdown = SCM CLOSE & Action = Service
   var selType = document.getElementById("typeBreakdown");
-  if (selType) selType.value = "SCM";
+  if (selType) selType.value = "SCM CLOSE";
   var selAct = document.getElementById("actionType");
   if (selAct) selAct.value = "Service";
 
-  var radMaint = document.querySelector('#compList input[value="Maintenance"]');
-  if (radMaint) radMaint.checked = true;
+  // 3. Centang otomatis Component = Engine System
+  var radEngine = document.querySelector('#compList input[value="Engine System"]');
+  if (radEngine) radEngine.checked = true;
 
   document.getElementById("problemUnit").value = "Periodic Service " + plan.typePS + (plan.planHM ? " (Plan HM: " + plan.planHM + ")" : "");
   document.getElementById("detailAction").value = "Pelaksanaan " + plan.typePS + " unit " + plan.unit;
+
+  // Tampilkan komposisi spare part dari tab FC PS sesuai Unit & Type PS
+  if (typeof tampilkanKomposisiPartPS === "function") {
+    tampilkanKomposisiPartPS(plan.unit, plan.typePS);
+  }
+}
+function tampilkanKomposisiPartPS(unit, typePS) {
+  var boxPart = document.getElementById("boxKomposisiPartPS");
+  var tbody = document.getElementById("tbodyPartServiceWO");
+  if (!boxPart || !tbody) return;
+
+  var uCari = String(unit || "").trim().toUpperCase();
+  var psCari = String(typePS || "").trim().toUpperCase().replace(/\s+/g, "");
+
+  var daftar = (cacheDataServiceTCM.fcParts || []).filter(function(item) {
+    var uItem = String(item.unit || "").trim().toUpperCase();
+    var psItem = String(item.typePS || "").trim().toUpperCase().replace(/\s+/g, "");
+    return uItem === uCari && (!psCari || psItem === psCari);
+  });
+
+  if (!daftar.length) {
+    daftar = (cacheDataServiceTCM.fcParts || []).filter(function(item) {
+      return String(item.unit || "").trim().toUpperCase() === uCari;
+    });
+  }
+
+  boxPart.style.display = "block";
+  if (!daftar.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:8px; color:#64748b;">Belum ada daftar paket part di tab FC PS untuk unit ' + uCari + '. Klik <b>➕ Tambah Part</b> untuk input manual.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = daftar.map(function(pt) {
+    return '<tr>' +
+      '<td style="text-align:center;"><input type="checkbox" class="chk-part-ps" checked></td>' +
+      '<td><input type="text" class="inp-pn-ps" value="' + (pt.partNumber || "") + '" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; margin:0; box-sizing:border-box;"></td>' +
+      '<td><input type="text" class="inp-nm-ps" value="' + (pt.partName || "") + '" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; margin:0; box-sizing:border-box;"></td>' +
+      '<td><input type="text" class="inp-qty-ps" value="' + (pt.qty || "1") + '" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; text-align:center; margin:0; box-sizing:border-box;"></td>' +
+      '<td><input type="text" class="inp-sat-ps" value="' + (pt.satuan || "pcs") + '" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; text-align:center; margin:0; box-sizing:border-box;"></td>' +
+    '</tr>';
+  }).join("");
+}
+
+function tambahBarisPartServiceManual() {
+  var tbody = document.getElementById("tbodyPartServiceWO");
+  if (!tbody) return;
+  if (tbody.querySelector("td[colspan]")) tbody.innerHTML = "";
+  var tr = document.createElement("tr");
+  tr.innerHTML =
+    '<td style="text-align:center;"><input type="checkbox" class="chk-part-ps" checked></td>' +
+    '<td><input type="text" class="inp-pn-ps" placeholder="Part Number" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; margin:0; box-sizing:border-box;"></td>' +
+    '<td><input type="text" class="inp-nm-ps" placeholder="Nama Part" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; margin:0; box-sizing:border-box;"></td>' +
+    '<td><input type="text" class="inp-qty-ps" value="1" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; text-align:center; margin:0; box-sizing:border-box;"></td>' +
+    '<td><input type="text" class="inp-sat-ps" value="pcs" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; text-align:center; margin:0; box-sizing:border-box;"></td>';
+  tbody.appendChild(tr);
+}
+
+function ambilRingkasanPartServiceTerpilih() {
+  var boxPart = document.getElementById("boxKomposisiPartPS");
+  if (!boxPart || boxPart.style.display === "none") return "";
+  var hasil = [];
+  document.querySelectorAll("#tbodyPartServiceWO tr").forEach(function(tr) {
+    var chk = tr.querySelector(".chk-part-ps");
+    if (chk && chk.checked) {
+      var pn = (tr.querySelector(".inp-pn-ps").value || "").trim();
+      var nm = (tr.querySelector(".inp-nm-ps").value || "").trim();
+      var qty = (tr.querySelector(".inp-qty-ps").value || "").trim();
+      var sat = (tr.querySelector(".inp-sat-ps").value || "").trim();
+      if (pn || nm) {
+        hasil.push((pn ? "[" + pn + "] " : "") + nm + " (" + qty + " " + sat + ")");
+      }
+    }
+  });
+  return hasil.length ? ("\nPart Terpasang: " + hasil.join("; ")) : "";
 }
 
 </script>
