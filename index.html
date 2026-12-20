@@ -359,11 +359,14 @@
           <thead>
             <tr style="background:#fef3c7; color:#78350f;">
               <th style="width:36px; text-align:center; padding:6px;">Pakai</th>
+              <th style="padding:6px; text-align:left;">RN</th>
+              <th style="padding:6px; text-align:left;">PRF ERP</th>
               <th style="padding:6px; text-align:left;">Part Number</th>
               <th style="padding:6px; text-align:left;">Descriptions</th>
-              <th style="width:55px; text-align:center; padding:6px;">Qty</th>
-              <th style="width:55px; text-align:center; padding:6px;">Sat</th>
-              <th style="padding:6px; text-align:left;">Status / No. PO</th>
+              <th style="width:65px; text-align:center; padding:6px;">Total Qty</th>
+              <th style="width:55px; text-align:center; padding:6px;">UOM</th>
+              <th style="padding:6px; text-align:left;">No. PO</th>
+              <th style="padding:6px; text-align:left;">Status</th>
             </tr>
           </thead>
           <tbody id="tbodyBlOutstandingWO"></tbody>
@@ -4504,11 +4507,9 @@ function tampilkanBlOutstandingUnit(cnUnit) {
     return;
   }
 
-  // VLOOKUP internal: Kolom C (CN) -> Kolom P (REGISTER PJ) pada sheet POP
   var mapPop = cacheBlOutstanding.mapPop || {};
   var regPj = mapPop[cnCari] || "";
 
-  // Cocokkan REGISTER PJ (Kolom P POP) dengan Kolom E (NO UNIT) di BL_Outstanding
   var daftar = (cacheBlOutstanding.blList || []).filter(function(item) {
     if (regPj && item.regUnit === regPj) return true;
     if (!regPj && item.cnUnit === cnCari) return true;
@@ -4521,7 +4522,6 @@ function tampilkanBlOutstandingUnit(cnUnit) {
     return;
   }
 
-  // Urutkan agar status READY tampil paling atas
   daftar.sort(function(a, b) {
     var rA = String(a.status || "").toUpperCase().indexOf("READY") > -1 ? 0 : 1;
     var rB = String(b.status || "").toUpperCase().indexOf("READY") > -1 ? 0 : 1;
@@ -4536,7 +4536,7 @@ function tampilkanBlOutstandingUnit(cnUnit) {
   tbody.innerHTML = daftar.map(function(b) {
     var isReady = String(b.status || "").toUpperCase().indexOf("READY") > -1;
     var warnaSt = isReady ? "#15803d" : "#b45309";
-    var ketInfo = [b.status, b.noPo ? ("PO: " + b.noPo) : ""].filter(Boolean).join(" | ");
+    var ketInfo = [b.status, b.noPo ? ("PO: " + b.noPo) : "", b.rn ? ("RN: " + b.rn) : ""].filter(Boolean).join(" | ");
 
     return '<tr>' +
       '<td style="text-align:center;"><input type="checkbox" class="chk-bl-wo" onchange="salinBlTerpilihKeTextarea()" ' +
@@ -4545,11 +4545,14 @@ function tampilkanBlOutstandingUnit(cnUnit) {
         'data-qty="' + (b.qty || "1").replace(/"/g, '&quot;') + '" ' +
         'data-sat="' + (b.satuan || "PCS").replace(/"/g, '&quot;') + '" ' +
         'data-ket="' + ketInfo.replace(/"/g, '&quot;') + '"></td>' +
-      '<td style="padding:5px; font-weight:bold; color:#001f5b;">' + (b.partNumber || "-") + '</td>' +
+      '<td style="padding:5px; white-space:nowrap;">' + (b.rn || "-") + '</td>' +
+      '<td style="padding:5px; white-space:nowrap;">' + (b.prfErp || "-") + '</td>' +
+      '<td style="padding:5px; font-weight:bold; color:#001f5b; white-space:nowrap;">' + (b.partNumber || "-") + '</td>' +
       '<td style="padding:5px;">' + (b.partName || "-") + '</td>' +
-      '<td style="padding:5px; text-align:center;">' + (b.qty || "1") + '</td>' +
+      '<td style="padding:5px; text-align:center; font-weight:bold;">' + (b.qty || "1") + '</td>' +
       '<td style="padding:5px; text-align:center;">' + (b.satuan || "PCS") + '</td>' +
-      '<td style="padding:5px; font-size:11px; font-weight:bold; color:' + warnaSt + ';">' + (ketInfo || "-") + '</td>' +
+      '<td style="padding:5px; white-space:nowrap;">' + (b.noPo || "-") + '</td>' +
+      '<td style="padding:5px; font-size:11px; font-weight:bold; color:' + warnaSt + ';">' + (b.status || "-") + '</td>' +
     '</tr>';
   }).join("");
 }
