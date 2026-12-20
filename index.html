@@ -255,15 +255,15 @@
   <form id="formWO" onsubmit="kirimForm(event)">
     <div class="g3">
       <div><label>Nomor WO</label><input type="text" id="nomorWO" readonly></div>
-      <div><label>Tanggal</label><input type="date" id="tanggal" required></div>
-      <div><label>Lokasi</label><select id="lokasi" required><option value="">-- Pilih Lokasi --</option></select></div>
-      <div><label>Nomor Unit</label><select id="nomorUnit" required><option value="">-- Pilih Nomor Unit --</option></select></div>
-      <div><label>HM Unit</label><input type="text" id="hmUnit"></div>
-      <div><label>Shift</label><select id="shift"><option>Siang</option><option>Malam</option></select></div>
-      <div><label>Jam BD Unit (24 Jam)</label><input type="text" id="jamBD" oninput="formatJam(this)" placeholder="--:--" maxlength="5"></div>
-      <div><label>Jam Start Action (24 Jam)</label><input type="text" id="jamStart" oninput="formatJam(this)" placeholder="--:--" maxlength="5"></div>
-      <div><label>Jam RFU Unit (24 Jam)</label><input type="text" id="jamRFU" oninput="formatJam(this)" placeholder="--:--" maxlength="5"></div>
-      <div><label>Status Unit</label><select id="statusUnit" required><option value="">-- Pilih Status --</option><option value="RFU">RFU</option><option value="BD">BD</option></select></div>
+      <div><label>Tanggal <span style="color:red;">*</span></label><input type="date" id="tanggal" required></div>
+      <div><label>Lokasi <span style="color:red;">*</span></label><select id="lokasi" required><option value="">-- Pilih Lokasi --</option></select></div>
+      <div><label>Nomor Unit <span style="color:red;">*</span></label><select id="nomorUnit" required><option value="">-- Pilih Nomor Unit --</option></select></div>
+      <div><label>HM Unit <span style="color:red;">*</span></label><input type="text" id="hmUnit" required placeholder="Contoh: 12540"></div>
+      <div><label>Shift <span style="color:red;">*</span></label><select id="shift" required><option value="Siang">Siang</option><option value="Malam">Malam</option></select></div>
+      <div><label>Jam BD Unit (24 Jam) <span style="color:red;">*</span></label><input type="text" id="jamBD" oninput="formatJam(this)" placeholder="--:--" maxlength="5" required></div>
+      <div><label>Jam Start Action (24 Jam) <span style="color:red;">*</span></label><input type="text" id="jamStart" oninput="formatJam(this)" placeholder="--:--" maxlength="5" required></div>
+      <div><label>Jam RFU Unit (24 Jam) <span style="color:red;">*</span></label><input type="text" id="jamRFU" oninput="formatJam(this)" placeholder="--:--" maxlength="5" required></div>
+      <div><label>Status Unit <span style="color:red;">*</span></label><select id="statusUnit" required><option value="">-- Pilih Status --</option><option value="RFU">RFU</option><option value="BD">BD</option></select></div>
     </div>
     <div class="sec">Man Power</div>
     <div class="g2" style="margin-top: 8px;">
@@ -1514,96 +1514,135 @@ function kirimForm(e) {
   var btn = document.getElementById('btnSubmit');
   if (btn && btn.disabled) return;
 
-    if (!adaCoretan) {
-      tampilkanModal('Perhatian', 'Harap isi tanda tangan terlebih dahulu sebelum menyimpan!', true);
-      return;
-    }
-    var valTanggal = document.getElementById('tanggal').value;
-    if (valTanggal > setBatasTanggalHariIni()) {
-      tampilkanModal('Tanggal Tidak Valid', 'Tanggal Work Order tidak boleh melebihi hari ini.', true);
-      return;
-    }
+  var valTanggal = (document.getElementById('tanggal').value || '').trim();
+  var valLokasi  = (document.getElementById('lokasi').value || '').trim();
+  var valUnit    = (document.getElementById('nomorUnit').value || '').trim();
+  var valHM      = (document.getElementById('hmUnit').value || '').trim();
+  var shift      = (document.getElementById('shift').value || '').trim();
+  var valBD      = (document.getElementById('jamBD').value || '').trim();
+  var valStart   = (document.getElementById('jamStart').value || '').trim();
+  var valRFU     = (document.getElementById('jamRFU').value || '').trim();
+  var valStatus  = (document.getElementById('statusUnit').value || '').trim();
+  var valTypeBD  = (document.getElementById('typeBreakdown').value || '').trim();
+  var valAction  = (document.getElementById('actionType').value || '').trim();
+  var compRadio  = document.querySelector('#compList input[name="component"]:checked');
+  var valComp    = compRadio ? compRadio.value.trim() : '';
+  var valProblem = (document.getElementById('problemUnit').value || '').trim();
+  var valDetail  = (document.getElementById('detailAction').value || '').trim();
 
-    var valBD = document.getElementById('jamBD').value.trim();
-    var valStart = document.getElementById('jamStart').value.trim();
-    var valRFU = document.getElementById('jamRFU').value.trim();
-    var shift = document.getElementById('shift').value;
+  // 1. Cek kelengkapan seluruh kolom wajib
+  var kolomKosong = [];
+  if (!valTanggal) kolomKosong.push("Tanggal");
+  if (!valLokasi)  kolomKosong.push("Lokasi");
+  if (!valUnit)    kolomKosong.push("Nomor Unit");
+  if (!valHM)      kolomKosong.push("HM Unit");
+  if (!shift)      kolomKosong.push("Shift");
+  if (!valBD)      kolomKosong.push("Jam BD Unit");
+  if (!valStart)   kolomKosong.push("Jam Start Action");
+  if (!valRFU)     kolomKosong.push("Jam RFU Unit");
+  if (!valStatus)  kolomKosong.push("Status Unit");
+  if (!valTypeBD)  kolomKosong.push("Type Breakdown");
+  if (!valAction)  kolomKosong.push("Action");
+  if (!valComp)    kolomKosong.push("Component");
+  if (!valProblem) kolomKosong.push("Problem Unit");
+  if (!valDetail)  kolomKosong.push("Detail Action");
 
-    var mBD = keMenit(valBD), mStart = keMenit(valStart), mRFU = keMenit(valRFU);
-    if (mBD === false || mStart === false || mRFU === false) {
-      tampilkanModal('Format Jam Salah', 'Gunakan format 24 jam yang valid (00:00 sampai 23:59), contoh: 08:30.', true);
-      return;
-    }
+  if (kolomKosong.length > 0) {
+    tampilkanModal('Data Belum Lengkap', 'Harap lengkapi kolom wajib berikut:\n• ' + kolomKosong.join('\n• '), true);
+    return;
+  }
 
-    // 1. Pastikan ketiga jam wajib diisi (tidak boleh kosong)
-if (mBD === null || mStart === null || mRFU === null) {
-  tampilkanModal('Data Belum Lengkap', 'Jam BD Unit, Jam Start Action, dan Jam RFU Unit wajib diisi semua.', true);
-  return;
-}
+  // 2. Cek batas tanggal tidak melebihi hari ini
+  if (valTanggal > setBatasTanggalHariIni()) {
+    tampilkanModal('Tanggal Tidak Valid', 'Tanggal Work Order tidak boleh melebihi hari ini.', true);
+    return;
+  }
 
-// 2. Penyesuaian khusus Shift Malam (hanya jika lewat tengah malam 00:00, selisih > 12 jam / 720 menit)
-if (shift === 'Malam') {
-  if (mStart < mBD && (mBD - mStart) > 720) mStart += 1440;
-  if (mRFU < mStart && (mStart - mRFU) > 720) mRFU += 1440;
-  else if (mStart >= 1440 && mRFU < 720) mRFU += 1440;
-}
+  // 3. Validasi format & urutan jam
+  var mBD = keMenit(valBD), mStart = keMenit(valStart), mRFU = keMenit(valRFU);
+  if (mBD === false || mStart === false || mRFU === false) {
+    tampilkanModal('Format Jam Salah', 'Gunakan format 24 jam yang valid (00:00 sampai 23:59), contoh: 08:30.', true);
+    return;
+  }
+  if (mBD === null || mStart === null || mRFU === null) {
+    tampilkanModal('Data Belum Lengkap', 'Jam BD Unit, Jam Start Action, dan Jam RFU Unit wajib diisi semua.', true);
+    return;
+  }
 
-// 3. Cek urutan waktu: Jam BD <= Jam Start <= Jam RFU
-if (mStart < mBD) {
-  tampilkanModal('Urutan Jam Salah', 'Jam Start Action tidak boleh lebih awal dari Jam BD Unit.', true);
-  return;
-}
-if (mRFU < mStart) {
-  tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam Start Action.', true);
-  return;
-}
-if (mRFU < mBD) {
-  tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam BD Unit.', true);
-  return;
-}
-    var compRadio = document.querySelector('#compList input[name="component"]:checked');
-    var dataWO = {
-      id: Date.now(),
-      nomorWO: document.getElementById('nomorWO').value,
-      tanggal: valTanggal,
-      lokasi: document.getElementById('lokasi').value,
-      nomorUnit: document.getElementById('nomorUnit').value,
-      hmUnit: document.getElementById('hmUnit').value,
-      statusUnit: document.getElementById('statusUnit').value,
-      shift: shift,
-      jamBD: valBD,
-      jamStart: valStart,
-      jamRFU: valRFU,
-      manPower: [1, 2, 3, 4, 5].map(function(i) {
-        var n = document.getElementById('mp' + i).value.trim();
-        return n ? i + '. ' + n : '';
-      }).filter(Boolean).join('; '),
-      typeBreakdown: document.getElementById('typeBreakdown').value,
-      actionType: document.getElementById('actionType').value,
-      component: compRadio ? compRadio.value : '',
-      problemUnit: document.getElementById('problemUnit').value,
-      detailAction: document.getElementById('detailAction').value,
-      partReplacement: document.getElementById('partReplacement').value,
-      planBacklog: document.getElementById('planBacklog').value,
-      nama1: document.getElementById('nama1').value,
-      jabatan1: document.getElementById('jabatan1').value,
-      ttd1: pad.toDataURL('image/png'),
-      nama2: '',
-      jabatan2: '',
-      ttd2: '',
-      statusApproval: 'PENDING',
-      fotoList: daftarFotoWO
-    };
+  if (shift === 'Malam') {
+    if (mStart < mBD && (mBD - mStart) > 720) mStart += 1440;
+    if (mRFU < mStart && (mStart - mRFU) > 720) mRFU += 1440;
+    else if (mStart >= 1440 && mRFU < 720) mRFU += 1440;
+  }
+
+  if (mStart < mBD) {
+    tampilkanModal('Urutan Jam Salah', 'Jam Start Action tidak boleh lebih awal dari Jam BD Unit.', true);
+    return;
+  }
+  if (mRFU < mStart) {
+    tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam Start Action.', true);
+    return;
+  }
+  if (mRFU < mBD) {
+    tampilkanModal('Urutan Jam Salah', 'Jam RFU Unit tidak boleh lebih awal dari Jam BD Unit.', true);
+    return;
+  }
+
+  // 4. Wajib lampirkan minimal 1 foto dokumentasi pekerjaan
+  if (!Array.isArray(daftarFotoWO) || daftarFotoWO.length < 1) {
+    tampilkanModal('Foto Dokumentasi Wajib', 'Harap lampirkan minimal 1 foto dokumentasi pekerjaan sebelum menyimpan!', true);
+    return;
+  }
+
+  // 5. Wajib isi tanda tangan (kecuali saat mode edit WO yang sudah punya TTD)
+  var isModeEdit = (typeof ID_WO_SEDANG_EDIT !== "undefined" && ID_WO_SEDANG_EDIT !== null);
+  if (!adaCoretan && !isModeEdit) {
+    tampilkanModal('Tanda Tangan Wajib', 'Harap isi tanda tangan terlebih dahulu sebelum menyimpan!', true);
+    return;
+  }
+
+  var dataWO = {
+    id: Date.now(),
+    nomorWO: document.getElementById('nomorWO').value,
+    tanggal: valTanggal,
+    lokasi: valLokasi,
+    nomorUnit: valUnit,
+    hmUnit: valHM,
+    statusUnit: valStatus,
+    shift: shift,
+    jamBD: valBD,
+    jamStart: valStart,
+    jamRFU: valRFU,
+    manPower: [1, 2, 3, 4, 5].map(function(i) {
+      var n = document.getElementById('mp' + i).value.trim();
+      return n ? i + '. ' + n : '';
+    }).filter(Boolean).join('; '),
+    typeBreakdown: valTypeBD,
+    actionType: valAction,
+    component: valComp,
+    problemUnit: valProblem,
+    detailAction: valDetail,
+    partReplacement: document.getElementById('partReplacement').value,
+    planBacklog: document.getElementById('planBacklog').value,
+    nama1: document.getElementById('nama1').value,
+    jabatan1: document.getElementById('jabatan1').value,
+    ttd1: pad.toDataURL('image/png'),
+    nama2: '',
+    jabatan2: '',
+    ttd2: '',
+    statusApproval: 'PENDING',
+    fotoList: daftarFotoWO
+  };
 
   try {
     var list = ambilSemuaWO();
-    if (typeof ID_WO_SEDANG_EDIT !== "undefined" && ID_WO_SEDANG_EDIT !== null) {
+    if (isModeEdit) {
       var idxEdit = list.findIndex(function(item) { return String(item.id) === String(ID_WO_SEDANG_EDIT); });
       if (idxEdit !== -1) {
         dataWO.id = list[idxEdit].id;
         dataWO.nomorWO = list[idxEdit].nomorWO;
         dataWO.sudahSyncGS = false;
-        dataWO.ttd1 = list[idxEdit].ttd1;
+        dataWO.ttd1 = adaCoretan ? pad.toDataURL('image/png') : list[idxEdit].ttd1;
         list[idxEdit] = dataWO;
       } else {
         list.unshift(dataWO);
@@ -1622,10 +1661,10 @@ if (mRFU < mBD) {
     generateNomorWOOffline();
     if (typeof isiPengesahanLogin === "function") isiPengesahanLogin();
   } catch (err) {
-      tampilkanModal('Memori Penuh', 'Penyimpanan browser penuh. Hapus riwayat lama atau kurangi ukuran foto.', true);
-    }
+    tampilkanModal('Memori Penuh', 'Penyimpanan browser penuh. Hapus riwayat lama atau kurangi ukuran foto.', true);
   }
-
+}
+  
   var daftarFotoWO = [];
 
   function prosesPilihFoto(input) {
