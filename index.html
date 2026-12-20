@@ -4199,35 +4199,6 @@ function kirimScheduleOpenTerpilih() {
 
   var url = SERVICE_WEB_APP_URL + "?action=schedulePlanOpen" +
             "&tanggalPlan=" + encodeURIComponent(tgl) +
-function kirimScheduleOpenTerpilih() {
-  if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk menyimpan jadwal.");
-  var tgl = document.getElementById("svcPlanTgl").value;
-  if (!tgl) return alert("Harap isi Tanggal Next Schedule terlebih dahulu!");
-
-  var terpilih = Array.from(document.querySelectorAll(".chk-svc-open:checked"));
-  if (!terpilih.length) return alert("Centang minimal 1 unit berstatus Open yang akan dijadwalkan!");
-
-  var pairs = terpilih.map(function(cb) {
-    var rowSheet = cb.value;
-    var existingWO = cb.getAttribute("data-wo");
-    var noWO = existingWO || generateNomorWOOffline();
-    return rowSheet + "|" + noWO;
-  });
-
-  document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px;">⏳ Menyimpan jadwal tanggal & Auto Create WO untuk ' + pairs.length + ' unit...</td></tr>';
-
-  window.cbSimpanScheduleOpen = function(res) {
-    if (res && res.status === "ok") {
-      alert("✅ Berhasil menjadwalkan " + res.updated + " unit!\nTanggal Plan & Nomor WO Auto sudah tercatat dan siap dipilih mekanik di Form Report WO.");
-      muatDataServiceTCM();
-    } else {
-      alert("Gagal menyimpan jadwal: " + (res ? res.message : "Error"));
-      muatDataServiceTCM();
-    }
-  };
-
-  var url = SERVICE_WEB_APP_URL + "?action=schedulePlanOpen" +
-            "&tanggalPlan=" + encodeURIComponent(tgl) +
             "&items=" + encodeURIComponent(pairs.join(",")) +
             "&callback=cbSimpanScheduleOpen&t=" + Date.now();
 
