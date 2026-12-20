@@ -4207,7 +4207,6 @@ function isiDropdownPlanMekanik() {
   });
   sel.innerHTML = opt;
 }
-
 function terapkanPlanServiceKeWO(val) {
   if (!val) {
     generateNomorWOOffline();
@@ -4219,7 +4218,21 @@ function terapkanPlanServiceKeWO(val) {
   if (!plan) return;
 
   if (plan.nomorWO) document.getElementById("nomorWO").value = plan.nomorWO;
+  if (plan.lokasi) document.getElementById("lokasi").value = plan.lokasi;
+  if (plan.unit) document.getElementById("nomorUnit").value = plan.unit;
+  if (plan.planHM) document.getElementById("hmUnit").value = plan.planHM;
 
+  var selType = document.getElementById("typeBreakdown");
+  if (selType) selType.value = "SCM";
+  var selAct = document.getElementById("actionType");
+  if (selAct) selAct.value = "Service";
+
+  var radMaint = document.querySelector('#compList input[value="Maintenance"]');
+  if (radMaint) radMaint.checked = true;
+
+  document.getElementById("problemUnit").value = "Periodic Service " + plan.typePS + (plan.planHM ? " (Plan HM: " + plan.planHM + ")" : "");
+  document.getElementById("detailAction").value = "Pelaksanaan " + plan.typePS + " unit " + plan.unit;
+}
 </script>
 </body>
 </html>
