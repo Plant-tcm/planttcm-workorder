@@ -4039,6 +4039,8 @@ function muatDataServiceTCM() {
       renderTabelSvcPlan();
       renderTabelSvcHist();
       isiDropdownPlanMekanik();
+    } else {
+      document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat: ' + (res ? res.message : "Cek deployment Apps Script Service TCM") + '</td></tr>';
     }
   };
   var sc = document.createElement("script");
