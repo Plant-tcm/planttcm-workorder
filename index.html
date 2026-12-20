@@ -4332,32 +4332,48 @@ function terapkanPlanServiceKeWO(val) {
 
   // Tampilkan komposisi spare part dari tab FC PS sesuai Unit & Type PS
   if (typeof tampilkanKomposisiPartPS === "function") {
-    tampilkanKomposisiPartPS(plan.unit, plan.typePS);
+    tampilkanKomposisiPartPS(plan.unit, plan.typePS, plan.egi);
   }
 }
-function tampilkanKomposisiPartPS(unit, typePS) {
+function tampilkanKomposisiPartPS(unit, typePS, egi) {
   var boxPart = document.getElementById("boxKomposisiPartPS");
   var tbody = document.getElementById("tbodyPartServiceWO");
   if (!boxPart || !tbody) return;
 
   var uCari = String(unit || "").trim().toUpperCase();
-  var psCari = String(typePS || "").trim().toUpperCase().replace(/\s+/g, "");
+  var psCari = String(typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  var egiCari = String(egi || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-  var daftar = (cacheDataServiceTCM.fcParts || []).filter(function(item) {
+  var allParts = cacheDataServiceTCM.fcParts || [];
+
+  // 1. Cocokkan persis berdasarkan UNIT + PS TYPE
+  var daftar = allParts.filter(function(item) {
     var uItem = String(item.unit || "").trim().toUpperCase();
-    var psItem = String(item.typePS || "").trim().toUpperCase().replace(/\s+/g, "");
-    return uItem === uCari && (!psCari || psItem === psCari);
+    var psItem = String(item.typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return uItem && uItem === uCari && (!psCari || psItem === psCari);
   });
 
-  if (!daftar.length) {
-    daftar = (cacheDataServiceTCM.fcParts || []).filter(function(item) {
-      return String(item.unit || "").trim().toUpperCase() === uCari;
+  // 2. Cadangan: cocokkan berdasarkan EGI + PS TYPE (dari FC PS atau MASTER PART PS)
+  if (!daftar.length && egiCari) {
+    daftar = allParts.filter(function(item) {
+      var egiItem = String(item.egi || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      var psItem = String(item.typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      return egiItem && (egiItem === egiCari || egiItem.indexOf(egiCari) > -1 || egiCari.indexOf(egiItem) > -1) && (!psCari || psItem === psCari);
     });
   }
 
+  // Hapus duplikat Part Number + Part Name
+  var seen = {};
+  daftar = daftar.filter(function(pt) {
+    var key = (pt.partNumber + "|" + pt.partName).toUpperCase();
+    if (seen[key]) return false;
+    seen[key] = true;
+    return true;
+  });
+
   boxPart.style.display = "block";
   if (!daftar.length) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:8px; color:#64748b;">Belum ada daftar paket part di tab FC PS untuk unit ' + uCari + '. Klik <b>➕ Tambah Part</b> untuk input manual.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:8px; color:#64748b;">Belum ada daftar part di FC PS / MASTER PART PS untuk ' + uCari + ' (' + typePS + '). Klik <b>➕ Tambah Part</b> untuk isi manual.</td></tr>';
     return;
   }
 
