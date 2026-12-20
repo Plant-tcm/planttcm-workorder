@@ -4033,7 +4033,7 @@ function muatDataServiceTCM() {
       renderTabelSvcHist();
       isiDropdownPlanMekanik();
     } else {
-      document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat: ' + (res ? res.message : "Cek deployment Apps Script Service TCM") + '</td></tr>';
+      document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat: ' + (res ? res.message : "Error") + '</td></tr>';
     }
   };
   var sc = document.createElement("script");
@@ -4079,6 +4079,66 @@ function renderTabelSvcPlan() {
       '<td>' + (p.deviasi || "-") + '</td>' +
       '<td style="white-space:nowrap;">' + woBadge + '</td>' +
       '<td style="text-align:center;"><span style="background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:12px; font-weight:bold;">Open</span></td>' +
+    '</tr>';
+  }).join("");
+}
+
+function renderTabelSvcHist() {
+  var tbody = document.getElementById("tbodySvcHist");
+  if (!tbody) return;
+  var q = (document.getElementById("cariSvcHist") ? document.getElementById("cariSvcHist").value : "").toLowerCase().trim();
+
+  var list = (cacheDataServiceTCM.historical || []).filter(function(r) {
+    var st = String(r[12] || "").trim().toLowerCase();
+    if (st !== "close") return false;
+    return !q || r.slice(0, 25).join(" ").toLowerCase().indexOf(q) > -1;
+  });
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="26" style="text-align:center; padding:20px; color:#64748b;">Belum ada data Historical Service dengan status Close.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(function(r, idx) {
+    var fotos = [];
+    for (var f = 25; f <= 45; f++) {
+      if (r[f] && String(r[f]).indexOf("http") === 0) {
+        var uImg = rapikanUrlGambar(r[f]);
+        fotos.push('<img src="' + uImg + '" onclick="lihatFotoBesar(this.src)" style="width:40px; height:40px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">');
+      }
+    }
+    var fotoHtml = fotos.length ? ('<div style="display:flex; gap:4px; flex-wrap:wrap;">' + fotos.join("") + '</div>') : "-";
+
+    var comp = String(r[17] || "-").trim();
+    var warnaComp = comp.toLowerCase() === "comply" ? "#15803d" : (comp.toLowerCase().indexOf("not") > -1 ? "#dc2626" : "#334155");
+
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td>' + (r[1] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[2] || "-") + '</td>' +
+      '<td style="font-weight:bold; color:#001f5b;">' + (r[3] || "-") + '</td>' +
+      '<td>' + (r[4] || "-") + '</td>' +
+      '<td>' + (r[5] || "-") + '</td>' +
+      '<td>' + (r[6] || "-") + '</td>' +
+      '<td>' + (r[7] || "-") + '</td>' +
+      '<td>' + (r[8] || "-") + '</td>' +
+      '<td style="font-weight:bold;">' + (r[9] || "-") + '</td>' +
+      '<td>' + (r[10] || "-") + '</td>' +
+      '<td>' + (r[11] || "-") + '</td>' +
+      '<td style="text-align:center;"><span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:12px; font-weight:bold;">Close</span></td>' +
+      '<td>' + (r[13] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[14] || "-") + '</td>' +
+      '<td>' + (r[15] || "-") + '</td>' +
+      '<td>' + (r[16] || "-") + '</td>' +
+      '<td style="font-weight:bold; color:' + warnaComp + ';">' + comp + '</td>' +
+      '<td>' + (r[18] || "-") + '</td>' +
+      '<td>' + (r[19] || "-") + '</td>' +
+      '<td>' + (r[20] || "-") + '</td>' +
+      '<td>' + (r[21] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[22] || "-") + '</td>' +
+      '<td>' + (r[23] || "-") + '</td>' +
+      '<td>' + (r[24] || "-") + '</td>' +
+      '<td>' + fotoHtml + '</td>' +
     '</tr>';
   }).join("");
 }
