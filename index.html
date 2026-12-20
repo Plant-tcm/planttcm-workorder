@@ -272,7 +272,7 @@
       <div><label>Nomor WO</label><input type="text" id="nomorWO" readonly></div>
       <div><label>Tanggal <span style="color:red;">*</span></label><input type="date" id="tanggal" required></div>
       <div><label>Lokasi <span style="color:red;">*</span></label><select id="lokasi" required><option value="">-- Pilih Lokasi --</option></select></div>
-      <div><label>Nomor Unit <span style="color:red;">*</span></label><select id="nomorUnit" required><option value="">-- Pilih Nomor Unit --</option></select></div>
+      <div><label>Nomor Unit <span style="color:red;">*</span></label><select id="nomorUnit" onchange="tampilkanBlOutstandingUnit(this.value)" required><option value="">-- Pilih Nomor Unit --</option></select></div>
       <div><label>HM Unit <span style="color:red;">*</span></label><input type="text" id="hmUnit" required placeholder="Contoh: 12540"></div>
       <div><label>Shift <span style="color:red;">*</span></label><select id="shift" required><option value="Siang">Siang</option><option value="Malam">Malam</option></select></div>
       <div><label>Jam BD Unit (24 Jam) <span style="color:red;">*</span></label><input type="text" id="jamBD" oninput="formatJam(this)" placeholder="--:--" maxlength="5" required></div>
@@ -348,6 +348,28 @@
     <textarea id="partReplacement" rows="2" placeholder="Nama Part | Part Number | Qty | Satuan | Ket"></textarea>
     <div class="sec">Plan Backlog Next Progress</div>
     <textarea id="planBacklog" rows="2" placeholder="Nama Part | Part Number | Qty | Satuan | Ket"></textarea>
+    <!-- BOX OUTSTANDING BACKLOG UNIT (OTOMATIS MUNCUL SAAT UNIT DIPILIH & PUNYA BL OUTSTANDING) -->
+    <div id="boxBlOutstandingWO" style="display:none; margin-top:10px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <span id="judulBlOutstandingUnit" style="font-weight:bold; color:#92400e; font-size:12px;">📦 Daftar Outstanding Backlog Unit (Centang jika Terpasang):</span>
+        <button type="button" onclick="muatDataBlOutstanding(true)" style="width:auto !important; margin:0; padding:3px 9px; background:#d97706; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">🔄 Refresh BL</button>
+      </div>
+      <div style="overflow-x:auto; background:#fff; border-radius:6px; border:1px solid #fde68a;">
+        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <thead>
+            <tr style="background:#fef3c7; color:#78350f;">
+              <th style="width:36px; text-align:center; padding:6px;">Pakai</th>
+              <th style="padding:6px; text-align:left;">Part Number</th>
+              <th style="padding:6px; text-align:left;">Descriptions</th>
+              <th style="width:55px; text-align:center; padding:6px;">Qty</th>
+              <th style="width:55px; text-align:center; padding:6px;">Sat</th>
+              <th style="padding:6px; text-align:left;">Status / No. PO</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBlOutstandingWO"></tbody>
+        </table>
+      </div>
+    </div>
 
     <div style="margin-top: 18px;">
       <div style="background: #f1f3f5; border-left: 4px solid #0d2c54; padding: 8px 12px; font-weight: bold; color: #0d2c54; margin-bottom: 10px;">Dokumentasi Foto Pekerjaan</div>
@@ -970,6 +992,7 @@ function sinkronDataDariSheet(manual) {
   // Ikut tarik & simpan jadwal Plan Service + Komposisi Part FC PS ke memori offline
   if (typeof muatJadwalServiceUntukMekanik === "function") {
     muatJadwalServiceUntukMekanik(false);
+  if (typeof muatDataBlOutstanding === "function") muatDataBlOutstanding(false);
   }
   // ... (biarkan sisa kode sinkronDataDariSheet Anda seperti biasa) ...
   if (!WEB_APP_URL || !WEB_APP_URL.startsWith("http")) {
@@ -1504,6 +1527,8 @@ function bukaFormReport() {
   document.getElementById("pageReport").style.display = "block";
   generateNomorWOOffline();
   isiPengesahanLogin();
+  if (typeof muatDataBlOutstanding === "function") muatDataBlOutstanding(false);
+if (document.getElementById('boxBlOutstandingWO')) document.getElementById('boxBlOutstandingWO').style.display = 'none';
 }
 
 function isiPengesahanLogin() {
@@ -1827,6 +1852,8 @@ function kirimForm(e) {
     document.getElementById('previewFotoContainer').innerHTML = '';
     generateNomorWOOffline();
     if (typeof isiPengesahanLogin === "function") isiPengesahanLogin();
+      if (document.getElementById('boxKomposisiPartPS')) document.getElementById('boxKomposisiPartPS').style.display = 'none';
+      if (document.getElementById('boxBlOutstandingWO')) document.getElementById('boxBlOutstandingWO').style.display = 'none';
   } catch (err) {
     tampilkanModal('Memori Penuh', 'Penyimpanan browser penuh. Hapus riwayat lama atau kurangi ukuran foto.', true);
   }
@@ -4313,6 +4340,7 @@ function terapkanPlanServiceKeWO(val) {
   if (plan.nomorWO) document.getElementById("nomorWO").value = plan.nomorWO;
   if (plan.lokasi) document.getElementById("lokasi").value = plan.lokasi;
   if (plan.unit) document.getElementById("nomorUnit").value = plan.unit;
+  if (typeof tampilkanBlOutstandingUnit === "function") tampilkanBlOutstandingUnit(plan.unit);
 
   // 1. Kosongkan HM Unit agar mekanik menginput HM aktual di lapangan
   document.getElementById("hmUnit").value = "";
@@ -4427,6 +4455,126 @@ function ambilRingkasanPartServiceTerpilih() {
     }
   });
   return hasil.length ? ("\nPart Terpasang: " + hasil.join("; ")) : "";
+}
+// =========================================================================
+// INTEGRASI VLOOKUP POP (KOLOM C -> KOLOM P) & BL_OUTSTANDING KE FORM WO
+// =========================================================================
+var cacheBlOutstanding = JSON.parse(localStorage.getItem("CACHE_BL_OUTSTANDING") || '{"mapPop":{},"blList":[]}');
+
+function muatDataBlOutstanding(notif) {
+  try {
+    var raw = localStorage.getItem("CACHE_BL_OUTSTANDING");
+    if (raw) cacheBlOutstanding = JSON.parse(raw);
+  } catch (e) {}
+
+  var unitAktif = document.getElementById("nomorUnit") ? document.getElementById("nomorUnit").value : "";
+  if (unitAktif) tampilkanBlOutstandingUnit(unitAktif);
+
+  if (!navigator.onLine) {
+    if (notif) alert("Mode Offline: Menampilkan data BL Outstanding dari memori lokal.");
+    return;
+  }
+
+  window.cbTerimaBlOutstanding = function(res) {
+    if (res && res.status === "ok") {
+      cacheBlOutstanding = {
+        mapPop: res.mapPop || {},
+        blList: res.blList || []
+      };
+      localStorage.setItem("CACHE_BL_OUTSTANDING", JSON.stringify(cacheBlOutstanding));
+      var uNow = document.getElementById("nomorUnit") ? document.getElementById("nomorUnit").value : "";
+      if (uNow) tampilkanBlOutstandingUnit(uNow);
+      if (notif) alert("✅ Data POP & BL Outstanding berhasil diperbarui!");
+    }
+  };
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=getBlOutstanding&callback=cbTerimaBlOutstanding&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+function tampilkanBlOutstandingUnit(cnUnit) {
+  var box = document.getElementById("boxBlOutstandingWO");
+  var tbody = document.getElementById("tbodyBlOutstandingWO");
+  var judul = document.getElementById("judulBlOutstandingUnit");
+  if (!box || !tbody) return;
+
+  var cnCari = String(cnUnit || "").trim().toUpperCase();
+  if (!cnCari) {
+    box.style.display = "none";
+    return;
+  }
+
+  // VLOOKUP internal: Kolom C (CN) -> Kolom P (REGISTER PJ) pada sheet POP
+  var mapPop = cacheBlOutstanding.mapPop || {};
+  var regPj = mapPop[cnCari] || "";
+
+  // Cocokkan REGISTER PJ (Kolom P POP) dengan Kolom E (NO UNIT) di BL_Outstanding
+  var daftar = (cacheBlOutstanding.blList || []).filter(function(item) {
+    if (regPj && item.regUnit === regPj) return true;
+    if (!regPj && item.cnUnit === cnCari) return true;
+    return false;
+  });
+
+  if (!daftar.length) {
+    box.style.display = "none";
+    tbody.innerHTML = "";
+    return;
+  }
+
+  // Urutkan agar status READY tampil paling atas
+  daftar.sort(function(a, b) {
+    var rA = String(a.status || "").toUpperCase().indexOf("READY") > -1 ? 0 : 1;
+    var rB = String(b.status || "").toUpperCase().indexOf("READY") > -1 ? 0 : 1;
+    return rA - rB;
+  });
+
+  if (judul) {
+    judul.textContent = "📦 Outstanding Backlog Unit " + cnCari + (regPj ? " (" + regPj + ")" : "") + " — Centang yang Dipasang:";
+  }
+
+  box.style.display = "block";
+  tbody.innerHTML = daftar.map(function(b) {
+    var isReady = String(b.status || "").toUpperCase().indexOf("READY") > -1;
+    var warnaSt = isReady ? "#15803d" : "#b45309";
+    var ketInfo = [b.status, b.noPo ? ("PO: " + b.noPo) : ""].filter(Boolean).join(" | ");
+
+    return '<tr>' +
+      '<td style="text-align:center;"><input type="checkbox" class="chk-bl-wo" onchange="salinBlTerpilihKeTextarea()" ' +
+        'data-pn="' + (b.partNumber || "").replace(/"/g, '&quot;') + '" ' +
+        'data-nm="' + (b.partName || "").replace(/"/g, '&quot;') + '" ' +
+        'data-qty="' + (b.qty || "1").replace(/"/g, '&quot;') + '" ' +
+        'data-sat="' + (b.satuan || "PCS").replace(/"/g, '&quot;') + '" ' +
+        'data-ket="' + ketInfo.replace(/"/g, '&quot;') + '"></td>' +
+      '<td style="padding:5px; font-weight:bold; color:#001f5b;">' + (b.partNumber || "-") + '</td>' +
+      '<td style="padding:5px;">' + (b.partName || "-") + '</td>' +
+      '<td style="padding:5px; text-align:center;">' + (b.qty || "1") + '</td>' +
+      '<td style="padding:5px; text-align:center;">' + (b.satuan || "PCS") + '</td>' +
+      '<td style="padding:5px; font-size:11px; font-weight:bold; color:' + warnaSt + ';">' + (ketInfo || "-") + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function salinBlTerpilihKeTextarea() {
+  var ta = document.getElementById("partReplacement");
+  if (!ta) return;
+
+  // Pertahankan baris manual yang diketik mekanik sendiri
+  var barisManual = ta.value.split("\n").filter(function(line) {
+    var l = line.trim();
+    return l !== "" && l.indexOf("[BL]") === -1;
+  });
+
+  var barisCentang = [];
+  document.querySelectorAll(".chk-bl-wo:checked").forEach(function(chk) {
+    var nm  = chk.getAttribute("data-nm") || "-";
+    var pn  = chk.getAttribute("data-pn") || "-";
+    var qty = chk.getAttribute("data-qty") || "1";
+    var sat = chk.getAttribute("data-sat") || "PCS";
+    var ket = chk.getAttribute("data-ket") || "Installed";
+    barisCentang.push(nm + " | " + pn + " | " + qty + " | " + sat + " | [BL] " + ket);
+  });
+
+  ta.value = barisCentang.concat(barisManual).join("\n");
 }
 
 </script>
