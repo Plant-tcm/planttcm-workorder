@@ -963,9 +963,15 @@
   });
 function sinkronDataDariSheet(manual) {
   if (!navigator.onLine) {
-    if (manual) alert("Perangkat sedang OFFLINE. Sambungkan ke internet untuk menarik data terbaru dari Google Sheets.");
+    if (manual) tampilkanModal('Mode Offline', 'Tidak ada koneksi internet. Menampilkan data dari penyimpanan lokal.', true);
     return;
   }
+
+  // Ikut tarik & simpan jadwal Plan Service + Komposisi Part FC PS ke memori offline
+  if (typeof muatJadwalServiceUntukMekanik === "function") {
+    muatJadwalServiceUntukMekanik(false);
+  }
+  // ... (biarkan sisa kode sinkronDataDariSheet Anda seperti biasa) ...
   if (!WEB_APP_URL || !WEB_APP_URL.startsWith("http")) {
     if (manual) alert("URL Web App Apps Script belum diisi pada variabel WEB_APP_URL di kode HTML!");
     return;
@@ -4234,14 +4240,32 @@ function kirimScheduleOpenTerpilih() {
 }
 
 function muatJadwalServiceUntukMekanik(notif) {
+  // 1. Selalu muat ulang dari localStorage agar 100% jalan saat OFFLINE
+  try {
+    var rawCache = localStorage.getItem("CACHE_SERVICE_TCM");
+    if (rawCache) {
+      cacheDataServiceTCM = JSON.parse(rawCache);
+    }
+  } catch (e) {}
+
   isiDropdownPlanMekanik();
-  if (!navigator.onLine) return;
+
+  if (!navigator.onLine) {
+    if (notif) alert("Mode Offline: Menampilkan jadwal Plan Service & paket part dari memori lokal.");
+    return;
+  }
+
+  // 2. Jika Online, perbarui cache lokal dari server Service TCM
   window.cbPlanMech = function(res) {
     if (res && res.status === "ok") {
-      cacheDataServiceTCM = { openList: res.openList || res.plan || [], historical: res.historical || [] };
+      cacheDataServiceTCM = {
+        openList: res.openList || res.plan || [],
+        historical: res.historical || [],
+        fcParts: res.fcParts || []
+      };
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
       isiDropdownPlanMekanik();
-      if (notif) alert("✅ Daftar jadwal Plan Service berhasil diperbarui!");
+      if (notif) alert("✅ Jadwal Plan Service & Komposisi Part berhasil disimpan ke memori offline!");
     }
   };
   var sc = document.createElement("script");
@@ -4252,6 +4276,14 @@ function muatJadwalServiceUntukMekanik(notif) {
 function isiDropdownPlanMekanik() {
   var sel = document.getElementById("selPlanServiceMekanik");
   if (!sel) return;
+
+  // Pastikan membaca dari cache memori lokal jika variabel di RAM kosong
+  if ((!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) && localStorage.getItem("CACHE_SERVICE_TCM")) {
+    try {
+      cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM"));
+    } catch (e) {}
+  }
+
   var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
   var mapSudah = {};
   semuaWO.forEach(function(w) { mapSudah[String(w.nomorWO || "").trim()] = true; });
@@ -4264,6 +4296,7 @@ function isiDropdownPlanMekanik() {
   });
   sel.innerHTML = opt;
 }
+
 
 function terapkanPlanServiceKeWO(val) {
   var boxPart = document.getElementById("boxKomposisiPartPS");
