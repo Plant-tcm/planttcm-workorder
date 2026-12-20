@@ -4330,11 +4330,18 @@ function terapkanPlanServiceKeWO(val) {
   document.getElementById("problemUnit").value = "Periodic Service " + plan.typePS + (plan.planHM ? " (Plan HM: " + plan.planHM + ")" : "");
   document.getElementById("detailAction").value = "Pelaksanaan " + plan.typePS + " unit " + plan.unit;
 
-  // Tampilkan komposisi spare part dari tab FC PS sesuai Unit & Type PS
-  if (typeof tampilkanKomposisiPartPS === "function") {
-    tampilkanKomposisiPartPS(plan.unit, plan.typePS, plan.egi);
+  // Cari EGI dari data plan atau dari Master POP jika kosong
+  var egiUnit = plan.egi || "";
+  if (!egiUnit && typeof masterDataPOP !== "undefined" && Array.isArray(masterDataPOP.unitList)) {
+    var uMatch = masterDataPOP.unitList.find(function(u) {
+      return String(u.unit || "").trim().toUpperCase() === String(plan.unit || "").trim().toUpperCase();
+    });
+    if (uMatch && uMatch.egi) egiUnit = uMatch.egi;
   }
+
+  tampilkanKomposisiPartPS(plan.unit, plan.typePS, egiUnit);
 }
+
 function tampilkanKomposisiPartPS(unit, typePS, egi) {
   var boxPart = document.getElementById("boxKomposisiPartPS");
   var tbody = document.getElementById("tbodyPartServiceWO");
@@ -4346,7 +4353,7 @@ function tampilkanKomposisiPartPS(unit, typePS, egi) {
 
   var allParts = cacheDataServiceTCM.fcParts || [];
 
-  // 1. Cocokkan persis berdasarkan UNIT + PS TYPE
+  // 1. Cocokkan persis berdasarkan UNIT + PS TYPE dari tab FC PS
   var daftar = allParts.filter(function(item) {
     var uItem = String(item.unit || "").trim().toUpperCase();
     var psItem = String(item.typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -4358,7 +4365,8 @@ function tampilkanKomposisiPartPS(unit, typePS, egi) {
     daftar = allParts.filter(function(item) {
       var egiItem = String(item.egi || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
       var psItem = String(item.typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-      return egiItem && (egiItem === egiCari || egiItem.indexOf(egiCari) > -1 || egiCari.indexOf(egiItem) > -1) && (!psCari || psItem === psCari);
+      var cocokEgi = egiItem && (egiItem === egiCari || egiItem.indexOf(egiCari) > -1 || egiCari.indexOf(egiItem) > -1);
+      return cocokEgi && (!psCari || psItem === psCari);
     });
   }
 
@@ -4373,7 +4381,7 @@ function tampilkanKomposisiPartPS(unit, typePS, egi) {
 
   boxPart.style.display = "block";
   if (!daftar.length) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:8px; color:#64748b;">Belum ada daftar part di FC PS / MASTER PART PS untuk ' + uCari + ' (' + typePS + '). Klik <b>➕ Tambah Part</b> untuk isi manual.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:8px; color:#64748b;">Belum ada daftar part di FC PS / MASTER PART PS untuk ' + uCari + (egi ? ' [' + egi + ']' : '') + ' (' + typePS + '). Klik <b>➕ Tambah Part</b> untuk isi manual.</td></tr>';
     return;
   }
 
