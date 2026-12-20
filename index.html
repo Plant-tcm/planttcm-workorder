@@ -3992,6 +3992,234 @@ function resetFilterPrfA2B() {
     }
   }, true);
 })();
+// =========================================================================
+// MENU 6: SERVICE (PLAN PS, HISTORICAL & AUTO CREATE WO)
+// =========================================================================
+var cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || '{"plan":[],"historical":[]}');
+
+function bukaHalamanServiceTCM() {
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "98%";
+  }
+  document.getElementById("pageServiceTCM").style.display = "block";
+
+  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  var boxForm = document.getElementById("boxFormBuatPlan");
+  if (boxForm) boxForm.style.display = (role === "ALL" || role === "ADMINISTRATOR") ? "block" : "none";
+
+  var uAsli = document.getElementById("nomorUnit");
+  var lAsli = document.getElementById("lokasi");
+  if (uAsli) document.getElementById("svcPlanUnit").innerHTML = uAsli.innerHTML;
+  if (lAsli) document.getElementById("svcPlanLokasi").innerHTML = lAsli.innerHTML;
+
+  gantiTabService("plan");
+  muatDataServiceTCM();
+}
+
+function gantiTabService(tab) {
+  document.getElementById("panelSvcPlan").style.display = (tab === "plan") ? "block" : "none";
+  document.getElementById("panelSvcHist").style.display = (tab === "hist") ? "block" : "none";
+
+  var bPlan = document.getElementById("tabSvcPlan");
+  var bHist = document.getElementById("tabSvcHist");
+  bPlan.style.background = (tab === "plan") ? "#7c3aed" : "#fff";
+  bPlan.style.color = (tab === "plan") ? "#fff" : "#334155";
+  bPlan.style.border = (tab === "plan") ? "none" : "1px solid #cbd5e1";
+
+  bHist.style.background = (tab === "hist") ? "#7c3aed" : "#fff";
+  bHist.style.color = (tab === "hist") ? "#fff" : "#334155";
+  bHist.style.border = (tab === "hist") ? "none" : "1px solid #cbd5e1";
+}
+
+function muatDataServiceTCM() {
+  if (!navigator.onLine) {
+    renderTabelSvcPlan();
+    renderTabelSvcHist();
+    return;
+  }
+  window.cbTerimaServiceTCM = function(res) {
+    if (res && res.status === "ok") {
+      cacheDataServiceTCM = { plan: res.plan || [], historical: res.historical || [] };
+      localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
+      renderTabelSvcPlan();
+      renderTabelSvcHist();
+      isiDropdownPlanMekanik();
+    }
+  };
+  var sc = document.createElement("script");
+  sc.src = SERVICE_WEB_APP_URL + "?action=getServiceTCM&callback=cbTerimaServiceTCM&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+function kirimPlanServiceBaru() {
+  if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk membuat Plan Service.");
+  var tgl = document.getElementById("svcPlanTgl").value;
+  var unit = document.getElementById("svcPlanUnit").value;
+  var sec = document.getElementById("svcPlanSection").value;
+  var lok = document.getElementById("svcPlanLokasi").value;
+  var typePS = document.getElementById("svcPlanTypePS").value;
+  var planHM = document.getElementById("svcPlanHM").value.trim();
+  var catatan = document.getElementById("svcPlanCatatan").value.trim();
+
+  if (!tgl || !unit || !lok) return alert("Tanggal Plan, Unit, dan Lokasi wajib diisi!");
+
+  var noWOAuto = generateNomorWOOffline();
+  document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;">⏳ Menyimpan Plan & membuat WO ' + noWOAuto + '...</td></tr>';
+
+  window.cbSimpanPlanTCM = function(res) {
+    if (res && res.status === "ok") {
+      alert("✅ Plan Service tersimpan ke Sheet Service TCM!\nNomor WO Auto: " + noWOAuto);
+      document.getElementById("svcPlanHM").value = "";
+      document.getElementById("svcPlanCatatan").value = "";
+      muatDataServiceTCM();
+    } else {
+      alert("Gagal menyimpan: " + (res ? res.message : "Error"));
+      muatDataServiceTCM();
+    }
+  };
+
+  var url = SERVICE_WEB_APP_URL + "?action=simpanPlanServiceTCM" +
+            "&nomorWO=" + encodeURIComponent(noWOAuto) +
+            "&tanggalPlan=" + encodeURIComponent(tgl) +
+            "&section=" + encodeURIComponent(sec) +
+            "&unit=" + encodeURIComponent(unit) +
+            "&lokasi=" + encodeURIComponent(lok) +
+            "&typePS=" + encodeURIComponent(typePS) +
+            "&planHM=" + encodeURIComponent(planHM) +
+            "&catatan=" + encodeURIComponent(catatan) +
+            "&callback=cbSimpanPlanTCM&t=" + Date.now();
+
+  var sc = document.createElement("script");
+  sc.src = url;
+  document.body.appendChild(sc);
+}
+
+function renderTabelSvcPlan() {
+  var tbody = document.getElementById("tbodySvcPlan");
+  if (!tbody) return;
+  var list = cacheDataServiceTCM.plan || [];
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Belum ada data pada tab plan PS.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(function(p, idx) {
+    var isClose = String(p.statusPS || "").toLowerCase() === "close";
+    var badge = isClose
+      ? '<span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:12px; font-weight:bold;">Close</span>'
+      : '<span style="background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:12px; font-weight:bold;">' + (p.statusPS || "OPEN") + '</span>';
+
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="font-weight:bold; color:#5b21b6;">' + (p.nomorWO || "-") + '</td>' +
+      '<td>' + (p.section || "-") + '</td>' +
+      '<td>' + (p.tanggalPlan || "-") + '</td>' +
+      '<td style="font-weight:bold; color:#001f5b;">' + p.unit + '</td>' +
+      '<td>' + (p.lokasi || "-") + '</td>' +
+      '<td style="font-weight:bold;">' + (p.typePS || "-") + '</td>' +
+      '<td>' + (p.planHM || "-") + '</td>' +
+      '<td style="text-align:center;">' + badge + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function renderTabelSvcHist() {
+  var tbody = document.getElementById("tbodySvcHist");
+  if (!tbody) return;
+  var q = (document.getElementById("cariSvcHist").value || "").toLowerCase().trim();
+  var list = (cacheDataServiceTCM.historical || []).filter(function(r) {
+    return !q || r.join(" ").toLowerCase().indexOf(q) > -1;
+  });
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="21" style="text-align:center; padding:20px; color:#64748b;">Belum ada data Historical Service.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(function(r, idx) {
+    var fotos = [];
+    for (var f = 25; f <= 45; f++) {
+      if (r[f] && String(r[f]).indexOf("http") === 0) {
+        var uImg = rapikanUrlGambar(r[f]);
+        fotos.push('<img src="' + uImg + '" onclick="lihatFotoBesar(this.src)" style="width:40px; height:40px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">');
+      }
+    }
+    var fotoHtml = fotos.length ? ('<div style="display:flex; gap:4px; flex-wrap:wrap;">' + fotos.join("") + '</div>') : "-";
+
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td>' + (r[1] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[2] || "-") + '</td>' +
+      '<td style="font-weight:bold; color:#001f5b;">' + (r[3] || "-") + '</td>' +
+      '<td>' + (r[4] || "-") + '</td>' +
+      '<td>' + (r[5] || "-") + '</td>' +
+      '<td>' + (r[8] || "-") + '</td>' +
+      '<td style="font-weight:bold;">' + (r[9] || "-") + '</td>' +
+      '<td>' + (r[10] || "-") + '</td>' +
+      '<td style="font-weight:bold;">' + (r[12] || "-") + '</td>' +
+      '<td>' + (r[13] || "-") + '</td>' +
+      '<td style="white-space:nowrap;">' + (r[14] || "-") + '</td>' +
+      '<td>' + (r[15] || "-") + '</td>' +
+      '<td>' + (r[17] || "-") + '</td>' +
+      '<td>' + (r[18] || "-") + '</td>' +
+      '<td>' + (r[19] || "-") + '</td>' +
+      '<td>' + (r[20] || "-") + '</td>' +
+      '<td>' + (r[21] || "-") + '</td>' +
+      '<td>' + (r[23] || "-") + '</td>' +
+      '<td>' + (r[24] || "-") + '</td>' +
+      '<td>' + fotoHtml + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function muatJadwalServiceUntukMekanik(notif) {
+  isiDropdownPlanMekanik();
+  if (!navigator.onLine) return;
+  window.cbPlanMech = function(res) {
+    if (res && res.status === "ok") {
+      cacheDataServiceTCM = { plan: res.plan || [], historical: res.historical || [] };
+      localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
+      isiDropdownPlanMekanik();
+      if (notif) alert("✅ Daftar jadwal Plan Service berhasil diperbarui!");
+    }
+  };
+  var sc = document.createElement("script");
+  sc.src = SERVICE_WEB_APP_URL + "?action=getServiceTCM&callback=cbPlanMech&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+function isiDropdownPlanMekanik() {
+  var sel = document.getElementById("selPlanServiceMekanik");
+  if (!sel) return;
+  var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
+  var mapSudah = {};
+  semuaWO.forEach(function(w) { mapSudah[String(w.nomorWO || "").trim()] = true; });
+
+  var opt = '<option value="">-- Input Manual (Bukan dari Plan Service) --</option>';
+  (cacheDataServiceTCM.plan || []).forEach(function(p, idx) {
+    var st = String(p.statusPS || "").toLowerCase();
+    var idVal = p.nomorWO || ("PLAN_" + idx);
+    if (st !== "close" && (!p.nomorWO || !mapSudah[p.nomorWO])) {
+      opt += '<option value="' + idVal + '">' + p.unit + ' | ' + p.typePS + ' | Plan: ' + p.tanggalPlan + (p.nomorWO ? ' (' + p.nomorWO + ')' : '') + '</option>';
+    }
+  });
+  sel.innerHTML = opt;
+}
+
+function terapkanPlanServiceKeWO(val) {
+  if (!val) {
+    generateNomorWOOffline();
+    return;
+  }
+  var plan = (cacheDataServiceTCM.plan || []).find(function(p, idx) {
+    return (p.nomorWO === val) || (("PLAN_" + idx) === val);
+  });
+  if (!plan) return;
+
+  if (plan.nomorWO) document.getElementById("nomorWO").value = plan.nomorWO;
+
 </script>
 </body>
 </html>
