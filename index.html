@@ -1021,8 +1021,10 @@ function sinkronDataDariSheet(manual) {
     }
   };
 
-  // Kirim daftar Nomor WO & Status yang sudah tersimpan di lokal agar tidak ditarik ulang
-  var lokalList = ambilSemuaWO().filter(function(w) { return w.sudahSyncGS; });
+  // Kirim daftar Nomor WO & Status yang sudah tersimpan di lokal agar tidak ditarik ulang  // Kirim daftar Nomor WO & Status yang sudah tersimpan di lokal (kecuali PENDING agar selalu ter-update)
+  var lokalList = ambilSemuaWO().filter(function(w) {
+    return w.sudahSyncGS && String(w.statusApproval || "").trim().toUpperCase() !== "PENDING";
+  });
   var ringkasanLokal = lokalList.map(function(w) {
     var no = String(w.nomorWO || w.noWO || "").trim();
     var st = String(w.statusApproval || "PENDING").trim().toUpperCase();
