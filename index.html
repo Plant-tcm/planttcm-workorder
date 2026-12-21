@@ -738,6 +738,12 @@
         <label style="display:block; font-size:12px; font-weight:bold; color:#5b21b6; margin-bottom:4px;">📅 Set Tanggal Next Schedule: <span style="color:red;">*</span></label>
         <input type="date" id="svcPlanTgl" style="width:100%; padding:8px; border:1px solid #c4b5fd; border-radius:6px; margin:0; background:#fff; box-sizing:border-box;">
       </div>
+      <div style="min-width:190px;">
+        <label style="display:block; font-size:12px; font-weight:bold; color:#5b21b6; margin-bottom:4px;">🗓️ View by Tanggal Plan:</label>
+        <select id="filterTglSvcOpen" onchange="renderTabelSvcPlan()" style="width:100%; padding:8px 10px; border:1px solid #c4b5fd; border-radius:6px; margin:0; background:#fff; font-size:13px; box-sizing:border-box;">
+          <option value="">-- Semua Tanggal --</option>
+        </select>
+      </div>
       <div style="flex:1; min-width:200px;">
         <label style="display:block; font-size:12px; font-weight:bold; color:#5b21b6; margin-bottom:4px;">Filter Unit / Section Open:</label>
         <input type="text" id="cariSvcOpen" oninput="renderTabelSvcPlan()" placeholder="🔍 Cari Unit (cth: DT075, EX337) atau Section..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; margin:0; box-sizing:border-box;">
@@ -4240,19 +4246,51 @@ function parseDeviasiAngka(val) {
 function renderTabelSvcPlan() {
   var tbody = document.getElementById("tbodySvcPlan");
   if (!tbody) return;
+
+  var semuaOpen = cacheDataServiceTCM.openList || [];
+
+  // 1. Isi otomatis pilihan Tanggal Plan unik + jumlah unitnya
+  var selTgl = document.getElementById("filterTglSvcOpen");
+  var tglDipilih = selTgl ? selTgl.value : "";
+  if (selTgl) {
+    var hitungTgl = {};
+    var daftarTgl = [];
+    semuaOpen.forEach(function(p) {
+      var t = String(p.tanggalPlan || "").trim();
+      if (t && t !== "-") {
+        if (daftarTgl.indexOf(t) === -1) daftarTgl.push(t);
+        hitungTgl[t] = (hitungTgl[t] || 0) + 1;
+      }
+    });
+
+    // Urutkan tanggal dari yang paling lama ke terbaru
+    if (typeof parseTglPlanSort === "function") {
+      daftarTgl.sort(function(a, b) { return parseTglPlanSort(a) - parseTglPlanSort(b); });
+    }
+
+    var optHtml = '<option value="">-- Semua Tanggal (' + semuaOpen.length + ') --</option>';
+    daftarTgl.forEach(function(t) {
+      var sel = (t === tglDipilih) ? " selected" : "";
+      optHtml += '<option value="' + t + '"' + sel + '>' + t + ' (' + hitungTgl[t] + ' unit)</option>';
+    });
+    selTgl.innerHTML = optHtml;
+  }
+
+  // 2. Filter berdasarkan Tanggal Plan & Pencarian teks
   var q = (document.getElementById("cariSvcOpen") ? document.getElementById("cariSvcOpen").value : "").toLowerCase().trim();
-  
-  var list = (cacheDataServiceTCM.openList || []).filter(function(p) {
-    return !q || (p.unit + " " + p.section + " " + p.typePS + " " + p.lokasi).toLowerCase().indexOf(q) > -1;
+  var list = semuaOpen.filter(function(p) {
+    var cocokTgl = !tglDipilih || (String(p.tanggalPlan || "").trim() === tglDipilih);
+    var cocokCari = !q || (p.unit + " " + p.section + " " + p.typePS + " " + p.lokasi).toLowerCase().indexOf(q) > -1;
+    return cocokTgl && cocokCari;
   });
 
-  // Urutkan berdasarkan Deviasi paling besar di atas (Descending)
+  // 3. Urutkan Deviasi paling besar di atas
   list.sort(function(a, b) {
     return parseDeviasiAngka(b.deviasi) - parseDeviasiAngka(a.deviasi);
   });
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Tidak ada jadwal PS dengan status Open. Klik Refresh Data jika online.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Tidak ada jadwal PS untuk tanggal / filter tersebut.</td></tr>';
     return;
   }
 
@@ -4266,7 +4304,6 @@ function renderTabelSvcPlan() {
       ? '<button type="button" onclick="bukaFormWODariPlan(\'' + p.nomorWO.replace(/'/g, "\\'") + '\')" title="Klik untuk isi Form WO ' + p.nomorWO + '" style="background:#fef3c7; color:#b45309; border:1px solid #f59e0b; padding:4px 12px; border-radius:12px; font-weight:bold; cursor:pointer;">Open ➔</button>'
       : '<span style="background:#f1f5f9; color:#94a3b8; padding:3px 10px; border-radius:12px; font-weight:bold;">Open</span>';
 
-    // Penentuan warna badge Deviasi
     var devRaw = (p.deviasi !== undefined && p.deviasi !== null && p.deviasi !== "") ? p.deviasi : "-";
     var devNum = parseFloat(String(devRaw).replace(/,/g, "").trim());
     var devHtml = devRaw;
@@ -4274,13 +4311,10 @@ function renderTabelSvcPlan() {
     if (!isNaN(devNum)) {
       var devStyle = "";
       if (devNum >= -50 && devNum <= 50) {
-        // Range -50 sampai +50 -> Hijau
         devStyle = "background:#dcfce7; color:#15803d; border:1px solid #86efac;";
       } else if (devNum < -50) {
-        // Lebih kecil dari -50 (cth: -74, -155) -> Kuning
         devStyle = "background:#fef9c3; color:#a16207; border:1px solid #fde047;";
       } else {
-        // Lebih besar dari +50 (cth: +95, +125) -> Merah
         devStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
       }
       devHtml = '<span style="' + devStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; display:inline-block; min-width:42px; text-align:center;">' + devRaw + '</span>';
