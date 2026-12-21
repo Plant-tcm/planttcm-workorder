@@ -343,8 +343,8 @@
         </table>
       </div>
     </div>
-<div class="sec" style="display: none;">Part Replacement Backlog</div>
-<textarea id="partReplacement" rows="2" placeholder="Nama Part | Part Number | Qty | Satuan | Ket" style="display: none;"></textarea>
+<div class="sec">Part Terpasang / Part Replacement</div>
+<textarea id="partReplacement" rows="3" placeholder="Daftar part PS & BL yang dicentang otomatis masuk ke sini (atau ketik manual: Nama Part | Part Number | Qty | Satuan | Ket)"></textarea>
     <div class="sec">Plan Backlog Next Progress</div>
     <textarea id="planBacklog" rows="2" placeholder="Nama Part | Part Number | Qty | Satuan | Ket"></textarea>
     <!-- BOX OUTSTANDING BACKLOG UNIT (DEFAULT TERTUTUP, BISA BUKA/TUTUP) -->
@@ -1879,6 +1879,9 @@ function kirimForm(e) {
     problemUnit: valProblem,
     detailAction: valDetail,
     partReplacement: document.getElementById('partReplacement').value,
+      (typeof ambilRingkasanPartServiceTerpilih === "function" ? ambilRingkasanPartServiceTerpilih().trim() : ""),
+      (document.getElementById('partReplacement').value || "").trim()
+    ].filter(Boolean).join("\n"),
     planBacklog: document.getElementById('planBacklog').value,
     nama1: document.getElementById('nama1').value,
     jabatan1: document.getElementById('jabatan1').value,
@@ -4894,8 +4897,8 @@ function tampilkanKomposisiPartPS(unit, typePS, egi) {
       '</td>' +
     '</tr>';
   }).join("");
+  if (typeof sinkronPartTerpasangKeTextarea === "function") sinkronPartTerpasangKeTextarea();
 }
-
 function tambahBarisPartServiceManual() {
   var tbody = document.getElementById("tbodyPartServiceWO");
   if (!tbody) return;
@@ -5096,27 +5099,61 @@ function tampilkanBlOutstandingUnit(cnUnit) {
   });
 }
 
-function salinBlTerpilihKeTextarea() {
+function sinkronPartTerpasangKeTextarea() {
   var ta = document.getElementById("partReplacement");
   if (!ta) return;
 
+  // 1. Pertahankan ketikan manual mekanik (yang tidak bertanda [PS] atau [BL])
   var barisManual = ta.value.split("\n").filter(function(line) {
     var l = line.trim();
-    return l !== "" && l.indexOf("[BL]") === -1;
+    return l !== "" && l.indexOf("[PS]") === -1 && l.indexOf("[BL]") === -1;
   });
 
-  var barisCentang = new Array();
+  // 2. Ambil semua Komposisi Part PS yang tercentang
+  var barisPS = new Array();
+  var boxPart = document.getElementById("boxKomposisiPartPS");
+  if (boxPart && boxPart.style.display !== "none") {
+    document.querySelectorAll("#tbodyPartServiceWO tr").forEach(function(tr) {
+      var chk = tr.querySelector(".chk-part-ps");
+      if (chk && chk.checked) {
+        var nm  = (tr.querySelector(".inp-nm-ps").value || "").trim() || "-";
+        var pn  = (tr.querySelector(".inp-pn-ps").value || "").trim() || "-";
+        var qty = (tr.querySelector(".inp-qty-ps").value || "").trim() || "1";
+        var sat = (tr.querySelector(".inp-sat-ps").value || "").trim() || "pcs";
+        barisPS.push(nm + " | " + pn + " | " + qty + " | " + sat + " | [PS] Periodic Service");
+      }
+    });
+  }
+
+  // 3. Ambil semua Outstanding Backlog (BL) yang tercentang
+  var barisBL = new Array();
   document.querySelectorAll(".chk-bl-wo:checked").forEach(function(chk) {
     var nm  = chk.getAttribute("data-nm") || "-";
     var pn  = chk.getAttribute("data-pn") || "-";
     var qty = chk.getAttribute("data-qty") || "1";
     var sat = chk.getAttribute("data-sat") || "PCS";
     var ket = chk.getAttribute("data-ket") || "Installed";
-    barisCentang.push(nm + " | " + pn + " | " + qty + " | " + sat + " | [BL] " + ket);
+    barisBL.push(nm + " | " + pn + " | " + qty + " | " + sat + " | [BL] " + ket);
   });
 
-  ta.value = barisCentang.concat(barisManual).join("\n");
+  ta.value = barisPS.concat(barisBL, barisManual).join("\n");
 }
+
+function salinBlTerpilihKeTextarea() {
+  sinkronPartTerpasangKeTextarea();
+}
+
+// Otomatis sinkron setiap kali centang/ketik pada tabel Komposisi Part PS berubah
+document.addEventListener("change", function(e) {
+  if (e.target && e.target.closest("#tbodyPartServiceWO")) {
+    sinkronPartTerpasangKeTextarea();
+  }
+});
+document.addEventListener("input", function(e) {
+  if (e.target && e.target.closest("#tbodyPartServiceWO")) {
+    sinkronPartTerpasangKeTextarea();
+  }
+});
 </script>
 </body>
 </html>
