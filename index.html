@@ -4125,9 +4125,23 @@ function bukaHalamanServiceTCM() {
   if (boxForm) boxForm.style.display = "flex";
 
   gantiTabService("plan");
-  muatDataServiceTCM();
-}
 
+  // 1. Langsung tampilkan dari memori offline (localStorage)
+  try {
+    var saved = localStorage.getItem("CACHE_SERVICE_TCM");
+    if (saved) cacheDataServiceTCM = JSON.parse(saved);
+  } catch (e) {}
+
+  renderTabelSvcPlan();
+  renderTabelSvcHist();
+
+  // 2. Hanya tarik data dari internet jika memori lokal benar-benar masih kosong
+  var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) &&
+               (!cacheDataServiceTCM.historical || !cacheDataServiceTCM.historical.length);
+  if (kosong && navigator.onLine) {
+    muatDataServiceTCM(false);
+  }
+}
 function gantiTabService(tab) {
   document.getElementById("panelSvcPlan").style.display = (tab === "plan") ? "block" : "none";
   document.getElementById("panelSvcHist").style.display = (tab === "hist") ? "block" : "none";
@@ -4143,12 +4157,54 @@ function gantiTabService(tab) {
   bHist.style.border = (tab === "hist") ? "none" : "1px solid #cbd5e1";
 }
 
-function muatDataServiceTCM() {
+function bukaHalamanServiceTCM() {
+  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  if (role !== "ADMINISTRATOR") {
+    alert("Akses ditolak! Menu Service sementara khusus untuk Administrator.");
+    kembaliKeMenu();
+    return;
+  }
+
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "98%";
+  }
+  document.getElementById("pageServiceTCM").style.display = "block";
+
+  var boxForm = document.getElementById("boxFormBuatPlan");
+  if (boxForm) boxForm.style.display = "flex";
+
+  gantiTabService("plan");
+
+  // 1. Langsung tampilkan dari memori offline (localStorage)
+  try {
+    var saved = localStorage.getItem("CACHE_SERVICE_TCM");
+    if (saved) cacheDataServiceTCM = JSON.parse(saved);
+  } catch (e) {}
+
+  renderTabelSvcPlan();
+  renderTabelSvcHist();
+
+  // 2. Hanya tarik data dari internet jika memori lokal benar-benar masih kosong
+  var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) &&
+               (!cacheDataServiceTCM.historical || !cacheDataServiceTCM.historical.length);
+  if (kosong && navigator.onLine) {
+    muatDataServiceTCM(false);
+  }
+}
+
+function muatDataServiceTCM(dariTombol) {
   if (!navigator.onLine) {
     renderTabelSvcPlan();
     renderTabelSvcHist();
+    if (dariTombol !== false) alert("Mode Offline: Menampilkan data Service yang tersimpan di perangkat.");
     return;
   }
+
+  document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px;">⏳ Mengambil data dari Google Sheets...</td></tr>';
+
   window.cbTerimaServiceTCM = function(res) {
     if (res && res.status === "ok") {
       var rawOpen = res.openList || res.plan || [];
@@ -4178,16 +4234,19 @@ function muatDataServiceTCM() {
         });
       }
 
-cacheDataServiceTCM = {
-  openList: rawOpen,
-  historical: rawHist,
-  fcParts: res.fcParts || []
-};
+      cacheDataServiceTCM = {
+        openList: rawOpen,
+        historical: rawHist,
+        fcParts: res.fcParts || []
+      };
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
       renderTabelSvcPlan();
       renderTabelSvcHist();
       isiDropdownPlanMekanik();
+      if (dariTombol !== false) alert("✅ Data Service berhasil diperbarui & disimpan offline!");
     } else {
+      renderTabelSvcPlan();
+      renderTabelSvcHist();
       document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat: ' + (res ? res.message : "Error") + '</td></tr>';
     }
   };
