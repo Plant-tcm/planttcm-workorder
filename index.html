@@ -1265,9 +1265,11 @@ function sinkronDataDariSheet(manual) {
   };
 
   // Kirim daftar Nomor WO & Status yang sudah tersimpan di lokal agar tidak ditarik ulang  // Kirim daftar Nomor WO & Status yang sudah tersimpan di lokal (kecuali PENDING agar selalu ter-update)
+   // Kirim maksimal 60 Nomor WO & Status terbaru yang sudah tersimpan di lokal agar URL tidak kepanjangan
   var lokalList = ambilSemuaWO().filter(function(w) {
     return w.sudahSyncGS && String(w.statusApproval || "").trim().toUpperCase() !== "PENDING";
-  });
+  }).slice(0, 60);
+
   var ringkasanLokal = lokalList.map(function(w) {
     var no = String(w.nomorWO || w.noWO || "").trim();
     var st = String(w.statusApproval || "PENDING").trim().toUpperCase();
@@ -1275,9 +1277,13 @@ function sinkronDataDariSheet(manual) {
   }).join(",");
 
   var sc = document.createElement("script");
+  sc.onerror = function() {
+    if (typeof tutupLoadingSync === "function") tutupLoadingSync();
+    if (manual) alert("❌ Koneksi ke server gagal atau timeout. Silakan coba lagi.");
+  };
   sc.src = WEB_APP_URL + "?action=sync&callback=terimaDataMaster&local_wo=" + encodeURIComponent(ringkasanLokal) + "&t=" + Date.now();
   document.body.appendChild(sc);
-}
+
 
 
   function ambilSemuaWO() {
