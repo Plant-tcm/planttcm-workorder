@@ -1879,9 +1879,6 @@ function kirimForm(e) {
     problemUnit: valProblem,
     detailAction: valDetail,
     partReplacement: document.getElementById('partReplacement').value,
-      (typeof ambilRingkasanPartServiceTerpilih === "function" ? ambilRingkasanPartServiceTerpilih().trim() : ""),
-      (document.getElementById('partReplacement').value || "").trim()
-    ].filter(Boolean).join("\n"),
     planBacklog: document.getElementById('planBacklog').value,
     nama1: document.getElementById('nama1').value,
     jabatan1: document.getElementById('jabatan1').value,
