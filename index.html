@@ -4569,10 +4569,27 @@ function renderTabelSvcDpps() {
   }
 
   var lastUnitGroup = "";
+  var urutPartUnit = 0;
+
   tbody.innerHTML = list.map(function(d) {
     var groupKey = String(d.tgl + "|" + d.unit + "|" + d.psType).trim();
     var isFirstRowOfUnit = (groupKey !== lastUnitGroup);
-    lastUnitGroup = groupKey;
+    if (isFirstRowOfUnit) {
+      lastUnitGroup = groupKey;
+      urutPartUnit = 1;
+    } else {
+      urutPartUnit++;
+    }
+
+    // Perbaiki pergeseran kolom Keterangan & Deviasi jika keterangan berisi angka HM yang sama
+    var ketAsli = String(d.keterangan || "").trim();
+    var devAsli = String(d.deviasi || "").trim();
+    var ketTampil = ketAsli;
+    var devTampil = devAsli;
+    if (ketAsli === String(d.hmKmPs || "").trim() && isNaN(parseFloat(devAsli))) {
+      ketTampil = devAsli; // KURANG / LEWAT
+      devTampil = "-";
+    }
 
     var styleKolomBI = isFirstRowOfUnit
       ? "color:#0f172a; font-weight:600; background:#ffffff;"
@@ -4584,10 +4601,10 @@ function renderTabelSvcDpps() {
       '<td style="white-space:nowrap; ' + styleKolomBI + '">' + (d.type || "") + '</td>' +
       '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + (d.psType || "") + '</td>' +
       '<td style="white-space:nowrap; text-align:right; ' + styleKolomBI + '">' + (d.hmKmPs || "") + '</td>' +
-      '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + (d.keterangan || "") + '</td>' +
-      '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + (d.deviasi || "") + '</td>' +
+      '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + ketTampil + '</td>' +
+      '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + devTampil + '</td>' +
       '<td style="white-space:nowrap; ' + styleKolomBI + '">' + (d.locationPit || "") + '</td>' +
-      '<td style="text-align:center; color:#0f172a; background:#fff;">' + (d.noPart || "") + '</td>' +
+      '<td style="text-align:center; font-weight:bold; color:#0f172a; background:#fff;">' + urutPartUnit + '</td>' +
       '<td style="white-space:nowrap; color:#0f172a; background:#fff;">' + (d.partNumber || "") + '</td>' +
       '<td style="color:#0f172a; background:#fff;">' + (d.partName || "") + '</td>' +
       '<td style="text-align:center; font-weight:bold; color:#0f172a; background:#fff;">' + (d.qty || "") + '</td>' +
