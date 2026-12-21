@@ -366,7 +366,6 @@
               <th style="width:65px; text-align:center; padding:6px;">Total Qty</th>
               <th style="width:55px; text-align:center; padding:6px;">UOM</th>
               <th style="padding:6px; text-align:left;">No. PO</th>
-              <th style="padding:6px; text-align:left;">Status</th>
             </tr>
           </thead>
           <tbody id="tbodyBlOutstandingWO"></tbody>
@@ -4732,7 +4731,6 @@ function tampilkanBlOutstandingUnit(cnUnit) {
       '<td style="padding:5px; text-align:center; font-weight:bold;">' + (b.qty || "1") + '</td>' +
       '<td style="padding:5px; text-align:center;">' + (b.satuan || "PCS") + '</td>' +
       '<td style="padding:5px; white-space:nowrap;">' + (b.noPo || "-") + '</td>' +
-      '<td style="padding:5px; font-size:11px; font-weight:bold; color:' + warnaSt + ';">' + (b.status || "-") + '</td>' +
     '</tr>';
   }).join("");
 }
