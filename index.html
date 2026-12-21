@@ -1283,10 +1283,10 @@ function sinkronDataDariSheet(manual) {
   };
   sc.src = WEB_APP_URL + "?action=sync&callback=terimaDataMaster&local_wo=" + encodeURIComponent(ringkasanLokal) + "&t=" + Date.now();
   document.body.appendChild(sc);
-
-
+} // <--- TAMBAHKAN KURUNG PENUTUP INI
 
   function ambilSemuaWO() {
+
     try { return JSON.parse(localStorage.getItem(DB_KEY)) || []; }
     catch (e) { return []; }
   }
