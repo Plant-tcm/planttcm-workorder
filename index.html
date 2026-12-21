@@ -214,8 +214,7 @@
 </button>
       <button type="button" id="menuPrfA2B" onclick="bukaHalamanPrfA2B()" style="display:none; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#0369a1; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
         <span>4. Monitoring PRF A2B (GL up)</span><span>➔</span>
-      </button>      <button type="button" id="menuServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:none; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#7c3aed; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
-        <span>5. Service (Plan & Historical)</span><span>➔</span>
+<button type="button" id="menuServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:flex; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#7c3aed; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">        <span>5. Service (Plan & Historical)</span><span>➔</span>
       </button>
       <button type="button" id="btnAdminLogLogin" onclick="bukaHalamanLogLogin()" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
         <span>📓 History Log Login (Admin)</span><span>→</span>
@@ -248,7 +247,7 @@
     <button type="button" onclick="bukaHalaman('history')" style="background:#5a6268; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">3. Historical WO</button>
 <button type="button" onclick="bukaHalamanCekBL()" style="display:none; background:#0f766e; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">4. Cek Backlog SCM</button>
     <button type="button" id="navPrfA2B" onclick="bukaHalamanPrfA2B()" style="display:none; background:#0369a1; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">4. Monitoring PRF A2B (GL Up)</button>
-    <button type="button" id="navServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:none; background:#7c3aed; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">5. Service</button>
+    <button type="button" id="navServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:inline-block; background:#7c3aed; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">5. Service</button>
   </div>
   <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">Logout</button>
 </div>
@@ -1508,17 +1507,6 @@ function tampilkanMenuSesuaiRole() {
     if (navPrf) {
       navPrf.style.display = bolehPrf ? "inline-block" : "none";
     }
-
-    // Khusus ADMINISTRATOR saja sementara waktu untuk Menu 6. Service
-    var btnSvc = document.getElementById("menuServiceTCM");
-    if (btnSvc) {
-      btnSvc.style.display = (role === "ADMINISTRATOR") ? "flex" : "none";
-    }
-    var navSvc = document.getElementById("navServiceTCM");
-    if (navSvc) {
-      navSvc.style.display = (role === "ADMINISTRATOR") ? "inline-block" : "none";
-    }
-    // ---> BATAS TEMPELAN <---
 
     semuaHalamanSembunyi();
     document.getElementById("dashboardMenu").style.display = "flex";
