@@ -4231,32 +4231,10 @@ function togglePilihSemuaSvcOpen(master) {
   });
 }
 
-function parseTglPlanSort(tglStr) {
-  var s = String(tglStr || "").trim();
-  if (!s || s === "-") return 9999999999999; // Tanggal kosong ditaruh paling bawah
-
-  var blnMap = {
-    jan:0, feb:1, mar:2, apr:3, may:4, mei:4,
-    jun:5, jul:6, aug:7, agu:7, sep:8,
-    oct:9, okt:9, nov:10, dec:11, des:11
-  };
-
-  // Format: 26-Des-26 atau 26-Dec-2026
-  var m = s.match(/^(\d{1,2})[-\/\s]([A-Za-z]{3})[-\/\s](\d{2,4})/);
-  if (m) {
-    var thn = parseInt(m[3].length === 2 ? "20" + m[3] : m[3], 10);
-    var bln = blnMap[m[2].toLowerCase()];
-    var hri = parseInt(m[1], 10);
-    if (bln !== undefined) return new Date(thn, bln, hri).getTime();
-  }
-
-  // Format: YYYY-MM-DD
-  var mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (mIso) {
-    return new Date(parseInt(mIso[1], 10), parseInt(mIso[2], 10) - 1, parseInt(mIso[3], 10)).getTime();
-  }
-
-  return 9999999999999;
+function parseDeviasiAngka(val) {
+  if (val === null || val === undefined || val === "" || val === "-") return -999999999;
+  var num = parseFloat(String(val).replace(/,/g, "").trim());
+  return isNaN(num) ? -999999999 : num;
 }
 
 function renderTabelSvcPlan() {
@@ -4268,9 +4246,9 @@ function renderTabelSvcPlan() {
     return !q || (p.unit + " " + p.section + " " + p.typePS + " " + p.lokasi).toLowerCase().indexOf(q) > -1;
   });
 
-  // Urutkan berdasarkan Tanggal Plan terlama -> terbaru
+  // Urutkan berdasarkan Deviasi paling besar di atas (Descending)
   list.sort(function(a, b) {
-    return parseTglPlanSort(a.tanggalPlan) - parseTglPlanSort(b.tanggalPlan);
+    return parseDeviasiAngka(b.deviasi) - parseDeviasiAngka(a.deviasi);
   });
 
   if (!list.length) {
@@ -4288,6 +4266,26 @@ function renderTabelSvcPlan() {
       ? '<button type="button" onclick="bukaFormWODariPlan(\'' + p.nomorWO.replace(/'/g, "\\'") + '\')" title="Klik untuk isi Form WO ' + p.nomorWO + '" style="background:#fef3c7; color:#b45309; border:1px solid #f59e0b; padding:4px 12px; border-radius:12px; font-weight:bold; cursor:pointer;">Open ➔</button>'
       : '<span style="background:#f1f5f9; color:#94a3b8; padding:3px 10px; border-radius:12px; font-weight:bold;">Open</span>';
 
+    // Penentuan warna badge Deviasi
+    var devRaw = (p.deviasi !== undefined && p.deviasi !== null && p.deviasi !== "") ? p.deviasi : "-";
+    var devNum = parseFloat(String(devRaw).replace(/,/g, "").trim());
+    var devHtml = devRaw;
+
+    if (!isNaN(devNum)) {
+      var devStyle = "";
+      if (devNum >= -50 && devNum <= 50) {
+        // Range -50 sampai +50 -> Hijau
+        devStyle = "background:#dcfce7; color:#15803d; border:1px solid #86efac;";
+      } else if (devNum < -50) {
+        // Lebih kecil dari -50 (cth: -74, -155) -> Kuning
+        devStyle = "background:#fef9c3; color:#a16207; border:1px solid #fde047;";
+      } else {
+        // Lebih besar dari +50 (cth: +95, +125) -> Merah
+        devStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
+      }
+      devHtml = '<span style="' + devStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; display:inline-block; min-width:42px; text-align:center;">' + devRaw + '</span>';
+    }
+
     return '<tr>' +
       '<td style="text-align:center;"><input type="checkbox" class="chk-svc-open" value="' + p.rowSheet + '" data-wo="' + (p.nomorWO || "") + '"></td>' +
       '<td style="text-align:center;">' + (idx + 1) + '</td>' +
@@ -4299,7 +4297,7 @@ function renderTabelSvcPlan() {
       '<td>' + (p.hmUpdate || "-") + '</td>' +
       '<td style="font-weight:bold;">' + (p.planHM || "-") + '</td>' +
       '<td style="font-weight:bold;">' + (p.typePS || "-") + '</td>' +
-      '<td>' + (p.deviasi || "-") + '</td>' +
+      '<td style="text-align:center;">' + devHtml + '</td>' +
       '<td style="white-space:nowrap;">' + woBadge + '</td>' +
       '<td style="text-align:center;">' + statusBtn + '</td>' +
     '</tr>';
