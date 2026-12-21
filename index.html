@@ -4526,74 +4526,7 @@ function terapkanPlanServiceKeWO(val) {
   tampilkanKomposisiPartPS(plan.unit, plan.typePS, egiUnit);
 }
 
-function tampilkanKomposisiPartPS(unit, typePS, egi) {
-  var boxPart = document.getElementById("boxKomposisiPartPS");
-  var tbody = document.getElementById("tbodyPartServiceWO");
-  if (!boxPart || !tbody) return;
-
-  var uCari = String(unit || "").trim().toUpperCase();
-  var psCari = String(typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-  var egiCari = String(egi || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-
-  var allParts = cacheDataServiceTCM.fcParts || [];
-
-  // 1. Cocokkan persis berdasarkan UNIT + PS TYPE dari tab FC PS
-  var daftar = allParts.filter(function(item) {
-    var uItem = String(item.unit || "").trim().toUpperCase();
-    var psItem = String(item.typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-    return uItem && uItem === uCari && (!psCari || psItem === psCari);
-  });
-
-  // 2. Cadangan: cocokkan berdasarkan EGI + PS TYPE (dari FC PS atau MASTER PART PS)
-  if (!daftar.length && egiCari) {
-    daftar = allParts.filter(function(item) {
-      var egiItem = String(item.egi || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-      var psItem = String(item.typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-      var cocokEgi = egiItem && (egiItem === egiCari || egiItem.indexOf(egiCari) > -1 || egiCari.indexOf(egiItem) > -1);
-      return cocokEgi && (!psCari || psItem === psCari);
-    });
-  }
-
-  // Hapus duplikat Part Number + Part Name
-  var seen = {};
-  daftar = daftar.filter(function(pt) {
-    var key = (pt.partNumber + "|" + pt.partName).toUpperCase();
-    if (seen[key]) return false;
-    seen[key] = true;
-    return true;
-  });
-
-  boxPart.style.display = "block";
-  if (!daftar.length) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:8px; color:#64748b;">Belum ada daftar part di FC PS / MASTER PART PS untuk ' + uCari + (egi ? ' [' + egi + ']' : '') + ' (' + typePS + '). Klik <b>➕ Tambah Part</b> untuk isi manual.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = daftar.map(function(pt) {
-    return '<tr>' +
-      '<td style="text-align:center;"><input type="checkbox" class="chk-part-ps" checked></td>' +
-      '<td><input type="text" class="inp-pn-ps" value="' + (pt.partNumber || "") + '" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; margin:0; box-sizing:border-box;"></td>' +
-      '<td><input type="text" class="inp-nm-ps" value="' + (pt.partName || "") + '" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; margin:0; box-sizing:border-box;"></td>' +
-      '<td><input type="text" class="inp-qty-ps" value="' + (pt.qty || "1") + '" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; text-align:center; margin:0; box-sizing:border-box;"></td>' +
-      '<td><input type="text" class="inp-sat-ps" value="' + (pt.satuan || "pcs") + '" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; text-align:center; margin:0; box-sizing:border-box;"></td>' +
-    '</tr>';
-  }).join("");
-}
-
-function tambahBarisPartServiceManual() {
-  var tbody = document.getElementById("tbodyPartServiceWO");
-  if (!tbody) return;
-  if (tbody.querySelector("td[colspan]")) tbody.innerHTML = "";
-  var tr = document.createElement("tr");
-  tr.innerHTML =
-    '<td style="text-align:center;"><input type="checkbox" class="chk-part-ps" checked></td>' +
-    '<td><input type="text" class="inp-pn-ps" placeholder="Part Number" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; margin:0; box-sizing:border-box;"></td>' +
-    '<td><input type="text" class="inp-nm-ps" placeholder="Nama Part" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; margin:0; box-sizing:border-box;"></td>' +
-    '<td><input type="text" class="inp-qty-ps" value="1" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; text-align:center; margin:0; box-sizing:border-box;"></td>' +
-    '<td><input type="text" class="inp-sat-ps" value="pcs" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; text-align:center; margin:0; box-sizing:border-box;"></td>';
-  tbody.appendChild(tr);
-}
-
+function tampilkanKomposisiPartPS
 function ambilRingkasanPartServiceTerpilih() {
   var boxPart = document.getElementById("boxKomposisiPartPS");
   if (!boxPart || boxPart.style.display === "none") return "";
