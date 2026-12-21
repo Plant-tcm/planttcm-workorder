@@ -4284,8 +4284,8 @@ function muatDataServiceTCM(dariTombol) {
       }
 
       cacheDataServiceTCM = {
-        openList: rawOpen,
-        historical: rawHist,
+        openList: res.openList || res.plan || [],
+        historical: res.historical || [],
         fcParts: res.fcParts || [],
         dpps: res.dpps || []
       };
@@ -4783,27 +4783,64 @@ function tampilkanKomposisiPartPS(unit, typePS, egi) {
   var tbody = document.getElementById("tbodyPartServiceWO");
   if (!boxPart || !tbody) return;
 
+  try {
+    var saved = localStorage.getItem("CACHE_SERVICE_TCM");
+    if (saved) cacheDataServiceTCM = JSON.parse(saved);
+  } catch (e) {}
+
   var uCari = String(unit || "").trim().toUpperCase();
-  var psCari = String(typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  var uTanpaPJ = uCari.replace(/^PJ/, ""); // Contoh: PJDZ033 -> DZ033
+  var psCari = String(typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); // Contoh: PS 3 -> PS3
   var egiCari = String(egi || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
 
+  var daftar = [];
+
+  // 1. Cari di fcParts (jika tersedia)
   var allParts = cacheDataServiceTCM.fcParts || [];
-
-  var daftar = allParts.filter(function(item) {
-    var uItem = String(item.unit || "").trim().toUpperCase();
-    var psItem = String(item.typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-    return uItem && uItem === uCari && (!psCari || psItem === psCari);
-  });
-
-  if (!daftar.length && egiCari) {
+  if (allParts.length) {
     daftar = allParts.filter(function(item) {
-      var egiItem = String(item.egi || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      var uItem = String(item.unit || "").trim().toUpperCase();
       var psItem = String(item.typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-      var cocokEgi = egiItem && (egiItem === egiCari || egiItem.indexOf(egiCari) > -1 || egiCari.indexOf(egiItem) > -1);
-      return cocokEgi && (!psCari || psItem === psCari);
+      return (uItem === uCari || uItem.replace(/^PJ/, "") === uTanpaPJ) && (!psCari || psItem === psCari);
     });
   }
 
+  // 2. Ambil langsung dari data DPPS (453 baris part per unit & PS Type)
+  if (!daftar.length && Array.isArray(cacheDataServiceTCM.dpps)) {
+    daftar = cacheDataServiceTCM.dpps.filter(function(d) {
+      var uDpps = String(d.unit || "").trim().toUpperCase();
+      var psDpps = String(d.psType || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      var cocokUnit = (uDpps === uCari || uDpps.replace(/^PJ/, "") === uTanpaPJ);
+      var cocokPS = (!psCari || psDpps === psCari);
+      return cocokUnit && cocokPS && (d.partNumber || d.partName);
+    }).map(function(d) {
+      return {
+        partNumber: d.partNumber || "",
+        partName: d.partName || "",
+        qty: d.qty || "1",
+        satuan: d.satuan || ""
+      };
+    });
+  }
+
+  // 3. Jika di DPPS unit spesifik belum ada, cari berdasarkan EGI/Type yang sama di DPPS
+  if (!daftar.length && egiCari && Array.isArray(cacheDataServiceTCM.dpps)) {
+    daftar = cacheDataServiceTCM.dpps.filter(function(d) {
+      var typeDpps = String(d.type || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      var psDpps = String(d.psType || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      var cocokType = typeDpps && (typeDpps.indexOf(egiCari) > -1 || egiCari.indexOf(typeDpps) > -1);
+      return cocokType && (!psCari || psDpps === psCari) && (d.partNumber || d.partName);
+    }).map(function(d) {
+      return {
+        partNumber: d.partNumber || "",
+        partName: d.partName || "",
+        qty: d.qty || "1",
+        satuan: d.satuan || ""
+      };
+    });
+  }
+
+  // Hapus duplikat part
   var seen = {};
   daftar = daftar.filter(function(pt) {
     var key = (pt.partNumber + "|" + pt.partName).toUpperCase();
@@ -4813,14 +4850,11 @@ function tampilkanKomposisiPartPS(unit, typePS, egi) {
   });
 
   boxPart.style.display = "block";
-
   var tbl = tbody.closest("table");
-  if (tbl && tbl.querySelector("thead")) {
-    tbl.querySelector("thead").style.display = "none";
-  }
+  if (tbl && tbl.querySelector("thead")) tbl.querySelector("thead").style.display = "none";
 
   if (!daftar.length) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:10px; color:#64748b;">Belum ada daftar part di FC PS / MASTER PART PS untuk ' + uCari + (egi ? ' [' + egi + ']' : '') + ' (' + typePS + '). Klik <b>➕ Tambah Part</b> untuk isi manual.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:10px; color:#64748b;">Belum ada daftar part di DPPS / MASTER PART PS untuk ' + uCari + (egi ? ' [' + egi + ']' : '') + ' (' + typePS + '). Klik <b>➕ Tambah Part</b> untuk isi manual.</td></tr>';
     return;
   }
 
