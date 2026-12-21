@@ -4134,15 +4134,7 @@ function gantiTabService(tab) {
   bHist.style.color = (tab === "hist") ? "#fff" : "#334155";
   bHist.style.border = (tab === "hist") ? "none" : "1px solid #cbd5e1";
 }
-
 function bukaHalamanServiceTCM() {
-  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
-  if (role !== "ADMINISTRATOR") {
-    alert("Akses ditolak! Menu Service sementara khusus untuk Administrator.");
-    kembaliKeMenu();
-    return;
-  }
-
   document.getElementById("dashboardMenu").style.display = "none";
   if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
   if (document.getElementById("navAtas")) {
