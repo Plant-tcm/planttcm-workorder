@@ -4357,8 +4357,11 @@ function renderTabelSvcPlan() {
     return cocokTgl && cocokCari;
   });
 
-  // 3. Urutkan Deviasi paling besar di atas
+  // 3. Urutkan: Yang sudah punya Nomor WO di atas, lalu Deviasi paling besar di atas
   list.sort(function(a, b) {
+    var adaWoA = (a.nomorWO && String(a.nomorWO).trim().indexOf("WO/") === 0) ? 0 : 1;
+    var adaWoB = (b.nomorWO && String(b.nomorWO).trim().indexOf("WO/") === 0) ? 0 : 1;
+    if (adaWoA !== adaWoB) return adaWoA - adaWoB;
     return parseDeviasiAngka(b.deviasi) - parseDeviasiAngka(a.deviasi);
   });
 
