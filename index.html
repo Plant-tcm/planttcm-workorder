@@ -4529,20 +4529,120 @@ function renderTabelSvcDpps() {
   var tbody = document.getElementById("tbodySvcDpps");
   if (!tbody) return;
 
-  var semuaDpps = cacheDataServiceTCM.dpps || [];
+  // Pastikan membaca cache dari localStorage jika RAM kosong
+  if ((!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) && localStorage.getItem("CACHE_SERVICE_TCM")) {
+    try { cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM")); } catch (e) {}
+  }
+
+  var semuaOpen = cacheDataServiceTCM.openList || [];
+  var allParts = cacheDataServiceTCM.fcParts || [];
+
+  // 1. Susun data DPPS otomatis dari semua unit Open + komposisi part (fcParts)
+  var semuaDpps = [];
+  if (Array.isArray(cacheDataServiceTCM.dpps) && cacheDataServiceTCM.dpps.length > 0) {
+    semuaDpps = cacheDataServiceTCM.dpps;
+  } else {
+    // Urutkan tanggal Open dari terlama ke terbaru
+    var openSorted = semuaOpen.slice().sort(function(a, b) {
+      if (typeof parseTglPlanSort === "function") {
+        return parseTglPlanSort(a.tanggalPlan) - parseTglPlanSort(b.tanggalPlan);
+      }
+      return 0;
+    });
+
+    openSorted.forEach(function(p) {
+      var uCari = String(p.unit || "").trim().toUpperCase();
+      var egiCari = String(p.egi || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      var psCari = String(p.typePS || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+      // Cari part berdasarkan Unit + Type PS
+      var daftarPart = allParts.filter(function(item) {
+        var uItem = String(item.unit || (Array.isArray(item) ? item[1] : "") || "").trim().toUpperCase();
+        var psItem = String(item.typePS || (Array.isArray(item) ? item[3] : "") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        return uItem && uItem === uCari && (!psCari || psItem === psCari);
+      });
+
+      // Jika kosong, cari berdasarkan EGI + Type PS
+      if (!daftarPart.length && egiCari) {
+        daftarPart = allParts.filter(function(item) {
+          var egiItem = String(item.egi || (Array.isArray(item) ? item[2] : "") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          var psItem = String(item.typePS || (Array.isArray(item) ? item[3] : "") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          var cocokEgi = egiItem && (egiItem === egiCari || egiItem.indexOf(egiCari) > -1 || egiCari.indexOf(egiItem) > -1);
+          return cocokEgi && (!psCari || psItem === psCari);
+        });
+      }
+
+      // Hilangkan duplikat part
+      var seen = {};
+      daftarPart = daftarPart.filter(function(pt) {
+        var pn = pt.partNumber || (Array.isArray(pt) ? pt[4] : "") || "";
+        var nm = pt.partName || (Array.isArray(pt) ? pt[5] : "") || "";
+        var key = (pn + "|" + nm).toUpperCase();
+        if (seen[key]) return false;
+        seen[key] = true;
+        return true;
+      });
+
+      var devNum = parseFloat(String(p.deviasi || "").replace(/,/g, "").trim());
+      var ketText = String(p.remark || "").trim() || (!isNaN(devNum) ? (devNum < 0 ? "KURANG" : "LEWAT") : "-");
+
+      if (daftarPart.length > 0) {
+        daftarPart.forEach(function(pt, idxPt) {
+          semuaDpps.push({
+            tgl: p.tanggalPlan || "-",
+            unit: p.unit,
+            type: p.egi || "-",
+            psType: p.typePS || "-",
+            hmKmPs: p.planHM || "-",
+            keterangan: ketText,
+            deviasi: p.deviasi || "-",
+            locationPit: p.lokasi || "-",
+            noPart: String(idxPt + 1),
+            partNumber: pt.partNumber || (Array.isArray(pt) ? pt[4] : "-") || "-",
+            partName: pt.partName || (Array.isArray(pt) ? pt[5] : "-") || "-",
+            qty: pt.qty || (Array.isArray(pt) ? pt[6] : "1") || "1",
+            satuan: pt.satuan || (Array.isArray(pt) ? pt[7] : "-") || "-",
+            rnNumber: pt.rnNumber || (Array.isArray(pt) ? pt[8] : "-") || "-",
+            actionBy: p.actionBy || "PLANT"
+          });
+        });
+      } else {
+        semuaDpps.push({
+          tgl: p.tanggalPlan || "-",
+          unit: p.unit,
+          type: p.egi || "-",
+          psType: p.typePS || "-",
+          hmKmPs: p.planHM || "-",
+          keterangan: ketText,
+          deviasi: p.deviasi || "-",
+          locationPit: p.lokasi || "-",
+          noPart: "1",
+          partNumber: "-",
+          partName: "(Komposisi part belum terdaftar di FC PS)",
+          qty: "-",
+          satuan: "-",
+          rnNumber: "-",
+          actionBy: p.actionBy || "PLANT"
+        });
+      }
+    });
+  }
+
+  // 2. Isi dropdown View by Tanggal DPPS
   var selTgl = document.getElementById("filterTglDpps");
   var tglDipilih = selTgl ? selTgl.value : "";
-
   if (selTgl) {
     var daftarTgl = [];
     semuaDpps.forEach(function(d) {
       var t = String(d.tgl || "").trim();
-      if (t && daftarTgl.indexOf(t) === -1) daftarTgl.push(t);
+      if (t && t !== "-" && daftarTgl.indexOf(t) === -1) daftarTgl.push(t);
     });
+
     if (!tglDipilih && daftarTgl.length > 0) {
       tglDipilih = daftarTgl[0];
     }
-    var optHtml = '<option value="">-- Semua Tanggal --</option>';
+
+    var optHtml = '<option value="">-- Semua Tanggal (' + daftarTgl.length + ' hari) --</option>';
     daftarTgl.forEach(function(t) {
       var sel = (t === tglDipilih) ? " selected" : "";
       optHtml += '<option value="' + t + '"' + sel + '>' + t + '</option>';
@@ -4550,6 +4650,7 @@ function renderTabelSvcDpps() {
     selTgl.innerHTML = optHtml;
   }
 
+  // 3. Filter tabel berdasarkan tanggal terpilih & kata kunci pencarian
   var q = (document.getElementById("cariSvcDpps") ? document.getElementById("cariSvcDpps").value : "").toLowerCase().trim();
   var list = semuaDpps.filter(function(d) {
     var cocokTgl = !tglDipilih || (String(d.tgl || "").trim() === tglDipilih);
@@ -4558,10 +4659,11 @@ function renderTabelSvcDpps() {
   });
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data DPPS pada tanggal ini. Klik Refresh Data jika online.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data DPPS. Klik tombol Refresh Data di kanan atas.</td></tr>';
     return;
   }
 
+  // 4. Render baris: Kolom B-I teks hitam pada baris ke-1 tiap unit, teks putih pada baris part berikutnya
   var lastUnitGroup = "";
   tbody.innerHTML = list.map(function(d) {
     var groupKey = String(d.tgl + "|" + d.unit + "|" + d.psType).trim();
