@@ -4581,15 +4581,19 @@ function renderTabelSvcDpps() {
       urutPartUnit++;
     }
 
-    // Perbaiki pergeseran kolom Keterangan & Deviasi jika keterangan berisi angka HM yang sama
+    // Ambil Deviasi (Jam) & Lokasi asli dari openList (Historical) agar 100% akurat
+    var matchOpen = (cacheDataServiceTCM.openList || []).find(function(op) {
+      return String(op.unit || "").trim().toUpperCase() === String(d.unit || "").trim().toUpperCase() &&
+             String(op.typePS || "").trim().toUpperCase() === String(d.psType || "").trim().toUpperCase();
+    });
+
     var ketAsli = String(d.keterangan || "").trim();
     var devAsli = String(d.deviasi || "").trim();
-    var ketTampil = ketAsli;
-    var devTampil = devAsli;
-    if (ketAsli === String(d.hmKmPs || "").trim() && isNaN(parseFloat(devAsli))) {
-      ketTampil = devAsli; // KURANG / LEWAT
-      devTampil = "-";
-    }
+    var ketTampil = isNaN(parseFloat(ketAsli)) ? ketAsli : (isNaN(parseFloat(devAsli)) ? devAsli : "-");
+    var devTampil = (matchOpen && matchOpen.deviasi !== undefined && matchOpen.deviasi !== "")
+      ? matchOpen.deviasi
+      : (!isNaN(parseFloat(devAsli)) ? devAsli : "-");
+    var lokTampil = (matchOpen && matchOpen.lokasi) ? matchOpen.lokasi : (d.locationPit || "-");
 
     var styleKolomBI = isFirstRowOfUnit
       ? "color:#0f172a; font-weight:600; background:#ffffff;"
@@ -4603,7 +4607,7 @@ function renderTabelSvcDpps() {
       '<td style="white-space:nowrap; text-align:right; ' + styleKolomBI + '">' + (d.hmKmPs || "") + '</td>' +
       '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + ketTampil + '</td>' +
       '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + devTampil + '</td>' +
-      '<td style="white-space:nowrap; ' + styleKolomBI + '">' + (d.locationPit || "") + '</td>' +
+      '<td style="white-space:nowrap; ' + styleKolomBI + '">' + lokTampil + '</td>' +
       '<td style="text-align:center; font-weight:bold; color:#0f172a; background:#fff;">' + urutPartUnit + '</td>' +
       '<td style="white-space:nowrap; color:#0f172a; background:#fff;">' + (d.partNumber || "") + '</td>' +
       '<td style="color:#0f172a; background:#fff;">' + (d.partName || "") + '</td>' +
