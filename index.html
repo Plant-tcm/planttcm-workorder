@@ -728,6 +728,7 @@
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
     <button type="button" id="tabSvcPlan" onclick="gantiTabService('plan')" style="padding:8px 18px; border-radius:6px; border:none; background:#7c3aed; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">📅 Plan Service (Auto WO)</button>
     <button type="button" id="tabSvcHist" onclick="gantiTabService('hist')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📜 Historical Service</button>
+    <button type="button" id="tabSvcDpps" onclick="gantiTabService('dpps')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📋 DPPS</button>
     <button type="button" onclick="muatDataServiceTCM()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh Data</button>
   </div>
   <!-- PANEL 1: SCHEDULING DARI DATA STATUS PS = OPEN -->
@@ -822,7 +823,54 @@
       </table>
     </div>
   </div>
+
+  <!-- PANEL 3: DAILY PLAN PERIODICAL SERVICE (DPPS) -->
+  <div id="panelSvcDpps" style="display:none;">
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+      <div style="min-width:200px;">
+        <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">📅 View by Tanggal DPPS:</label>
+        <select id="filterTglDpps" onchange="renderTabelSvcDpps()" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; margin:0; background:#fff; font-size:13px;">
+          <option value="">-- Pilih Tanggal --</option>
+        </select>
+      </div>
+      <div style="flex:1; min-width:200px;">
+        <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Cari Unit / Part:</label>
+        <input type="text" id="cariSvcDpps" oninput="renderTabelSvcDpps()" placeholder="🔍 Cari Unit, Type PS, Part Number, atau Part Name..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; margin:0; box-sizing:border-box;">
+      </div>
+      <div>
+        <button type="button" onclick="cetakDppsTerpilih()" style="width:auto !important; margin:0; padding:9px 16px; background:#0f766e; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">🖨️ Cetak / PDF DPPS</button>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="max-height:540px; overflow:auto;">
+      <table style="min-width:1400px; font-size:12px; border-collapse:collapse;">
+        <thead>
+          <tr style="background:#64748b; color:#fff;">
+            <th>TGL</th>
+            <th>UNIT</th>
+            <th>TYPE</th>
+            <th>PS TYPE</th>
+            <th>HM/KM PS</th>
+            <th>KETERANGAN</th>
+            <th style="text-align:center;">DEVIASI (JAM)</th>
+            <th>LOCATION PIT</th>
+            <th style="text-align:center; width:40px;">NO</th>
+            <th>PART NUMBER</th>
+            <th>PART NAME</th>
+            <th style="text-align:center; width:50px;">QTY</th>
+            <th style="text-align:center; width:65px;">SATUAN</th>
+            <th>RN NUMBER</th>
+            <th>ACTION BY</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySvcDpps">
+          <tr><td colspan="15" style="text-align:center; padding:20px; color:#64748b;">Memuat data DPPS...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
+
 <!-- =========================================================================
      HALAMAN 1: KELOLA AKUN USER (GOOGLE SHEETS)
      ========================================================================= -->
@@ -4129,17 +4177,29 @@ function bukaHalamanServiceTCM() {
 function gantiTabService(tab) {
   document.getElementById("panelSvcPlan").style.display = (tab === "plan") ? "block" : "none";
   document.getElementById("panelSvcHist").style.display = (tab === "hist") ? "block" : "none";
+  if (document.getElementById("panelSvcDpps")) {
+    document.getElementById("panelSvcDpps").style.display = (tab === "dpps") ? "block" : "none";
+  }
 
-  var bPlan = document.getElementById("tabSvcPlan");
-  var bHist = document.getElementById("tabSvcHist");
-  bPlan.style.background = (tab === "plan") ? "#7c3aed" : "#fff";
-  bPlan.style.color = (tab === "plan") ? "#fff" : "#334155";
-  bPlan.style.border = (tab === "plan") ? "none" : "1px solid #cbd5e1";
+  var daftarTab = [
+    { id: "tabSvcPlan", key: "plan" },
+    { id: "tabSvcHist", key: "hist" },
+    { id: "tabSvcDpps", key: "dpps" }
+  ];
+  daftarTab.forEach(function(t) {
+    var btn = document.getElementById(t.id);
+    if (!btn) return;
+    var aktif = (t.key === tab);
+    btn.style.background = aktif ? "#7c3aed" : "#fff";
+    btn.style.color = aktif ? "#fff" : "#334155";
+    btn.style.border = aktif ? "none" : "1px solid #cbd5e1";
+  });
 
-  bHist.style.background = (tab === "hist") ? "#7c3aed" : "#fff";
-  bHist.style.color = (tab === "hist") ? "#fff" : "#334155";
-  bHist.style.border = (tab === "hist") ? "none" : "1px solid #cbd5e1";
+  if (tab === "dpps" && typeof renderTabelSvcDpps === "function") {
+    renderTabelSvcDpps();
+  }
 }
+
 function bukaHalamanServiceTCM() {
   document.getElementById("dashboardMenu").style.display = "none";
   if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
@@ -4162,6 +4222,7 @@ function bukaHalamanServiceTCM() {
 
   renderTabelSvcPlan();
   renderTabelSvcHist();
+  if (typeof renderTabelSvcDpps === "function") renderTabelSvcDpps();
 
   // 2. Hanya tarik data dari internet jika memori lokal benar-benar masih kosong
   var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) &&
@@ -4214,6 +4275,7 @@ function muatDataServiceTCM(dariTombol) {
         openList: rawOpen,
         historical: rawHist,
         fcParts: res.fcParts || []
+        dpps: res.dpps || []
       };
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
       renderTabelSvcPlan();
