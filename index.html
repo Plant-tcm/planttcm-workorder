@@ -3123,9 +3123,15 @@ function kirimSemuaKeGoogleSheet(otomatis) {
     simpanSemuaWO(dataTerbaru);
     updateBadgeBelumSync();
         // Auto-copy hasil WO kategori Service / PS ke Google Sheets Service TCM
-    var isWOService = String(itemKirim.actionType || "").toLowerCase().indexOf("service") > -1 ||
-                      String(itemKirim.component || "").toLowerCase().indexOf("maintenance") > -1 ||
-                      String(itemKirim.problemUnit || "").toLowerCase().indexOf("ps") > -1;
+    // Hanya salin ke Service TCM (tab Salinan_WO) jika benar-benar kategori Periodic Service (PS)
+    var teksCekPS = (
+      String(itemKirim.problemUnit || "") + " " +
+      String(itemKirim.detailAction || "")
+    ).toLowerCase();
+
+    var isWOService = teksCekPS.indexOf("periodic service") > -1 ||
+                      /\bps\s*[1-5]\b/.test(teksCekPS);
+
     if (isWOService && typeof SERVICE_WEB_APP_URL !== "undefined" && SERVICE_WEB_APP_URL.startsWith("http")) {
       var woCopy = Object.assign({}, itemKirim, { nomorWO: nomorResmi });
       fetch(SERVICE_WEB_APP_URL, {
