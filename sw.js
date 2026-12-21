@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wo-offline-auto-v2';
+const CACHE_NAME = 'wo-offline-auto-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html'
@@ -23,7 +23,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('https://google.com') || event.request.url.includes('https://google.com')) {
+  if (event.request.url.includes('https://google.com') || 
+      event.request.url.includes('googleusercontent.com') ||
+      event.request.url.includes('google.com')) {
     return;
   }
 
@@ -31,10 +33,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        const responseClone = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone)).catch(() => {});
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone)).catch(() => {});
+        }
         return networkResponse;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => {
+        return caches.match(event.request).then((res) => res || new Response('', { status: 503 }));
+      })
   );
 });
