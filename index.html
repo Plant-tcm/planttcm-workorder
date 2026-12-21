@@ -4270,14 +4270,19 @@ function renderTabelSvcPlan() {
   });
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Tidak ada jadwal PS dengan status Open.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Tidak ada jadwal PS dengan status Open. Klik Refresh Data jika online.</td></tr>';
     return;
   }
 
   tbody.innerHTML = list.map(function(p, idx) {
-    var woBadge = p.nomorWO
+    var adaWO = p.nomorWO && p.nomorWO.indexOf("WO/") === 0;
+    var woBadge = adaWO
       ? '<span style="color:#15803d; font-weight:bold;">' + p.nomorWO + '</span>'
       : '<span style="color:#94a3b8; font-style:italic;">Belum di-schedule</span>';
+
+    var statusBtn = adaWO
+      ? '<button type="button" onclick="bukaFormWODariPlan(\'' + p.nomorWO.replace(/'/g, "\\'") + '\')" title="Klik untuk isi Form WO ' + p.nomorWO + '" style="background:#fef3c7; color:#b45309; border:1px solid #f59e0b; padding:4px 12px; border-radius:12px; font-weight:bold; cursor:pointer;">Open ➔</button>'
+      : '<span style="background:#f1f5f9; color:#94a3b8; padding:3px 10px; border-radius:12px; font-weight:bold;">Open</span>';
 
     return '<tr>' +
       '<td style="text-align:center;"><input type="checkbox" class="chk-svc-open" value="' + p.rowSheet + '" data-wo="' + (p.nomorWO || "") + '"></td>' +
@@ -4292,9 +4297,32 @@ function renderTabelSvcPlan() {
       '<td style="font-weight:bold;">' + (p.typePS || "-") + '</td>' +
       '<td>' + (p.deviasi || "-") + '</td>' +
       '<td style="white-space:nowrap;">' + woBadge + '</td>' +
-      '<td style="text-align:center;"><span style="background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:12px; font-weight:bold;">Open</span></td>' +
+      '<td style="text-align:center;">' + statusBtn + '</td>' +
     '</tr>';
   }).join("");
+}
+
+function bukaFormWODariPlan(noWO) {
+  if (!noWO) return;
+
+  // 1. Pindah ke halaman 1. Report WO
+  if (typeof bukaFormReport === "function") {
+    bukaFormReport();
+  }
+
+  // 2. Pastikan dropdown jadwal di Form Report WO sudah terisi
+  if (typeof isiDropdownPlanMekanik === "function") {
+    isiDropdownPlanMekanik();
+  }
+
+  // 3. Pilih nomor WO pada dropdown & otomatis isi seluruh kolom WO (Unit, Lokasi, Type PS, Part PS)
+  var sel = document.getElementById("selPlanServiceMekanik");
+  if (sel) {
+    sel.value = noWO;
+  }
+  if (typeof terapkanPlanServiceKeWO === "function") {
+    terapkanPlanServiceKeWO(noWO);
+  }
 }
 
 function renderTabelSvcHist() {
