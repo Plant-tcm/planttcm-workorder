@@ -812,11 +812,8 @@
             <th>Jam Start</th>
             <th>Jam Finish</th>
             <th>Man Power</th>
-            <th>Email Inputer</th>
-            <th>Tanggal Input</th>
-            <th>Description Activity</th>
             <th>Temuan saat PS</th>
-            <th>Foto Dokumentasi (HM & Activity 1-20)</th>
+            <th>Nomor WO</th>
           </tr>
         </thead>
         <tbody id="tbodySvcHist">
@@ -4445,24 +4442,15 @@ function renderTabelSvcHist() {
   var list = (cacheDataServiceTCM.historical || []).filter(function(r) {
     var st = String(r[12] || "").trim().toLowerCase();
     if (st !== "close") return false;
-    return !q || r.slice(0, 25).join(" ").toLowerCase().indexOf(q) > -1;
+    return !q || r.slice(0, 23).join(" ").toLowerCase().indexOf(q) > -1;
   });
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="26" style="text-align:center; padding:20px; color:#64748b;">Belum ada data Historical Service dengan status Close.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="23" style="text-align:center; padding:20px; color:#64748b;">Belum ada data Historical Service dengan status Close.</td></tr>';
     return;
   }
 
   tbody.innerHTML = list.map(function(r, idx) {
-    var fotos = [];
-    for (var f = 25; f <= 45; f++) {
-      if (r[f] && String(r[f]).indexOf("http") === 0) {
-        var uImg = rapikanUrlGambar(r[f]);
-        fotos.push('<img src="' + uImg + '" onclick="lihatFotoBesar(this.src)" style="width:40px; height:40px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">');
-      }
-    }
-    var fotoHtml = fotos.length ? ('<div style="display:flex; gap:4px; flex-wrap:wrap;">' + fotos.join("") + '</div>') : "-";
-
     var comp = String(r[17] || "-").trim();
     var warnaComp = comp.toLowerCase() === "comply" ? "#15803d" : (comp.toLowerCase().indexOf("not") > -1 ? "#dc2626" : "#334155");
 
@@ -4489,13 +4477,11 @@ function renderTabelSvcHist() {
       '<td>' + (r[19] || "-") + '</td>' +
       '<td>' + (r[20] || "-") + '</td>' +
       '<td>' + (r[21] || "-") + '</td>' +
-      '<td style="white-space:nowrap;">' + (r[22] || "-") + '</td>' +
-      '<td>' + (r[23] || "-") + '</td>' +
-      '<td>' + (r[24] || "-") + '</td>' +
-      '<td>' + fotoHtml + '</td>' +
+      '<td style="font-weight:bold; color:#1e40af; white-space:nowrap;">' + (r[22] || "-") + '</td>' +
     '</tr>';
   }).join("");
 }
+
 
 function kirimScheduleOpenTerpilih() {
   if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk menyimpan jadwal.");
