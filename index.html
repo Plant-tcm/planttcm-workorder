@@ -1058,11 +1058,16 @@ function sinkronDataDariSheet(manual) {
     bukaLoadingSync("Sedang Menyinkronkan...", "Mengecek pembaruan data Unit, Lokasi, User & Work Order...");
   }
 
-  // Tambahkan baris ini agar data PRF_A2B ikut ter-sync & tersimpan offline di HP (khusus role ALL / ADMINISTRATOR)
-  var roleAktif = (localStorage.getItem("user_role") || "").trim().toUpperCase();
-  if ((roleAktif === "ALL" || roleAktif === "ADMINISTRATOR") && typeof muatDataPrfA2B === "function") {
-    muatDataPrfA2B(false);
-  }
+      // Tambahkan baris ini agar data PRF_A2B ikut ter-sync & tersimpan offline di HP (khusus role ALL / ADMINISTRATOR)
+      var roleAktif = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+      if ((roleAktif === "ALL" || roleAktif === "ADMINISTRATOR") && typeof muatDataPrfA2B === "function") {
+        muatDataPrfA2B(false);
+      }
+
+      // Sinkronkan otomatis data Plan Service, Historical, FC Part & DPPS ke memori offline HP/Laptop
+      if (typeof muatDataServiceTCM === "function") {
+        muatDataServiceTCM(false);
+      }
 
   window.terimaDataMaster = function(res) {
     if (typeof tutupLoadingSync === "function") tutupLoadingSync();
@@ -4167,9 +4172,10 @@ function bukaHalamanServiceTCM() {
 
   renderTabelSvcPlan();
   renderTabelSvcHist();
+  if (typeof renderTabelSvcDpps === "function") renderTabelSvcDpps();
 
-  var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) &&
-               (!cacheDataServiceTCM.historical || !cacheDataServiceTCM.historical.length);
+  var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) ||
+               (!cacheDataServiceTCM.dpps || !cacheDataServiceTCM.dpps.length);
   if (kosong && navigator.onLine) {
     muatDataServiceTCM(false);
   }
@@ -4518,6 +4524,121 @@ function kirimScheduleOpenTerpilih() {
   var sc = document.createElement("script");
   sc.src = url;
   document.body.appendChild(sc);
+}
+function renderTabelSvcDpps() {
+  var tbody = document.getElementById("tbodySvcDpps");
+  if (!tbody) return;
+
+  var semuaDpps = cacheDataServiceTCM.dpps || [];
+  var selTgl = document.getElementById("filterTglDpps");
+  var tglDipilih = selTgl ? selTgl.value : "";
+
+  if (selTgl) {
+    var daftarTgl = [];
+    semuaDpps.forEach(function(d) {
+      var t = String(d.tgl || "").trim();
+      if (t && daftarTgl.indexOf(t) === -1) daftarTgl.push(t);
+    });
+    if (!tglDipilih && daftarTgl.length > 0) {
+      tglDipilih = daftarTgl[0];
+    }
+    var optHtml = '<option value="">-- Semua Tanggal --</option>';
+    daftarTgl.forEach(function(t) {
+      var sel = (t === tglDipilih) ? " selected" : "";
+      optHtml += '<option value="' + t + '"' + sel + '>' + t + '</option>';
+    });
+    selTgl.innerHTML = optHtml;
+  }
+
+  var q = (document.getElementById("cariSvcDpps") ? document.getElementById("cariSvcDpps").value : "").toLowerCase().trim();
+  var list = semuaDpps.filter(function(d) {
+    var cocokTgl = !tglDipilih || (String(d.tgl || "").trim() === tglDipilih);
+    var teks = (d.unit + " " + d.type + " " + d.psType + " " + d.partNumber + " " + d.partName + " " + d.locationPit).toLowerCase();
+    return cocokTgl && (!q || teks.indexOf(q) > -1);
+  });
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data DPPS pada tanggal ini. Klik Refresh Data jika online.</td></tr>';
+    return;
+  }
+
+  var lastUnitGroup = "";
+  tbody.innerHTML = list.map(function(d) {
+    var groupKey = String(d.tgl + "|" + d.unit + "|" + d.psType).trim();
+    var isFirstRowOfUnit = (groupKey !== lastUnitGroup);
+    lastUnitGroup = groupKey;
+
+    var styleKolomBI = isFirstRowOfUnit
+      ? "color:#0f172a; font-weight:600; background:#ffffff;"
+      : "color:#ffffff; background:#ffffff; user-select:none;";
+
+    return '<tr>' +
+      '<td style="white-space:nowrap; ' + styleKolomBI + '">' + (d.tgl || "") + '</td>' +
+      '<td style="white-space:nowrap; ' + styleKolomBI + '">' + (d.unit || "") + '</td>' +
+      '<td style="white-space:nowrap; ' + styleKolomBI + '">' + (d.type || "") + '</td>' +
+      '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + (d.psType || "") + '</td>' +
+      '<td style="white-space:nowrap; text-align:right; ' + styleKolomBI + '">' + (d.hmKmPs || "") + '</td>' +
+      '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + (d.keterangan || "") + '</td>' +
+      '<td style="white-space:nowrap; text-align:center; ' + styleKolomBI + '">' + (d.deviasi || "") + '</td>' +
+      '<td style="white-space:nowrap; ' + styleKolomBI + '">' + (d.locationPit || "") + '</td>' +
+      '<td style="text-align:center; color:#0f172a; background:#fff;">' + (d.noPart || "") + '</td>' +
+      '<td style="white-space:nowrap; color:#0f172a; background:#fff;">' + (d.partNumber || "") + '</td>' +
+      '<td style="color:#0f172a; background:#fff;">' + (d.partName || "") + '</td>' +
+      '<td style="text-align:center; font-weight:bold; color:#0f172a; background:#fff;">' + (d.qty || "") + '</td>' +
+      '<td style="text-align:center; color:#0f172a; background:#fff;">' + (d.satuan || "") + '</td>' +
+      '<td style="white-space:nowrap; color:#0f172a; background:#fff;">' + (d.rnNumber || "") + '</td>' +
+      '<td style="white-space:nowrap; color:#0f172a; background:#fff;">' + (d.actionBy || "") + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function cetakDppsTerpilih() {
+  var selTgl = document.getElementById("filterTglDpps");
+  var tglLabel = (selTgl && selTgl.value) ? selTgl.value : "Semua Tanggal";
+  var isiTabel = document.getElementById("tbodySvcDpps").innerHTML;
+  var area = document.getElementById("areaPrint");
+  if (!area) return;
+
+  area.innerHTML =
+    '<div style="font-family:Arial,sans-serif; color:#000; background:#fff; padding:10px;">' +
+      '<div style="display:flex; justify-content:space-between; font-size:11px; font-weight:bold; margin-bottom:6px;">' +
+        '<span style="color:#dc2626;">NOTE : PS 1 UNIT MIDDLE WAJIB AMBIL SAMPLE OIL ENGINE</span>' +
+        '<span style="color:#0369a1; font-style:italic;">DT & HD sebelum Washing & Service wajib check pressure ke Pit stop Tyre</span>' +
+      '</div>' +
+      '<div style="text-align:center; margin-bottom:10px;">' +
+        '<div style="font-size:14px; font-weight:bold;">PT PRIMAJAYA PERSADA NUSANTARA — Site TCMM (Dept. Plant)</div>' +
+        '<div style="font-size:16px; font-weight:bold; margin:2px 0;">DAILY PLAN PERIODICAL SERVICE (DPPS)</div>' +
+        '<div style="font-size:13px; font-weight:bold;">' + tglLabel + '</div>' +
+      '</div>' +
+      '<table style="width:100%; border-collapse:collapse; font-size:10px;">' +
+        '<thead>' +
+          '<tr style="background:#cbd5e1; color:#000;">' +
+            '<th style="border:1px solid #000; padding:4px;">TGL</th>' +
+            '<th style="border:1px solid #000; padding:4px;">UNIT</th>' +
+            '<th style="border:1px solid #000; padding:4px;">TYPE</th>' +
+            '<th style="border:1px solid #000; padding:4px;">PS TYPE</th>' +
+            '<th style="border:1px solid #000; padding:4px;">HM/KM PS</th>' +
+            '<th style="border:1px solid #000; padding:4px;">KETERANGAN</th>' +
+            '<th style="border:1px solid #000; padding:4px;">DEVIASI (JAM)</th>' +
+            '<th style="border:1px solid #000; padding:4px;">LOCATION PIT</th>' +
+            '<th style="border:1px solid #000; padding:4px;">NO</th>' +
+            '<th style="border:1px solid #000; padding:4px;">PART NUMBER</th>' +
+            '<th style="border:1px solid #000; padding:4px;">PART NAME</th>' +
+            '<th style="border:1px solid #000; padding:4px;">QTY</th>' +
+            '<th style="border:1px solid #000; padding:4px;">SATUAN</th>' +
+            '<th style="border:1px solid #000; padding:4px;">RN NUMBER</th>' +
+            '<th style="border:1px solid #000; padding:4px;">ACTION BY</th>' +
+          '</tr>' +
+        '</thead>' +
+        '<tbody>' + isiTabel + '</tbody>' +
+      '</table>' +
+    '</div>';
+
+  area.style.display = "block";
+  setTimeout(function() {
+    window.print();
+    area.style.display = "none";
+  }, 300);
 }
 
 function muatJadwalServiceUntukMekanik(notif) {
