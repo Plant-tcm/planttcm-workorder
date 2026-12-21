@@ -4092,14 +4092,6 @@ function resetFilterPrfA2B() {
 // =========================================================================
 var cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || '{"openList":[],"historical":[]}');
 
-function bukaHalamanServiceTCM() {
-  var role = (localStorage.getItem("user_role") || "").trim().toUpperCase();
-  if (role !== "ADMINISTRATOR") {
-    alert("Akses ditolak! Menu Service sementara khusus untuk Administrator.");
-    kembaliKeMenu();
-    return;
-  }
-
   document.getElementById("dashboardMenu").style.display = "none";
   if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
   if (document.getElementById("navAtas")) {
