@@ -340,7 +340,7 @@
         </table>
       </div>
     </div>
-    <!-- BOX OUTSTANDING BACKLOG UNIT (DENGAN TAMBAH PART BL MANUAL & AUTOCOMPLETE) -->
+    <!-- BOX OUTSTANDING BACKLOG UNIT (DENGAN TAMBAH PART BL MANUAL & AUTOCOMPLETE RINGKAS) -->
     <div id="boxBlOutstandingWO" style="display:none; margin-top:10px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
         <span id="judulBlOutstandingUnit" onclick="toggleListBlOutstanding()" style="font-weight:bold; color:#92400e; font-size:12px; cursor:pointer;">📦 Daftar Outstanding Backlog Unit:</span>
@@ -350,7 +350,6 @@
           <button type="button" onclick="muatDataBlOutstanding(true)" style="width:auto !important; margin:0; padding:3px 9px; background:#d97706; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">🔄 Refresh BL</button>
         </div>
       </div>
-      <datalist id="dlBlPartMaster"></datalist>
       <div id="wrapTabelBlOutstanding" style="display:none; margin-top:8px; overflow-x:auto; background:#fff; border-radius:6px; border:1px solid #fde68a;">
         <table style="width:100%; border-collapse:collapse; font-size:12px;">
           <thead>
@@ -5024,26 +5023,87 @@ function toggleListBlOutstanding(paksaTutup) {
 }
 
 function muatDatalistBlMaster() {
-  var dl = document.getElementById("dlBlPartMaster");
-  if (!dl) return;
+  // Tidak menggunakan <datalist> pop-up besar bawaan browser
+}
 
+var inputPnBlAktif = null;
+
+function tampilkanSaranPnBl(inpPn) {
+  inputPnBlAktif = inpPn;
+  var boxSaran = document.getElementById("boxSaranPnBlCustom");
+  if (!boxSaran) {
+    boxSaran = document.createElement("div");
+    boxSaran.id = "boxSaranPnBlCustom";
+    boxSaran.style.cssText = "position:fixed; z-index:99999; background:#ffffff; border:1px solid #15803d; border-radius:6px; box-shadow:0 6px 18px rgba(0,0,0,0.18); max-height:210px; overflow-y:auto; font-size:12px; display:none;";
+    document.body.appendChild(boxSaran);
+  }
+
+  var q = String(inpPn.value || "").trim().toUpperCase();
   var list = (cacheBlOutstanding && Array.isArray(cacheBlOutstanding.blList)) ? cacheBlOutstanding.blList : new Array();
-  var seen = {};
-  var optHtml = "";
 
-  list.forEach(function(b) {
+  var cocok = new Array();
+  var seen = {};
+  for (var i = 0; i < list.length; i++) {
+    var b = list[i];
     var pn = String(b.partNumber || "").trim();
     var nm = String(b.partName || "").trim();
-    if (!pn && !nm) return;
-    var key = (pn + "|" + nm).toUpperCase();
-    if (seen[key]) return;
-    seen[key] = true;
+    var rn = String(b.rn || "").trim();
+    var unitAsal = String(b.cnUnit || "").trim();
+    if (!pn && !nm) continue;
 
-    var labelInfo = [nm, b.cnUnit ? ("Unit: " + b.cnUnit) : "", b.rn ? ("RN: " + b.rn) : ""].filter(Boolean).join(" | ");
-    optHtml += '<option value="' + pn.replace(/"/g, '&quot;') + '">' + labelInfo.replace(/</g, '&lt;') + '</option>';
+    var gabung = (pn + " " + nm + " " + rn + " " + unitAsal).toUpperCase();
+    if (!q || gabung.indexOf(q) > -1) {
+      var key = (pn + "|" + rn + "|" + unitAsal).toUpperCase();
+      if (!seen[key]) {
+        seen[key] = true;
+        cocok.push(b);
+        if (cocok.length >= 25) break;
+      }
+    }
+  }
+
+  if (!cocok.length) {
+    boxSaran.style.display = "none";
+    return;
+  }
+
+  var rect = inpPn.getBoundingClientRect();
+  boxSaran.style.left = rect.left + "px";
+  boxSaran.style.top = (rect.bottom + 2) + "px";
+  boxSaran.style.width = Math.max(rect.width, 320) + "px";
+
+  boxSaran.innerHTML = cocok.map(function(b, idx) {
+    return '<div class="item-saran-bl" data-idx="' + idx + '" style="padding:6px 9px; border-bottom:1px solid #e2e8f0; cursor:pointer; line-height:1.35;">' +
+      '<div style="font-weight:bold; color:#001f5b;">' + (b.partNumber || "-") + ' <span style="font-weight:normal; color:#15803d; font-size:11px;">(' + (b.cnUnit || "-") + ' | RN: ' + (b.rn || "-") + ')</span></div>' +
+      '<div style="color:#475569; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (b.partName || "-") + ' — PO: ' + (b.noPo || "-") + '</div>' +
+    '</div>';
+  }).join("");
+
+  boxSaran.querySelectorAll(".item-saran-bl").forEach(function(el, i) {
+    el.onmouseenter = function() { this.style.background = "#f0fdf4"; };
+    el.onmouseleave = function() { this.style.background = "#ffffff"; };
+    el.onmousedown = function(e) {
+      e.preventDefault();
+      terapkanItemBlKeBaris(inpPn, cocok[i]);
+      boxSaran.style.display = "none";
+    };
   });
 
-  dl.innerHTML = optHtml;
+  boxSaran.style.display = "block";
+}
+
+function terapkanItemBlKeBaris(inpPn, item) {
+  var tr = inpPn.closest("tr");
+  if (!tr || !item) return;
+
+  inpPn.value = item.partNumber || "";
+  tr.querySelector(".inp-bl-rn").value  = item.rn || "-";
+  tr.querySelector(".inp-bl-prf").value = item.prfErp || (item.cnUnit ? ("Ex-" + item.cnUnit) : "-");
+  tr.querySelector(".inp-bl-nm").value  = item.partName || "-";
+  tr.querySelector(".inp-bl-sat").value = item.satuan || "PCS";
+  tr.querySelector(".inp-bl-po").value  = item.noPo || "-";
+
+  sinkronPartTerpasangKeTextarea();
 }
 
 function tampilkanBlOutstandingUnit(cnUnit) {
@@ -5051,8 +5111,6 @@ function tampilkanBlOutstandingUnit(cnUnit) {
   var tbody = document.getElementById("tbodyBlOutstandingWO");
   var judul = document.getElementById("judulBlOutstandingUnit");
   if (!box || !tbody) return;
-
-  muatDatalistBlMaster();
 
   var cnCari = String(cnUnit || "").trim().toUpperCase();
   if (!cnCari) {
@@ -5141,7 +5199,7 @@ function tambahBarisBlManual() {
   var rowKosong = tbody.querySelector(".row-bl-kosong");
   if (rowKosong) rowKosong.remove();
 
-  muatDatalistBlMaster();
+  var styleReadonly = "padding:4px; border:1px solid #e2e8f0; border-radius:4px; font-size:11px; margin:0; background:#f1f5f9; color:#334155; cursor:not-allowed;";
 
   var tr = document.createElement("tr");
   tr.className = "row-bl-manual";
@@ -5150,21 +5208,26 @@ function tambahBarisBlManual() {
     '<td style="text-align:center; padding:4px;">' +
       '<input type="checkbox" class="chk-bl-manual" checked onchange="sinkronPartTerpasangKeTextarea()" style="width:16px; height:16px; cursor:pointer;">' +
     '</td>' +
-    '<td style="padding:4px;"><input type="text" class="inp-bl-rn" placeholder="RN" style="width:72px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; margin:0;"></td>' +
-    '<td style="padding:4px;"><input type="text" class="inp-bl-prf" placeholder="PRF / Unit Asal" style="width:95px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; margin:0;"></td>' +
-    '<td style="padding:4px;"><input type="text" class="inp-bl-pn" list="dlBlPartMaster" oninput="isiAutoDetailBlManual(this)" onchange="isiAutoDetailBlManual(this)" placeholder="Ketik/Pilih PN..." style="width:135px; padding:4px; border:1px solid #15803d; border-radius:4px; font-size:11px; font-weight:bold; color:#001f5b; margin:0;"></td>' +
-    '<td style="padding:4px;"><input type="text" class="inp-bl-nm" oninput="sinkronPartTerpasangKeTextarea()" placeholder="Description (Auto/Manual)" style="width:100%; min-width:160px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; margin:0; box-sizing:border-box;"></td>' +
-    '<td style="padding:4px; text-align:center;"><input type="text" class="inp-bl-qty" value="1" oninput="sinkronPartTerpasangKeTextarea()" style="width:45px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; text-align:center; font-weight:bold; margin:0;"></td>' +
-    '<td style="padding:4px; text-align:center;"><input type="text" class="inp-bl-sat" value="PCS" oninput="sinkronPartTerpasangKeTextarea()" style="width:48px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; text-align:center; margin:0;"></td>' +
-    '<td style="padding:4px;"><input type="text" class="inp-bl-po" oninput="sinkronPartTerpasangKeTextarea()" placeholder="No. PO / Ket" style="width:120px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; margin:0;"></td>';
+    '<td style="padding:4px;"><input type="text" class="inp-bl-rn" readonly placeholder="Auto RN" style="width:72px; ' + styleReadonly + '"></td>' +
+    '<td style="padding:4px;"><input type="text" class="inp-bl-prf" readonly placeholder="Auto PRF" style="width:95px; ' + styleReadonly + '"></td>' +
+    '<td style="padding:4px;"><input type="text" class="inp-bl-pn" autocomplete="off" onfocus="tampilkanSaranPnBl(this)" oninput="isiAutoDetailBlManual(this)" placeholder="Ketik PN..." style="width:135px; padding:4px; border:1px solid #15803d; border-radius:4px; font-size:11px; font-weight:bold; color:#001f5b; margin:0; background:#ffffff;"></td>' +
+    '<td style="padding:4px;"><input type="text" class="inp-bl-nm" readonly placeholder="Auto Description" style="width:100%; min-width:170px; box-sizing:border-box; ' + styleReadonly + '"></td>' +
+    '<td style="padding:4px; text-align:center;"><input type="text" class="inp-bl-qty" value="1" oninput="sinkronPartTerpasangKeTextarea()" style="width:45px; padding:4px; border:1px solid #15803d; border-radius:4px; font-size:11px; text-align:center; font-weight:bold; margin:0; background:#ffffff;"></td>' +
+    '<td style="padding:4px; text-align:center;"><input type="text" class="inp-bl-sat" readonly value="PCS" style="width:48px; text-align:center; ' + styleReadonly + '"></td>' +
+    '<td style="padding:4px;"><input type="text" class="inp-bl-po" readonly placeholder="Auto No. PO" style="width:130px; ' + styleReadonly + '"></td>';
 
   tbody.appendChild(tr);
   var inpPn = tr.querySelector(".inp-bl-pn");
-  if (inpPn) inpPn.focus();
+  if (inpPn) {
+    inpPn.focus();
+    tampilkanSaranPnBl(inpPn);
+  }
   sinkronPartTerpasangKeTextarea();
 }
 
 function isiAutoDetailBlManual(inpPn) {
+  tampilkanSaranPnBl(inpPn);
+
   var tr = inpPn.closest("tr");
   if (!tr) return;
 
@@ -5175,23 +5238,21 @@ function isiAutoDetailBlManual(inpPn) {
   });
 
   if (ketemu) {
-    var inpNm  = tr.querySelector(".inp-bl-nm");
-    var inpSat = tr.querySelector(".inp-bl-sat");
-    var inpRn  = tr.querySelector(".inp-bl-rn");
-    var inpPrf = tr.querySelector(".inp-bl-prf");
-    var inpPo  = tr.querySelector(".inp-bl-po");
-
-    if (inpNm && ketemu.partName) inpNm.value = ketemu.partName;
-    if (inpSat && ketemu.satuan) inpSat.value = ketemu.satuan;
-    if (inpRn && !inpRn.value && ketemu.rn) inpRn.value = ketemu.rn;
-    if (inpPrf && !inpPrf.value) inpPrf.value = ketemu.prfErp || (ketemu.cnUnit ? ("Ex-" + ketemu.cnUnit) : "");
-    if (inpPo && !inpPo.value && ketemu.noPo) inpPo.value = ketemu.noPo;
+    terapkanItemBlKeBaris(inpPn, ketemu);
+  } else {
+    tr.querySelector(".inp-bl-rn").value  = "";
+    tr.querySelector(".inp-bl-prf").value = "";
+    tr.querySelector(".inp-bl-nm").value  = "";
+    tr.querySelector(".inp-bl-sat").value = "PCS";
+    tr.querySelector(".inp-bl-po").value  = "";
+    sinkronPartTerpasangKeTextarea();
   }
-
-  sinkronPartTerpasangKeTextarea();
 }
 
-function sinkronPartTerpasangKeTextarea() {
+document.addEventListener("click", function(e) {
+  var boxSaran = document.getElementById("boxSaranPnBlCustom");
+
+  function sinkronPartTerpasangKeTextarea() {
   var ta = document.getElementById("partReplacement");
   if (!ta) return;
 
