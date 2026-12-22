@@ -3307,7 +3307,9 @@ function kirimSemuaKeGoogleSheet(otomatis) {
       String(itemKirim.detailAction || "")
     ).toLowerCase();
 
-    var isWOService = teksCekPS.indexOf("periodic service") > -1 ||
+    var isActionService = String(itemKirim.actionType || "").trim().toLowerCase() === "service";
+    var isWOService = isActionService ||
+                      teksCekPS.indexOf("periodic service") > -1 ||
                       /\bps\s*[1-5]\b/.test(teksCekPS);
 
     if (isWOService) {
