@@ -726,9 +726,10 @@
 
 <!-- Sub-Tab Navigasi -->
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
-    <button type="button" id="tabSvcPlan" onclick="gantiTabService('plan')" style="padding:8px 18px; border-radius:6px; border:none; background:#7c3aed; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">📅 Plan Service (Auto WO)</button>
-    <button type="button" id="tabSvcHist" onclick="gantiTabService('hist')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📜 Historical Service</button>
-    <button type="button" id="tabSvcDpps" onclick="gantiTabService('dpps')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📋 DPPS</button>
+    <button type="button" id="tabSvcPlan" onclick="gantiTabService('plan')" style="padding:8px 18px; border-radius:6px; border:none; background:#7c3aed; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">📅 Plan Service A2B(Auto WO)</button>
+    <button type="button" id="tabSvcHist" onclick="gantiTabService('hist')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📜 Historical A2B</button>
+    <button type="button" id="tabSvcDpps" onclick="gantiTabService('dpps')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📋 DPPS A2B</button>
+    <button type="button" id="tabSvcPlanTrans" onclick="gantiTabService('plan_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📅 Plan Transport (Auto WO)</button>
     <button type="button" id="tabSvcHistTrans" onclick="gantiTabService('hist_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">🚐 Historical Transport</button>
     <button type="button" id="tabSvcDppsTrans" onclick="gantiTabService('dpps_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📑 DPPS Transport</button>
     <button type="button" onclick="muatDataServiceTCM()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh Data</button>
@@ -4476,6 +4477,112 @@ function bukaHalamanServiceTCM() {
   if (boxForm) boxForm.style.display = "flex";
 
   gantiTabService("plan");
+  function isiDropdownTglPlanTrans() {
+  var sel = document.getElementById("filterTglPlanTrans");
+  if (!sel) return;
+  var list = (cacheDataServiceTCM && cacheDataServiceTCM.openListTransport) ? cacheDataServiceTCM.openListTransport : [];
+  var prev = sel.value;
+  var unik = [];
+  list.forEach(function(p) {
+    if (p.tanggalPlan && unik.indexOf(p.tanggalPlan) === -1) unik.push(p.tanggalPlan);
+  });
+  sel.innerHTML = '<option value="ALL">-- Semua Tanggal (' + list.length + ') --</option>' +
+    unik.map(function(t) { return '<option value="' + t + '">' + t + '</option>'; }).join("");
+  if (prev && (prev === "ALL" || unik.indexOf(prev) > -1)) sel.value = prev;
+}
+
+function toggleAllSvcOpenTrans(masterChk) {
+  var chks = document.querySelectorAll(".chk-svc-open-trans");
+  chks.forEach(function(c) { c.checked = masterChk.checked; });
+}
+
+function renderTabelSvcPlanTrans() {
+  var tbody = document.getElementById("tbodySvcPlanTrans");
+  if (!tbody) return;
+  if ((!cacheDataServiceTCM || !cacheDataServiceTCM.openListTransport) && localStorage.getItem("CACHE_SERVICE_TCM")) {
+    try { cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM")); } catch (e) {}
+  }
+  var list = (cacheDataServiceTCM && cacheDataServiceTCM.openListTransport) ? cacheDataServiceTCM.openListTransport : [];
+  var selTgl = document.getElementById("filterTglPlanTrans");
+  if (selTgl && selTgl.options.length <= 1 && list.length > 0) isiDropdownTglPlanTrans();
+
+  var tglFilter = selTgl ? selTgl.value : "ALL";
+  var q = (document.getElementById("cariSvcPlanTrans") ? document.getElementById("cariSvcPlanTrans").value : "").trim().toLowerCase();
+
+  var filtered = list.filter(function(p) {
+    if (tglFilter !== "ALL" && p.tanggalPlan !== tglFilter) return false;
+    if (!q) return true;
+    var gab = [p.unit, p.egi, p.lokasi, p.typePS, p.nomorWO].join(" ").toLowerCase();
+    return gab.indexOf(q) > -1;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Tidak ada unit Plan Transport ditemukan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(function(p, idx) {
+    var devRaw = String(p.deviasi || "-").trim();
+    var devNum = parseFloat(devRaw.replace(/\./g, "").replace(",", "."));
+    var devStyle = "";
+    if (!isNaN(devNum)) {
+      if (devNum >= 0 && devNum <= 500) {
+        devStyle = "background:#dcfce7; color:#15803d; border:1px solid #86efac;";
+      } else if (devNum >= -500 && devNum < 0) {
+        devStyle = "background:#ffedd5; color:#c2410c; border:1px solid #fdba74;";
+      } else if (devNum > 500) {
+        devStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
+      }
+    }
+    var devHtml = devStyle
+      ? '<span style="' + devStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; display:inline-block; min-width:42px; text-align:center;">' + devRaw + '</span>'
+      : devRaw;
+
+    var woBadge = p.nomorWO
+      ? '<span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:3px 8px; border-radius:6px; font-weight:bold; font-size:11px;">' + p.nomorWO + '</span>'
+      : '<span style="color:#94a3b8; font-style:italic; font-size:11px;">Belum di-schedule</span>';
+
+    var statusBtn = p.nomorWO
+      ? '<button type="button" onclick="bukaFormWODariPlanOpen(\'' + p.unit + '\',\'' + p.typePS + '\',\'' + p.planHM + '\',\'' + p.lokasi + '\',\'' + p.nomorWO + '\')" style="background:#f59e0b; color:#fff; border:none; padding:5px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">Open &rarr;</button>'
+      : '<span style="background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:12px; font-weight:bold; font-size:11px;">Open</span>';
+
+    return '<tr style="border-bottom:1px solid #e2e8f0;">' +
+      '<td style="text-align:center; padding:8px;"><input type="checkbox" class="chk-svc-open-trans" value="' + p.rowSheet + '" data-wo="' + (p.nomorWO || "") + '" data-unit="' + (p.unit || "") + '"></td>' +
+      '<td style="text-align:center; padding:8px;">' + (idx + 1) + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#0284c7;">TRANSPORT</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#0369a1; white-space:nowrap;">' + (p.tanggalPlan || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#001f5b;">' + p.unit + '</td>' +
+      '<td style="padding:8px;">' + (p.egi || "-") + '</td>' +
+      '<td style="padding:8px;">' + (p.lokasi || "-") + '</td>' +
+      '<td style="padding:8px;">' + (p.hmUpdate || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold;">' + (p.planHM || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold;">' + (p.typePS || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + devHtml + '</td>' +
+      '<td style="padding:8px; white-space:nowrap;">' + woBadge + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + statusBtn + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function kirimScheduleOpenTransport() {
+  var tglEl = document.getElementById("tglNextScheduleTrans");
+  var tgl = tglEl ? String(tglEl.value || "").trim() : "";
+  var terpilih = document.querySelectorAll(".chk-svc-open-trans:checked");
+  if (!tgl) { alert("Isi Tanggal Next Schedule terlebih dahulu!"); return; }
+  if (terpilih.length === 0) { alert("Centang minimal 1 unit Transport!"); return; }
+
+  var pairs = [];
+  terpilih.forEach(function(chk) {
+    var existingWO = chk.getAttribute("data-wo");
+    var noWO = existingWO ? existingWO : generateNomorWOOffline();
+    pairs.push(chk.value + "|" + noWO);
+  });
+
+  var sc = document.createElement("script");
+  sc.src = TRANSPORT_WEB_APP_URL + "?action=schedulePlanOpen&tanggalPlan=" + encodeURIComponent(tgl) + "&items=" + encodeURIComponent(pairs.join(",")) + "&callback=cbSimpanScheduleOpen&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
 
   // 1. Langsung tampilkan dari memori offline (localStorage)
   try {
@@ -4571,7 +4678,8 @@ function muatGabunganServiceTCMDanTransport(callbackFinal) {
     var list2 = (ok2 ? (resTr.openList || []) : []).map(function(x) { x._src = "TRANSPORT"; return x; });
     var gabungan = {
       status: "ok",
-      openList: list1.concat(list2),
+      openList: list1,
+      openListTransport: list2,
       historical: ok1 ? (resTCM.historical || []) : [],
       fcParts: (ok1 ? (resTCM.fcParts || []) : []).concat(ok2 ? (resTr.fcParts || []) : []),
       dpps: ok1 ? (resTCM.dpps || []) : [],
