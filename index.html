@@ -4595,11 +4595,37 @@ function kirimScheduleOpenTransport() {
     pairs.push(chk.value + "|" + noWO);
   });
 
+  var btnSave = document.querySelector('button[onclick="kirimScheduleOpenTransport()"]');
+  var teksAsli = btnSave ? btnSave.innerHTML : "☑️ Jadwalkan & Auto Create WO";
+  if (btnSave) {
+    btnSave.disabled = true;
+    btnSave.innerHTML = "⏳ Menyimpan Jadwal & WO...";
+  }
+
+  window.cbSimpanScheduleOpenTrans = function(res) {
+    if (btnSave) {
+      btnSave.disabled = false;
+      btnSave.innerHTML = teksAsli;
+    }
+    if (res && res.status === "ok") {
+      alert("✅ Berhasil menjadwalkan " + (res.updated || pairs.length) + " unit Transport & membuat Auto WO!");
+      if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
+    } else {
+      alert("❌ Gagal menyimpan jadwal Transport: " + (res ? res.message : "Koneksi terputus"));
+    }
+  };
+
   var sc = document.createElement("script");
-  sc.src = TRANSPORT_WEB_APP_URL + "?action=schedulePlanOpen&tanggalPlan=" + encodeURIComponent(tgl) + "&items=" + encodeURIComponent(pairs.join(",")) + "&callback=cbSimpanScheduleOpen&t=" + Date.now();
+  sc.src = TRANSPORT_WEB_APP_URL + "?action=schedulePlanOpen&tanggalPlan=" + encodeURIComponent(tgl) + "&items=" + encodeURIComponent(pairs.join(",")) + "&callback=cbSimpanScheduleOpenTrans&t=" + Date.now();
+  sc.onerror = function() {
+    if (btnSave) {
+      btnSave.disabled = false;
+      btnSave.innerHTML = teksAsli;
+    }
+    alert("❌ Gagal menghubungi server PS Transport. Periksa koneksi internet Anda.");
+  };
   document.body.appendChild(sc);
 }
-
 function bukaHalamanServiceTCM() {
   document.getElementById("dashboardMenu").style.display = "none";
   if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
