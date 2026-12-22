@@ -5349,45 +5349,26 @@ var sedangApplySchedule = false;
 var inpNomorUnitWO = document.getElementById("nomorUnit");
 if (inpNomorUnitWO) {
   var saatNomorUnitDigantiManual = function() {
-    if (sedangApplySchedule) return; // Abaikan jika diisi otomatis oleh sistem jadwal
+    if (sedangApplySchedule) return; // Abaikan jika diisi otomatis oleh klik jadwal
 
     var uVal = String(this.value || "").trim();
-    var uUpper = uVal.toUpperCase();
 
     // 1. Selalu perbarui daftar Outstanding Backlog untuk unit tersebut
     if (typeof tampilkanBlOutstandingUnit === "function") {
       tampilkanBlOutstandingUnit(uVal);
     }
 
+    // 2. Pastikan tetap di mode Input Manual & bersihkan list Komposisi Part PS
     var tbodyPart = document.getElementById("tbodyPartServiceWO");
     var boxPart = document.getElementById("boxKomposisiPartPS");
     var selPlan = document.getElementById("selPlanServiceMekanik");
 
-    // 2. Cek apakah unit yang dipilih/diketik cocok dengan salah satu jadwal WO Open yang tersedia
-    var jadwalCocok = null;
-    if (uUpper && cacheDataServiceTCM && Array.isArray(cacheDataServiceTCM.openList)) {
-      var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
-      var mapSudah = {};
-      semuaWO.forEach(function(w) { mapSudah[String(w.nomorWO || "").trim()] = true; });
+    if (selPlan) selPlan.value = "";
+    if (tbodyPart) tbodyPart.innerHTML = "";
+    if (boxPart) boxPart.style.display = "none";
 
-      jadwalCocok = cacheDataServiceTCM.openList.find(function(p) {
-        return p.nomorWO && p.nomorWO.indexOf("WO/") === 0 && !mapSudah[p.nomorWO] &&
-               String(p.unit || "").trim().toUpperCase() === uUpper;
-      });
-    }
-
-    if (jadwalCocok && selPlan) {
-      // Sebaliknya: Jika unit cocok dengan jadwal Open, otomatis pilih jadwal WO tersebut!
-      selPlan.value = jadwalCocok.nomorWO;
-      terapkanPlanServiceKeWO(jadwalCocok.nomorWO);
-    } else {
-      // Jika tidak ada jadwal Open untuk unit ini, kembalikan ke Input Manual & bersihkan list PS
-      if (selPlan) selPlan.value = "";
-      if (tbodyPart) tbodyPart.innerHTML = "";
-      if (boxPart) boxPart.style.display = "none";
-      if (typeof sinkronPartTerpasangKeTextarea === "function") {
-        sinkronPartTerpasangKeTextarea();
-      }
+    if (typeof sinkronPartTerpasangKeTextarea === "function") {
+      sinkronPartTerpasangKeTextarea();
     }
   };
 
