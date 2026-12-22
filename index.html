@@ -738,7 +738,7 @@
   <div id="panelSvcPlan">
     <!-- Bar Action Set Tanggal untuk Unit Open Terpilih -->
     <div id="boxFormBuatPlan" style="display:none; background:#f5f3ff; border:1px solid #c4b5fd; border-radius:8px; padding:14px; margin-bottom:14px; gap:12px; flex-wrap:wrap; align-items:end;">
-      <div style="min-width:190px;">
+      <div class="role-jadwal-only" style="min-width:190px;">
         <label style="display:block; font-size:12px; font-weight:bold; color:#5b21b6; margin-bottom:4px;">📅 Set Tanggal Next Schedule: <span style="color:red;">*</span></label>
         <input type="date" id="svcPlanTgl" style="width:100%; padding:8px; border:1px solid #c4b5fd; border-radius:6px; margin:0; background:#fff; box-sizing:border-box;">
       </div>
@@ -758,19 +758,17 @@
         <label style="display:block; font-size:12px; font-weight:bold; color:#5b21b6; margin-bottom:4px;">Filter Unit / Section Open:</label>
         <input type="text" id="cariSvcOpen" oninput="renderTabelSvcPlan()" placeholder="🔍 Cari Unit (cth: DT075, EX337) atau Section..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; margin:0; box-sizing:border-box;">
       </div>
-      <div>
+      <div class="role-jadwal-only">
         <button type="button" onclick="kirimScheduleOpenTerpilih()" style="width:auto !important; margin:0; padding:9px 18px; background:#7c3aed; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">✅ Jadwalkan & Auto Create WO</button>
       </div>
     </div>
-
     <div class="table-wrap" style="max-height:500px; overflow:auto;">
       <table>
         <thead>
           <tr>
-            <th style="width:40px; text-align:center;"><input type="checkbox" id="chkAllSvcOpen" onclick="togglePilihSemuaSvcOpen(this)"></th>
+            <th class="role-jadwal-only" style="width:40px; text-align:center;"><input type="checkbox" id="chkAllSvcOpen" onclick="togglePilihSemuaSvcOpen(this)"></th>
             <th style="width:45px; text-align:center;">No</th>
-            <th>Section</th>
-            <th>Tanggal Plan</th>
+            <th>Section</th>            <th>Tanggal Plan</th>
             <th>Unit</th>
             <th>EGI</th>
             <th>Lokasi</th>
@@ -878,7 +876,7 @@
     <!-- Wadah 3B: Plan Transport (Auto WO) -->
   <div id="boxSvcPlanTrans" style="display:none;">
     <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;">
-      <div>
+<div class="role-jadwal-only">
         <label style="font-size:12px; font-weight:bold; color:#334155; display:block; margin-bottom:4px;">📅 Set Tanggal Next Schedule:</label>
         <input type="date" id="tglNextScheduleTrans" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
       </div>
@@ -892,14 +890,14 @@
         <label style="font-size:12px; font-weight:bold; color:#334155; display:block; margin-bottom:4px;">Filter Unit / USER Open:</label>
         <input type="text" id="cariSvcPlanTrans" onkeyup="renderTabelSvcPlanTrans()" placeholder="🔍 Cari Unit (cth: PJLV067, PJBS017) atau USER..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
       </div>
-      <button type="button" onclick="kirimScheduleOpenTransport()" style="background:linear-gradient(135deg,#7c3aed,#5b21b6); color:#fff; border:none; padding:9px 18px; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap; box-shadow:0 2px 4px rgba(124,58,237,0.3); margin-bottom:1px;">☑️ Jadwalkan & Auto Create WO</button>
+<button type="button" class="role-jadwal-only" onclick="kirimScheduleOpenTransport()" style="background:linear-gradient(135deg,#7c3aed,#5b21b6); color:#fff; border:none; padding:9px 18px; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap; box-shadow:0 2px 4px rgba(124,58,237,0.3); margin-bottom:1px;">☑️ Jadwalkan & Auto Create WO</button>
     </div>
 
     <div style="overflow:auto; max-height:calc(100vh - 235px); min-height:580px; border:1px solid #cbd5e1; border-radius:8px;">
       <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff;">
         <thead style="position:sticky; top:0; z-index:2;">
           <tr style="background:#0f172a; color:#fff; text-align:left;">
-            <th style="padding:10px 8px; text-align:center;"><input type="checkbox" onclick="toggleAllSvcOpenTrans(this)"></th>
+            <th class="role-jadwal-only" style="padding:10px 8px; text-align:center;"><input type="checkbox" onclick="toggleAllSvcOpenTrans(this)"></th>
             <th style="padding:10px 8px; text-align:center;">No</th>
             <th style="padding:10px 8px;">Section</th>
             <th style="padding:10px 8px;">Tanggal Plan</th>
@@ -4506,10 +4504,17 @@ function toggleAllSvcOpenTrans(masterChk) {
   var chks = document.querySelectorAll(".chk-svc-open-trans");
   chks.forEach(function(c) { c.checked = masterChk.checked; });
 }
-
+function cekAksesJadwalService() {
+  var role = String(localStorage.getItem("user_role") || "").trim().toUpperCase();
+  return (role === "ALL" || role === "ADMINISTRATOR");
+}
 function renderTabelSvcPlanTrans() {
   var tbody = document.getElementById("tbodySvcPlanTrans");
   if (!tbody) return;
+  var bolehJadwal = cekAksesJadwalService();
+document.querySelectorAll(".role-jadwal-only").forEach(function(el) {
+  el.style.display = bolehJadwal ? "" : "none";
+});
   if ((!cacheDataServiceTCM || !cacheDataServiceTCM.openListTransport) && localStorage.getItem("CACHE_SERVICE_TCM")) {
     try { cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM")); } catch (e) {}
   }
@@ -4563,8 +4568,12 @@ function renderTabelSvcPlanTrans() {
       ? '<button type="button" onclick="bukaFormWODariPlanOpen(\'' + p.unit + '\',\'' + p.typePS + '\',\'' + p.planHM + '\',\'' + p.lokasi + '\',\'' + p.nomorWO + '\')" style="background:#f59e0b; color:#fff; border:none; padding:5px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">Open &rarr;</button>'
       : '<span style="background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:12px; font-weight:bold; font-size:11px;">Open</span>';
 
+    var tdCheckbox = bolehJadwal
+      ? '<td style="text-align:center; padding:8px;"><input type="checkbox" class="chk-svc-open-trans" value="' + p.rowSheet + '" data-wo="' + (p.nomorWO || "") + '" data-unit="' + (p.unit || "") + '"></td>'
+      : '';
+
     return '<tr style="border-bottom:1px solid #e2e8f0;">' +
-      '<td style="text-align:center; padding:8px;"><input type="checkbox" class="chk-svc-open-trans" value="' + p.rowSheet + '" data-wo="' + (p.nomorWO || "") + '" data-unit="' + (p.unit || "") + '"></td>' +
+      tdCheckbox +
       '<td style="text-align:center; padding:8px;">' + (idx + 1) + '</td>' +
       '<td style="padding:8px; font-weight:bold; color:#0284c7;">TRANSPORT</td>' +
       '<td style="padding:8px; font-weight:bold; color:#0369a1; white-space:nowrap;">' + (p.tanggalPlan || "-") + '</td>' +
@@ -4582,6 +4591,10 @@ function renderTabelSvcPlanTrans() {
 }
 
 function kirimScheduleOpenTransport() {
+  if (!cekAksesJadwalService()) {
+    alert("Akses ditolak! Menu Jadwal hanya untuk Role ALL dan Administrator.");
+    return;
+  }
   var tglEl = document.getElementById("tglNextScheduleTrans");
   var tgl = tglEl ? String(tglEl.value || "").trim() : "";
   var terpilih = document.querySelectorAll(".chk-svc-open-trans:checked");
@@ -4779,6 +4792,11 @@ function parseDeviasiAngka(val) {
 function renderTabelSvcPlan() {
   var tbody = document.getElementById("tbodySvcPlan");
   if (!tbody) return;
+
+  var bolehJadwal = cekAksesJadwalService();
+  document.querySelectorAll(".role-jadwal-only").forEach(function(el) {
+    el.style.display = bolehJadwal ? "" : "none";
+  });
 
   var semuaOpen = cacheDataServiceTCM.openList || [];
 
@@ -4983,6 +5001,10 @@ function renderTabelSvcHist() {
 
 
 function kirimScheduleOpenTerpilih() {
+  if (!cekAksesJadwalService()) {
+    alert("Akses ditolak! Menu Jadwal hanya untuk Role ALL dan Administrator.");
+    return;
+  }
   if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk menyimpan jadwal.");
   var tgl = document.getElementById("svcPlanTgl").value;
   if (!tgl) return alert("Harap isi Tanggal Next Schedule terlebih dahulu!");
