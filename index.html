@@ -4525,6 +4525,12 @@ function renderTabelSvcPlanTrans() {
     if (!q) return true;
     var gab = [p.unit, p.egi, p.lokasi, p.typePS, p.nomorWO].join(" ").toLowerCase();
     return gab.indexOf(q) > -1;
+  }).sort(function(a, b) {
+    var dA = parseFloat(String(a.deviasi || "").replace(/\./g, "").replace(",", "."));
+    var dB = parseFloat(String(b.deviasi || "").replace(/\./g, "").replace(",", "."));
+    if (isNaN(dA)) dA = -999999999;
+    if (isNaN(dB)) dB = -999999999;
+    return dB - dA;
   });
 
   if (filtered.length === 0) {
