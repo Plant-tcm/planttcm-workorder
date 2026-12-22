@@ -4464,7 +4464,7 @@ function renderTabelSvcPlan() {
           devStyle = "background:#dcfce7; color:#15803d; border:1px solid #86efac;";
         } else if (devNum >= -500 && devNum < 0) {
           devStyle = "background:#ffedd5; color:#c2410c; border:1px solid #fdba74;";
-        } else {
+        } else if (devNum > 500) {
           devStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
         }
       } else {
@@ -4476,7 +4476,9 @@ function renderTabelSvcPlan() {
           devStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
         }
       }
-      devHtml = '<span style="' + devStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; display:inline-block; min-width:42px; text-align:center;">' + devRaw + '</span>';
+      if (devStyle) {
+        devHtml = '<span style="' + devStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; display:inline-block; min-width:42px; text-align:center;">' + devRaw + '</span>';
+      }
     }
 
     return '<tr>' +
