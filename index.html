@@ -4764,39 +4764,44 @@ function terapkanPlanServiceKeWO(val) {
     }
     return;
   }
+
+  var plan = (cacheDataServiceTCM.openList || []).find(function(p) {
+    return p.nomorWO === val;
+  });
   if (!plan) return;
 
-  if (plan.nomorWO) document.getElementById("nomorWO").value = plan.nomorWO;
-  if (plan.lokasi) document.getElementById("lokasi").value = plan.lokasi;
-  if (plan.unit) document.getElementById("nomorUnit").value = plan.unit;
-  if (typeof tampilkanBlOutstandingUnit === "function") tampilkanBlOutstandingUnit(plan.unit);
+  sedangApplySchedule = true;
+  try {
+    if (plan.nomorWO) document.getElementById("nomorWO").value = plan.nomorWO;
+    if (plan.lokasi) document.getElementById("lokasi").value = plan.lokasi;
+    if (plan.unit) document.getElementById("nomorUnit").value = plan.unit;
+    if (typeof tampilkanBlOutstandingUnit === "function") tampilkanBlOutstandingUnit(plan.unit);
 
-  // 1. Kosongkan HM Unit agar mekanik menginput HM aktual di lapangan
-  document.getElementById("hmUnit").value = "";
+    document.getElementById("hmUnit").value = "";
 
-  // 2. Set otomatis Type Breakdown = SCM CLOSE & Action = Service
-  var selType = document.getElementById("typeBreakdown");
-  if (selType) selType.value = "SCM CLOSE";
-  var selAct = document.getElementById("actionType");
-  if (selAct) selAct.value = "Service";
+    var selType = document.getElementById("typeBreakdown");
+    if (selType) selType.value = "SCM CLOSE";
+    var selAct = document.getElementById("actionType");
+    if (selAct) selAct.value = "Service";
 
-  // 3. Centang otomatis Component = Engine System
-  var radEngine = document.querySelector('#compList input[value="Engine System"]');
-  if (radEngine) radEngine.checked = true;
+    var radEngine = document.querySelector('#compList input[value="Engine System"]');
+    if (radEngine) radEngine.checked = true;
 
-  document.getElementById("problemUnit").value = "Periodic Service " + plan.typePS + (plan.planHM ? " (Plan HM: " + plan.planHM + ")" : "");
-  document.getElementById("detailAction").value = "Pelaksanaan " + plan.typePS + " unit " + plan.unit;
+    document.getElementById("problemUnit").value = "Periodic Service " + plan.typePS + (plan.planHM ? " (Plan HM: " + plan.planHM + ")" : "");
+    document.getElementById("detailAction").value = "Pelaksanaan " + plan.typePS + " unit " + plan.unit;
 
-  // Cari EGI dari data plan atau dari Master POP jika kosong
-  var egiUnit = plan.egi || "";
-  if (!egiUnit && typeof masterDataPOP !== "undefined" && Array.isArray(masterDataPOP.unitList)) {
-    var uMatch = masterDataPOP.unitList.find(function(u) {
-      return String(u.unit || "").trim().toUpperCase() === String(plan.unit || "").trim().toUpperCase();
-    });
-    if (uMatch && uMatch.egi) egiUnit = uMatch.egi;
+    var egiUnit = plan.egi || "";
+    if (!egiUnit && typeof masterDataPOP !== "undefined" && Array.isArray(masterDataPOP.unitList)) {
+      var uMatch = masterDataPOP.unitList.find(function(u) {
+        return String(u.unit || "").trim().toUpperCase() === String(plan.unit || "").trim().toUpperCase();
+      });
+      if (uMatch && uMatch.egi) egiUnit = uMatch.egi;
+    }
+
+    tampilkanKomposisiPartPS(plan.unit, plan.typePS, egiUnit);
+  } finally {
+    sedangApplySchedule = false;
   }
-
-  tampilkanKomposisiPartPS(plan.unit, plan.typePS, egiUnit);
 }
 
 function tampilkanKomposisiPartPS(unit, typePS, egi) {
@@ -5339,38 +5344,50 @@ document.addEventListener("input", function(e) {
 });
 
 // Munculkan daftar Outstanding Backlog & hapus list PS jika Nomor Unit diganti manual
+var sedangApplySchedule = false;
+
 var inpNomorUnitWO = document.getElementById("nomorUnit");
 if (inpNomorUnitWO) {
   var saatNomorUnitDigantiManual = function() {
+    if (sedangApplySchedule) return; // Abaikan jika diisi otomatis oleh sistem jadwal
+
     var uVal = String(this.value || "").trim();
+    var uUpper = uVal.toUpperCase();
 
     // 1. Selalu perbarui daftar Outstanding Backlog untuk unit tersebut
     if (typeof tampilkanBlOutstandingUnit === "function") {
       tampilkanBlOutstandingUnit(uVal);
     }
 
-    // 2. Kosongkan & sembunyikan list Komposisi Part PS karena unit diganti manual
     var tbodyPart = document.getElementById("tbodyPartServiceWO");
     var boxPart = document.getElementById("boxKomposisiPartPS");
     var selPlan = document.getElementById("selPlanServiceMekanik");
 
-    if (selPlan && selPlan.value !== "") {
-      // Cek apakah unit yang diketik manual berbeda dengan unit pada jadwal yang dipilih
-      var planAktif = (cacheDataServiceTCM.openList || []).find(function(p) {
-        return p.nomorWO === selPlan.value;
+    // 2. Cek apakah unit yang dipilih/diketik cocok dengan salah satu jadwal WO Open yang tersedia
+    var jadwalCocok = null;
+    if (uUpper && cacheDataServiceTCM && Array.isArray(cacheDataServiceTCM.openList)) {
+      var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
+      var mapSudah = {};
+      semuaWO.forEach(function(w) { mapSudah[String(w.nomorWO || "").trim()] = true; });
+
+      jadwalCocok = cacheDataServiceTCM.openList.find(function(p) {
+        return p.nomorWO && p.nomorWO.indexOf("WO/") === 0 && !mapSudah[p.nomorWO] &&
+               String(p.unit || "").trim().toUpperCase() === uUpper;
       });
-      if (!planAktif || String(planAktif.unit || "").trim().toUpperCase() !== uVal.toUpperCase()) {
-        selPlan.value = "";
-        if (tbodyPart) tbodyPart.innerHTML = "";
-        if (boxPart) boxPart.style.display = "none";
-      }
-    } else {
-      if (tbodyPart) tbodyPart.innerHTML = "";
-      if (boxPart) boxPart.style.display = "none";
     }
 
-    if (typeof sinkronPartTerpasangKeTextarea === "function") {
-      sinkronPartTerpasangKeTextarea();
+    if (jadwalCocok && selPlan) {
+      // Sebaliknya: Jika unit cocok dengan jadwal Open, otomatis pilih jadwal WO tersebut!
+      selPlan.value = jadwalCocok.nomorWO;
+      terapkanPlanServiceKeWO(jadwalCocok.nomorWO);
+    } else {
+      // Jika tidak ada jadwal Open untuk unit ini, kembalikan ke Input Manual & bersihkan list PS
+      if (selPlan) selPlan.value = "";
+      if (tbodyPart) tbodyPart.innerHTML = "";
+      if (boxPart) boxPart.style.display = "none";
+      if (typeof sinkronPartTerpasangKeTextarea === "function") {
+        sinkronPartTerpasangKeTextarea();
+      }
     }
   };
 
