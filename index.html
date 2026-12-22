@@ -1004,6 +1004,7 @@
   const DB_KEY = "DB_WORK_ORDER_PJPN_OFFLINE_V1";
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyyOU70mzibCD1qx9aYhWpZ7qJETUEhzbJMyRsqAG0LaD6izDqQvkSB2MA-_dfwlysn4g/exec"; // <-- Ganti dengan URL /exec Anda
   const SERVICE_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyMWf0Jux6VY6fvsp64oUhhPPXwOgZ3no78dB0q9QRkdY6YkbHoj71GcLKrh8tbXKgm_A/exec";
+  const TRANSPORT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzUv3aoHyj4AyFn8aBAyWmIIWfrKlqgTJxKU1bH2pCiNrx1G0OyGZG9O8q7a2cCccQtuQ/exec";
   var DAFTAR_USER_OFFLINE = JSON.parse(localStorage.getItem("MASTER_USER")) || [
     { user: "01225029", pass: "01225029@", nama: "Yoyok Yulianto", role: "ALL", section: "Planner Track" },
     { user: "01226024", pass: "01226024@", nama: "Siswanto", role: "USER", section: "Mekanik 1 Wheel" }
@@ -3192,14 +3193,18 @@ function kirimSemuaKeGoogleSheet(otomatis) {
     var isWOService = teksCekPS.indexOf("periodic service") > -1 ||
                       /\bps\s*[1-5]\b/.test(teksCekPS);
 
-    if (isWOService && typeof SERVICE_WEB_APP_URL !== "undefined" && SERVICE_WEB_APP_URL.startsWith("http")) {
+    if (isWOService) {
       var woCopy = Object.assign({}, itemKirim, { nomorWO: nomorResmi });
-      fetch(SERVICE_WEB_APP_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "copyWOToService", wo: woCopy })
-      }).catch(function() {});
+      var isTransportUnit = (typeof getSectionDariUnit === "function" && getSectionDariUnit(woCopy.nomorUnit) === "TRANSPORT");
+      var urlTujuanCopy = isTransportUnit ? TRANSPORT_WEB_APP_URL : SERVICE_WEB_APP_URL;
+      if (typeof urlTujuanCopy !== "undefined" && urlTujuanCopy.startsWith("http")) {
+        fetch(urlTujuanCopy, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "copyWOToService", wo: woCopy })
+        }).catch(function() {});
+      }
     }
 
     if (typeof muatNotifApproval === "function") muatNotifApproval();
@@ -4309,8 +4314,44 @@ function muatDataServiceTCM(dariTombol) {
     }
   };
   var sc = document.createElement("script");
-  sc.src = SERVICE_WEB_APP_URL + "?action=getServiceTCM&callback=cbTerimaServiceTCM&t=" + Date.now();
-  document.body.appendChild(sc);
+  muatGabunganServiceTCMDanTransport(window.cbTerimaServiceTCM);
+}
+
+function muatGabunganServiceTCMDanTransport(callbackFinal) {
+  var resTCM = null, resTr = null, done = 0;
+  function selesaiSatu() {
+    done++;
+    if (done < 2) return;
+    var ok1 = resTCM && resTCM.status === "ok";
+    var ok2 = resTr && resTr.status === "ok";
+    if (!ok1 && !ok2) {
+      if (typeof callbackFinal === "function") callbackFinal(resTCM || resTr);
+      return;
+    }
+    var list1 = (ok1 ? (resTCM.openList || []) : []).map(function(x) { x._src = "TCM"; return x; });
+    var list2 = (ok2 ? (resTr.openList || []) : []).map(function(x) { x._src = "TRANSPORT"; return x; });
+    var gabungan = {
+      status: "ok",
+      openList: list1.concat(list2),
+      historical: (ok1 ? (resTCM.historical || []) : []).concat(ok2 ? (resTr.historical || []) : []),
+      fcParts: (ok1 ? (resTCM.fcParts || []) : []).concat(ok2 ? (resTr.fcParts || []) : []),
+      dpps: (ok1 ? (resTCM.dpps || []) : []).concat(ok2 ? (resTr.dpps || []) : [])
+    };
+    if (typeof callbackFinal === "function") callbackFinal(gabungan);
+  }
+  var ts = Date.now();
+  window._cbGabungTCM = function(r) { resTCM = r; selesaiSatu(); };
+  window._cbGabungTr  = function(r) { resTr = r; selesaiSatu(); };
+
+  var s1 = document.createElement("script");
+  s1.src = SERVICE_WEB_APP_URL + "?action=getServiceTCM&callback=_cbGabungTCM&t=" + ts;
+  s1.onerror = selesaiSatu;
+  document.body.appendChild(s1);
+
+  var s2 = document.createElement("script");
+  s2.src = TRANSPORT_WEB_APP_URL + "?action=getServiceTransport&callback=_cbGabungTr&t=" + ts;
+  s2.onerror = selesaiSatu;
+  document.body.appendChild(s2);
 }
 
 function togglePilihSemuaSvcOpen(master) {
@@ -4546,14 +4587,35 @@ function kirimScheduleOpenTerpilih() {
     }
   };
 
-  var url = SERVICE_WEB_APP_URL + "?action=schedulePlanOpen" +
-            "&tanggalPlan=" + encodeURIComponent(tgl) +
-            "&items=" + encodeURIComponent(pairs.join(",")) +
-            "&callback=cbSimpanScheduleOpen&t=" + Date.now();
+  var pairsTCM = [], pairsTr = [];
+  var listOpenCache = (cacheDataServiceTCM && cacheDataServiceTCM.openList) ? cacheDataServiceTCM.openList : [];
 
-  var sc = document.createElement("script");
-  sc.src = url;
-  document.body.appendChild(sc);
+  pairs.forEach(function(pr) {
+    var rNum = parseInt(pr.split("|")[0], 10);
+    var chkEl = document.querySelector('.chk-svc-open[data-row="' + rNum + '"]');
+    var unitEl = chkEl ? String(chkEl.getAttribute("data-unit") || "").toUpperCase() : "";
+    var isTransport = listOpenCache.some(function(x) {
+      return Number(x.rowSheet) === rNum && x._src === "TRANSPORT" && String(x.unit || "").toUpperCase() === unitEl;
+    }) || (typeof getSectionDariUnit === "function" && getSectionDariUnit(unitEl) === "TRANSPORT");
+
+    if (isTransport) {
+      pairsTr.push(pr);
+    } else {
+      pairsTCM.push(pr);
+    }
+  });
+
+  var tsSave = Date.now();
+  if (pairsTCM.length > 0) {
+    var sc1 = document.createElement("script");
+    sc1.src = SERVICE_WEB_APP_URL + "?action=schedulePlanOpen&tanggalPlan=" + encodeURIComponent(tgl) + "&items=" + encodeURIComponent(pairsTCM.join(",")) + "&callback=cbSimpanScheduleOpen&t=" + tsSave;
+    document.body.appendChild(sc1);
+  }
+  if (pairsTr.length > 0) {
+    var sc2 = document.createElement("script");
+    sc2.src = TRANSPORT_WEB_APP_URL + "?action=schedulePlanOpen&tanggalPlan=" + encodeURIComponent(tgl) + "&items=" + encodeURIComponent(pairsTr.join(",")) + "&callback=cbSimpanScheduleOpen&t=" + (tsSave + 1);
+    document.body.appendChild(sc2);
+  }
 }
 function renderTabelSvcDpps() {
   var tbody = document.getElementById("tbodySvcDpps");
@@ -4728,9 +4790,7 @@ function muatJadwalServiceUntukMekanik(notif) {
       if (notif) alert("✅ Jadwal Plan Service & Komposisi Part berhasil disimpan ke memori offline!");
     }
   };
-  var sc = document.createElement("script");
-  sc.src = SERVICE_WEB_APP_URL + "?action=getServiceTCM&callback=cbPlanMech&t=" + Date.now();
-  document.body.appendChild(sc);
+  muatGabunganServiceTCMDanTransport(window.cbPlanMech);
 }
 
 function isiDropdownPlanMekanik() {
