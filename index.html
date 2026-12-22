@@ -4355,7 +4355,37 @@ function renderTabelSvcPlan() {
     selTgl.innerHTML = optHtml;
   }
 
-  selTgl.innerHTML = '<option value="">--
+  // 1b. Isi otomatis pilihan Section unik + jumlah unitnya
+  var selSec = document.getElementById("filterSectionSvcOpen");
+  var secDipilih = selSec ? selSec.value : "";
+  if (selSec) {
+    var hitungSec = {};
+    var daftarSec = [];
+    semuaOpen.forEach(function(p) {
+      var s = String(p.section || "").trim().toUpperCase();
+      if (s && s !== "-" && s !== "#N/A") {
+        if (daftarSec.indexOf(s) === -1) daftarSec.push(s);
+        hitungSec[s] = (hitungSec[s] || 0) + 1;
+      }
+    });
+    daftarSec.sort();
+    var optSecHtml = '<option value="">-- Semua Section (' + semuaOpen.length + ') --</option>';
+    daftarSec.forEach(function(s) {
+      var selS = (s === secDipilih) ? " selected" : "";
+      optSecHtml += '<option value="' + s + '"' + selS + '>' + s + ' (' + hitungSec[s] + ' unit)</option>';
+    });
+    selSec.innerHTML = optSecHtml;
+  }
+
+  // 2. Filter Tanggal Plan, Section & Pencarian Unit
+  var q = (document.getElementById("cariSvcOpen") ? document.getElementById("cariSvcOpen").value : "").toLowerCase().trim();
+  var list = semuaOpen.filter(function(p) {
+    var cocokTgl = !tglDipilih || (String(p.tanggalPlan || "").trim() === tglDipilih);
+    var cocokSec = !secDipilih || (String(p.section || "").trim().toUpperCase() === secDipilih);
+    var cocokCari = !q || (p.unit + " " + p.section + " " + p.typePS + " " + p.lokasi + " " + (p.nomorWO || "")).toLowerCase().indexOf(q) > -1;
+    return cocokTgl && cocokSec && cocokCari;
+  });
+
   // 3. Urutkan: Yang sudah punya Nomor WO di atas, lalu Deviasi paling besar di atas
   list.sort(function(a, b) {
     var adaWoA = (a.nomorWO && String(a.nomorWO).trim().indexOf("WO/") === 0) ? 0 : 1;
@@ -4368,6 +4398,7 @@ function renderTabelSvcPlan() {
     tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Tidak ada jadwal PS untuk tanggal / filter tersebut.</td></tr>';
     return;
   }
+
 
   tbody.innerHTML = list.map(function(p, idx) {
     var adaWO = p.nomorWO && p.nomorWO.indexOf("WO/") === 0;
