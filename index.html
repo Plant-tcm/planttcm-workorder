@@ -5169,6 +5169,25 @@ document.addEventListener("input", function(e) {
     sinkronPartTerpasangKeTextarea();
   }
 });
+// Munculkan daftar Outstanding Backlog pada SEMUA jenis WO saat Nomor Unit dipilih/diubah
+var inpNomorUnitWO = document.getElementById("nomorUnit");
+if (inpNomorUnitWO) {
+  inpNomorUnitWO.addEventListener("change", function() {
+    if (typeof tampilkanBlOutstandingUnit === "function") {
+      tampilkanBlOutstandingUnit(this.value);
+    }
+  });
+  inpNomorUnitWO.addEventListener("input", function() {
+    if (typeof tampilkanBlOutstandingUnit === "function") {
+      tampilkanBlOutstandingUnit(this.value);
+    }
+  });
+}
+
+// Pastikan data BL Outstanding ikut termuat sejak halaman dibuka
+if (typeof muatDataBlOutstanding === "function") {
+  muatDataBlOutstanding(false);
+}
 </script>
 </body>
 </html>
