@@ -4598,21 +4598,21 @@ function kirimScheduleOpenTerpilih() {
   };
 
   var pairsTCM = [], pairsTr = [];
-  var listOpenCache = (cacheDataServiceTCM && cacheDataServiceTCM.openList) ? cacheDataServiceTCM.openList : [];
+  checked.forEach(function(chk) {
+    var rNum = chk.value;
+    var existingWO = chk.getAttribute("data-wo");
+    var noWO = existingWO ? existingWO : generateAutoNoWO();
+    var pairStr = rNum + "|" + noWO;
+    var srcEl = String(chk.getAttribute("data-src") || "").toUpperCase();
+    var unitEl = String(chk.getAttribute("data-unit") || "").toUpperCase();
+    var isTransport = (srcEl === "TRANSPORT") || (typeof getSectionDariUnit === "function" && getSectionDariUnit(unitEl) === "TRANSPORT");
 
-pairs.forEach(function(pr) {
-  var rNum = parseInt(pr.split("|")[0], 10);
-  var chkEl = document.querySelector('.chk-svc-open[value="' + rNum + '"]:checked');
-  var srcEl = chkEl ? String(chkEl.getAttribute("data-src") || "").toUpperCase() : "";
-  var unitEl = chkEl ? String(chkEl.getAttribute("data-unit") || "").toUpperCase() : "";
-  var isTransport = (srcEl === "TRANSPORT") || (typeof getSectionDariUnit === "function" && getSectionDariUnit(unitEl) === "TRANSPORT");
-
-  if (isTransport) {
-    pairsTr.push(pr);
-  } else {
-    pairsTCM.push(pr);
-  }
-});
+    if (isTransport) {
+      pairsTr.push(pairStr);
+    } else {
+      pairsTCM.push(pairStr);
+    }
+  });
 
   var tsSave = Date.now();
   if (pairsTCM.length > 0) {
