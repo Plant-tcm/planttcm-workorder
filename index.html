@@ -4242,36 +4242,6 @@ function resetFilterPrfA2B() {
 // MENU 6: SERVICE (PLAN PS, HISTORICAL & AUTO CREATE WO)
 // =========================================================================
 var cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || '{"openList":[],"historical":[]}');
-
-function bukaHalamanServiceTCM() {
-  document.getElementById("dashboardMenu").style.display = "none";
-  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
-  if (document.getElementById("navAtas")) {
-    document.getElementById("navAtas").style.display = "flex";
-    document.getElementById("navAtas").style.maxWidth = "98%";
-  }
-  document.getElementById("pageServiceTCM").style.display = "block";
-
-  var boxForm = document.getElementById("boxFormBuatPlan");
-  if (boxForm) boxForm.style.display = "flex";
-
-  gantiTabService("plan");
-
-  try {
-    var saved = localStorage.getItem("CACHE_SERVICE_TCM");
-    if (saved) cacheDataServiceTCM = JSON.parse(saved);
-  } catch (e) {}
-
-  renderTabelSvcPlan();
-  renderTabelSvcHist();
-  if (typeof renderTabelSvcDpps === "function") renderTabelSvcDpps();
-
-  var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) ||
-               (!cacheDataServiceTCM.dpps || !cacheDataServiceTCM.dpps.length);
-  if (kosong && navigator.onLine) {
-    muatDataServiceTCM(false);
-  }
-}
 function gantiTabService(tab) {
   if (document.getElementById("panelSvcPlan")) {
     document.getElementById("panelSvcPlan").style.display = (tab === "plan") ? "block" : "none";
@@ -4281,6 +4251,9 @@ function gantiTabService(tab) {
   }
   if (document.getElementById("panelSvcDpps")) {
     document.getElementById("panelSvcDpps").style.display = (tab === "dpps") ? "block" : "none";
+  }
+  if (document.getElementById("boxSvcPlanTrans")) {
+    document.getElementById("boxSvcPlanTrans").style.display = (tab === "plan_trans") ? "block" : "none";
   }
   if (document.getElementById("boxSvcHistTrans")) {
     document.getElementById("boxSvcHistTrans").style.display = (tab === "hist_trans") ? "block" : "none";
@@ -4293,6 +4266,7 @@ function gantiTabService(tab) {
     { id: "tabSvcPlan",      key: "plan" },
     { id: "tabSvcHist",      key: "hist" },
     { id: "tabSvcDpps",      key: "dpps" },
+    { id: "tabSvcPlanTrans", key: "plan_trans" },
     { id: "tabSvcHistTrans", key: "hist_trans" },
     { id: "tabSvcDppsTrans", key: "dpps_trans" }
   ];
@@ -4307,6 +4281,10 @@ function gantiTabService(tab) {
 
   if (tab === "dpps" && typeof renderTabelSvcDpps === "function") {
     renderTabelSvcDpps();
+  }
+  if (tab === "plan_trans") {
+    if (typeof isiDropdownTglPlanTrans === "function") isiDropdownTglPlanTrans();
+    if (typeof renderTabelSvcPlanTrans === "function") renderTabelSvcPlanTrans();
   }
   if (tab === "hist_trans" && typeof renderTabelSvcHistTrans === "function") {
     renderTabelSvcHistTrans();
@@ -4583,7 +4561,35 @@ function kirimScheduleOpenTransport() {
   document.body.appendChild(sc);
 }
 
+function bukaHalamanServiceTCM() {
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "98%";
+  }
+  document.getElementById("pageServiceTCM").style.display = "block";
 
+  var boxForm = document.getElementById("boxFormBuatPlan");
+  if (boxForm) boxForm.style.display = "flex";
+
+  gantiTabService("plan");
+
+  try {
+    var saved = localStorage.getItem("CACHE_SERVICE_TCM");
+    if (saved) cacheDataServiceTCM = JSON.parse(saved);
+  } catch (e) {}
+
+  renderTabelSvcPlan();
+  renderTabelSvcHist();
+  if (typeof renderTabelSvcDpps === "function") renderTabelSvcDpps();
+
+  var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) ||
+               (!cacheDataServiceTCM.dpps || !cacheDataServiceTCM.dpps.length);
+  if (kosong && navigator.onLine) {
+    muatDataServiceTCM(false);
+  }
+}
   // 1. Langsung tampilkan dari memori offline (localStorage)
   try {
     var saved = localStorage.getItem("CACHE_SERVICE_TCM");
