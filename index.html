@@ -4752,17 +4752,18 @@ function isiDropdownPlanMekanik() {
   sel.innerHTML = opt;
 }
 
-
 function terapkanPlanServiceKeWO(val) {
   var boxPart = document.getElementById("boxKomposisiPartPS");
+  var tbodyPart = document.getElementById("tbodyPartServiceWO");
   if (!val) {
     generateNomorWOOffline();
+    if (tbodyPart) tbodyPart.innerHTML = "";
     if (boxPart) boxPart.style.display = "none";
+    if (typeof sinkronPartTerpasangKeTextarea === "function") {
+      sinkronPartTerpasangKeTextarea();
+    }
     return;
   }
-  var plan = (cacheDataServiceTCM.openList || []).find(function(p) {
-    return p.nomorWO === val;
-  });
   if (!plan) return;
 
   if (plan.nomorWO) document.getElementById("nomorWO").value = plan.nomorWO;
@@ -5337,19 +5338,44 @@ document.addEventListener("input", function(e) {
   }
 });
 
-// Munculkan daftar Outstanding Backlog pada SEMUA jenis WO saat Nomor Unit dipilih/diubah
+// Munculkan daftar Outstanding Backlog & hapus list PS jika Nomor Unit diganti manual
 var inpNomorUnitWO = document.getElementById("nomorUnit");
 if (inpNomorUnitWO) {
-  inpNomorUnitWO.addEventListener("change", function() {
+  var saatNomorUnitDigantiManual = function() {
+    var uVal = String(this.value || "").trim();
+
+    // 1. Selalu perbarui daftar Outstanding Backlog untuk unit tersebut
     if (typeof tampilkanBlOutstandingUnit === "function") {
-      tampilkanBlOutstandingUnit(this.value);
+      tampilkanBlOutstandingUnit(uVal);
     }
-  });
-  inpNomorUnitWO.addEventListener("input", function() {
-    if (typeof tampilkanBlOutstandingUnit === "function") {
-      tampilkanBlOutstandingUnit(this.value);
+
+    // 2. Kosongkan & sembunyikan list Komposisi Part PS karena unit diganti manual
+    var tbodyPart = document.getElementById("tbodyPartServiceWO");
+    var boxPart = document.getElementById("boxKomposisiPartPS");
+    var selPlan = document.getElementById("selPlanServiceMekanik");
+
+    if (selPlan && selPlan.value !== "") {
+      // Cek apakah unit yang diketik manual berbeda dengan unit pada jadwal yang dipilih
+      var planAktif = (cacheDataServiceTCM.openList || []).find(function(p) {
+        return p.nomorWO === selPlan.value;
+      });
+      if (!planAktif || String(planAktif.unit || "").trim().toUpperCase() !== uVal.toUpperCase()) {
+        selPlan.value = "";
+        if (tbodyPart) tbodyPart.innerHTML = "";
+        if (boxPart) boxPart.style.display = "none";
+      }
+    } else {
+      if (tbodyPart) tbodyPart.innerHTML = "";
+      if (boxPart) boxPart.style.display = "none";
     }
-  });
+
+    if (typeof sinkronPartTerpasangKeTextarea === "function") {
+      sinkronPartTerpasangKeTextarea();
+    }
+  };
+
+  inpNomorUnitWO.addEventListener("change", saatNomorUnitDigantiManual);
+  inpNomorUnitWO.addEventListener("input", saatNomorUnitDigantiManual);
 }
 
 // Pastikan data BL Outstanding ikut termuat sejak halaman dibuka
