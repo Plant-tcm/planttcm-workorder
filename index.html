@@ -4565,7 +4565,7 @@ document.querySelectorAll(".role-jadwal-only").forEach(function(el) {
       : '<span style="color:#94a3b8; font-style:italic; font-size:11px;">Belum di-schedule</span>';
 
     var statusBtn = p.nomorWO
-      ? '<button type="button" onclick="bukaFormWODariPlanOpen(\'' + p.unit + '\',\'' + p.typePS + '\',\'' + p.planHM + '\',\'' + p.lokasi + '\',\'' + p.nomorWO + '\')" style="background:#f59e0b; color:#fff; border:none; padding:5px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">Open &rarr;</button>'
+      ? '<button type="button" onclick="bukaFormWODariPlan(\'' + String(p.nomorWO).replace(/'/g, "\\'") + '\')" title="Klik untuk isi Form WO ' + p.nomorWO + '" style="background:#fef3c7; color:#b45309; border:1px solid #f59e0b; padding:3px 10px; border-radius:12px; font-weight:bold; font-size:11px; cursor:pointer;">Open ➔</button>'
       : '<span style="background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:12px; font-weight:bold; font-size:11px;">Open</span>';
 
     var tdCheckbox = bolehJadwal
