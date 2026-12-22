@@ -4493,12 +4493,15 @@ function muatDataServiceTCM(dariTombol) {
         });
       }
 
-      cacheDataServiceTCM = {
-        openList: res.openList || res.plan || [],
-        historical: res.historical || [],
-        fcParts: res.fcParts || [],
-        dpps: res.dpps || []
-      };
+    cacheDataServiceTCM = {
+      openList: res.openList || [],
+      historical: res.historical || [],
+      fcParts: res.fcParts || [],
+      dpps: res.dpps || [],
+      historicalTransport: res.historicalTransport || [],
+      dppsTransport: res.dppsTransport || []
+    };
+
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
       renderTabelSvcPlan();
       renderTabelSvcHist();
@@ -4987,12 +4990,15 @@ function muatJadwalServiceUntukMekanik(notif) {
   // 2. Jika Online, perbarui cache lokal dari server Service TCM
   window.cbPlanMech = function(res) {
     if (res && res.status === "ok") {
-      cacheDataServiceTCM = {
-        openList: res.openList || res.plan || [],
-        historical: res.historical || [],
-        fcParts: res.fcParts || [],
-        dpps: res.dpps || []
-      };
+    cacheDataServiceTCM = {
+      openList: res.openList || [],
+      historical: res.historical || [],
+      fcParts: res.fcParts || [],
+      dpps: res.dpps || [],
+      historicalTransport: res.historicalTransport || [],
+      dppsTransport: res.dppsTransport || []
+    };
+
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
       isiDropdownPlanMekanik();
       if (notif) alert("✅ Jadwal Plan Service & Komposisi Part berhasil disimpan ke memori offline!");
