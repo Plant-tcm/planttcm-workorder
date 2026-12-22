@@ -4718,6 +4718,7 @@ function muatJadwalServiceUntukMekanik(notif) {
         openList: res.openList || res.plan || [],
         historical: res.historical || [],
         fcParts: res.fcParts || []
+        dpps: res.dpps || []
       };
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
       isiDropdownPlanMekanik();
