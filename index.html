@@ -886,10 +886,8 @@
             <th style="padding:10px 8px;">Date</th>
             <th style="padding:10px 8px;">Unit</th>
             <th style="padding:10px 8px;">USER</th>
-            <th style="padding:10px 8px;">HM Update</th>
             <th style="padding:10px 8px;">Intv. PS</th>
             <th style="padding:10px 8px;">Type PS</th>
-            <th style="padding:10px 8px; text-align:center;">Dev</th>
             <th style="padding:10px 8px;">DATE2</th>
             <th style="padding:10px 8px;">HM</th>
             <th style="padding:10px 8px; text-align:center;">Dev3</th>
@@ -899,7 +897,7 @@
           </tr>
         </thead>
         <tbody id="tbodySvcHistTrans">
-          <tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat Historical Transport...</td></tr>
+          <tr><td colspan="11" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat Historical Transport...</td></tr>
         </tbody>
       </table>
     </div>
@@ -4333,7 +4331,7 @@ function renderTabelSvcHistTrans() {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data Historical Transport ditemukan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data Historical Transport ditemukan.</td></tr>';
     return;
   }
 
@@ -4344,10 +4342,8 @@ function renderTabelSvcHistTrans() {
       '<td style="padding:8px; white-space:nowrap;">' + (r[0] || "-") + '</td>' +
       '<td style="padding:8px; font-weight:bold; color:#0f172a;">' + (r[1] || "-") + '</td>' +
       '<td style="padding:8px;">' + (r[2] || "-") + '</td>' +
-      '<td style="padding:8px;">' + (r[3] || "-") + '</td>' +
       '<td style="padding:8px; font-weight:bold;">' + (r[4] || "-") + '</td>' +
       '<td style="padding:8px; font-weight:bold;">' + (r[5] || "-") + '</td>' +
-      '<td style="padding:8px; text-align:center;">' + (r[6] || "-") + '</td>' +
       '<td style="padding:8px; white-space:nowrap;">' + (r[7] || "-") + '</td>' +
       '<td style="padding:8px; font-weight:bold;">' + (r[8] || "-") + '</td>' +
       '<td style="padding:8px; text-align:center;">' + (r[9] || "-") + '</td>' +
