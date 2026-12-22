@@ -724,11 +724,13 @@
     <div class="sub" style="color:#64748b; font-size:13px;">Terhubung langsung dengan Google Sheets Service TCM (Tab plan PS & Historical)</div>
   </div>
 
-  <!-- Sub-Tab Navigasi -->
+<!-- Sub-Tab Navigasi -->
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
     <button type="button" id="tabSvcPlan" onclick="gantiTabService('plan')" style="padding:8px 18px; border-radius:6px; border:none; background:#7c3aed; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">📅 Plan Service (Auto WO)</button>
     <button type="button" id="tabSvcHist" onclick="gantiTabService('hist')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📜 Historical Service</button>
     <button type="button" id="tabSvcDpps" onclick="gantiTabService('dpps')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📋 DPPS</button>
+    <button type="button" id="tabSvcHistTrans" onclick="gantiTabService('hist_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">🚐 Historical Transport</button>
+    <button type="button" id="tabSvcDppsTrans" onclick="gantiTabService('dpps_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📑 DPPS Transport</button>
     <button type="button" onclick="muatDataServiceTCM()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh Data</button>
   </div>
   <!-- PANEL 1: SCHEDULING DARI DATA STATUS PS = OPEN -->
@@ -868,6 +870,80 @@
         </thead>
         <tbody id="tbodySvcDpps">
           <tr><td colspan="15" style="text-align:center; padding:20px; color:#64748b;">Memuat data DPPS...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <!-- Wadah 4: Historical Transport -->
+  <div id="boxSvcHistTrans" style="display:none;">
+    <div style="margin-bottom:12px;">
+      <input type="text" id="cariSvcHistTrans" onkeyup="renderTabelSvcHistTrans()" placeholder="🔍 Cari Unit, Type PS, Lokasi, atau Keterangan Transport..." style="width:100%; max-width:450px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+    </div>
+    <div style="overflow-x:auto; border:1px solid #cbd5e1; border-radius:8px;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff;">
+        <thead>
+          <tr style="background:#0f172a; color:#fff; text-align:left;">
+            <th style="padding:10px 8px;">NO.</th>
+            <th style="padding:10px 8px;">Section</th>
+            <th style="padding:10px 8px;">Tanggal Plan</th>
+            <th style="padding:10px 8px;">Unit</th>
+            <th style="padding:10px 8px;">EGI / Type</th>
+            <th style="padding:10px 8px;">User / Lokasi</th>
+            <th style="padding:10px 8px;">HM Update</th>
+            <th style="padding:10px 8px;">Plan HM</th>
+            <th style="padding:10px 8px;">Type PS</th>
+            <th style="padding:10px 8px;">Remark / No. WO</th>
+            <th style="padding:10px 8px;">Deviasi</th>
+            <th style="padding:10px 8px;">Status PS</th>
+            <th style="padding:10px 8px;">Tanggal Service</th>
+            <th style="padding:10px 8px;">HM Service</th>
+            <th style="padding:10px 8px;">Deviasi Aktual</th>
+            <th style="padding:10px 8px;">PS Compliance</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySvcHistTrans">
+          <tr><td colspan="16" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat Historical Transport...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Wadah 5: DPPS Transport -->
+  <div id="boxSvcDppsTrans" style="display:none;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+      <div>
+        <label style="font-size:12px; font-weight:bold; color:#334155; display:block; margin-bottom:4px;">📅 View by Tanggal DPPS Transport:</label>
+        <select id="filterTglDppsTrans" onchange="renderTabelSvcDppsTrans()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; min-width:160px;">
+          <option value="ALL">Semua Tanggal</option>
+        </select>
+      </div>
+      <div style="flex:1; min-width:240px;">
+        <label style="font-size:12px; font-weight:bold; color:#334155; display:block; margin-bottom:4px;">Cari Unit / Part Transport:</label>
+        <input type="text" id="cariSvcDppsTrans" onkeyup="renderTabelSvcDppsTrans()" placeholder="🔍 Cari Unit, Type PS, Part Number, atau Part Name..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+      </div>
+    </div>
+    <div style="overflow-x:auto; border:1px solid #cbd5e1; border-radius:8px;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff;">
+        <thead>
+          <tr style="background:#0f172a; color:#fff; text-align:left;">
+            <th style="padding:10px 8px;">TGL</th>
+            <th style="padding:10px 8px;">UNIT</th>
+            <th style="padding:10px 8px;">TYPE</th>
+            <th style="padding:10px 8px;">PS TYPE</th>
+            <th style="padding:10px 8px;">HM/KM PS</th>
+            <th style="padding:10px 8px;">KETERANGAN</th>
+            <th style="padding:10px 8px;">DEVIASI</th>
+            <th style="padding:10px 8px;">PIC / LOKASI</th>
+            <th style="padding:10px 8px;">NO</th>
+            <th style="padding:10px 8px;">PART NUMBER</th>
+            <th style="padding:10px 8px;">PART NAME</th>
+            <th style="padding:10px 8px;">QTY</th>
+            <th style="padding:10px 8px;">SATUAN</th>
+            <th style="padding:10px 8px;">RN NUMBER</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySvcDppsTrans">
+          <tr><td colspan="14" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat DPPS Transport...</td></tr>
         </tbody>
       </table>
     </div>
@@ -4200,29 +4276,150 @@ function bukaHalamanServiceTCM() {
   }
 }
 function gantiTabService(tab) {
-  document.getElementById("panelSvcPlan").style.display = (tab === "plan") ? "block" : "none";
-  document.getElementById("panelSvcHist").style.display = (tab === "hist") ? "block" : "none";
+  if (document.getElementById("panelSvcPlan")) {
+    document.getElementById("panelSvcPlan").style.display = (tab === "plan") ? "block" : "none";
+  }
+  if (document.getElementById("panelSvcHist")) {
+    document.getElementById("panelSvcHist").style.display = (tab === "hist") ? "block" : "none";
+  }
   if (document.getElementById("panelSvcDpps")) {
     document.getElementById("panelSvcDpps").style.display = (tab === "dpps") ? "block" : "none";
   }
+  if (document.getElementById("boxSvcHistTrans")) {
+    document.getElementById("boxSvcHistTrans").style.display = (tab === "hist_trans") ? "block" : "none";
+  }
+  if (document.getElementById("boxSvcDppsTrans")) {
+    document.getElementById("boxSvcDppsTrans").style.display = (tab === "dpps_trans") ? "block" : "none";
+  }
 
   var daftarTab = [
-    { id: "tabSvcPlan", key: "plan" },
-    { id: "tabSvcHist", key: "hist" },
-    { id: "tabSvcDpps", key: "dpps" }
+    { id: "tabSvcPlan",      key: "plan" },
+    { id: "tabSvcHist",      key: "hist" },
+    { id: "tabSvcDpps",      key: "dpps" },
+    { id: "tabSvcHistTrans", key: "hist_trans" },
+    { id: "tabSvcDppsTrans", key: "dpps_trans" }
   ];
   daftarTab.forEach(function(t) {
     var btn = document.getElementById(t.id);
     if (!btn) return;
     var aktif = (t.key === tab);
     btn.style.background = aktif ? "#7c3aed" : "#fff";
-    btn.style.color = aktif ? "#fff" : "#334155";
-    btn.style.border = aktif ? "none" : "1px solid #cbd5e1";
+    btn.style.color      = aktif ? "#fff" : "#334155";
+    btn.style.border     = aktif ? "none" : "1px solid #cbd5e1";
   });
 
   if (tab === "dpps" && typeof renderTabelSvcDpps === "function") {
     renderTabelSvcDpps();
   }
+  if (tab === "hist_trans" && typeof renderTabelSvcHistTrans === "function") {
+    renderTabelSvcHistTrans();
+  }
+  if (tab === "dpps_trans") {
+    if (typeof isiDropdownTglDppsTrans === "function") isiDropdownTglDppsTrans();
+    if (typeof renderTabelSvcDppsTrans === "function") renderTabelSvcDppsTrans();
+  }
+}
+
+function renderTabelSvcHistTrans() {
+  var tbody = document.getElementById("tbodySvcHistTrans");
+  if (!tbody) return;
+  if ((!cacheDataServiceTCM || !cacheDataServiceTCM.historicalTransport) && localStorage.getItem("CACHE_SERVICE_TCM")) {
+    try { cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM")); } catch (e) {}
+  }
+  var list = (cacheDataServiceTCM && cacheDataServiceTCM.historicalTransport) ? cacheDataServiceTCM.historicalTransport : [];
+  var q = (document.getElementById("cariSvcHistTrans") ? document.getElementById("cariSvcHistTrans").value : "").trim().toLowerCase();
+
+  var filtered = list.filter(function(r) {
+    if (!q) return true;
+    return r.join(" ").toLowerCase().indexOf(q) > -1;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="16" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data Historical Transport ditemukan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(function(r, idx) {
+    var compStr = String(r[17] || "Comply");
+    var compColor = compStr.toLowerCase().indexOf("not") > -1 ? "#dc2626" : "#16a34a";
+    return '<tr style="border-bottom:1px solid #e2e8f0;">' +
+      '<td style="padding:8px; text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#0284c7;">' + (r[1] || "TRANSPORT") + '</td>' +
+      '<td style="padding:8px; white-space:nowrap;">' + (r[2] || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#0f172a;">' + (r[3] || "-") + '</td>' +
+      '<td style="padding:8px;">' + (r[4] || "-") + '</td>' +
+      '<td style="padding:8px;">' + (r[5] || "-") + '</td>' +
+      '<td style="padding:8px;">' + (r[7] || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold;">' + (r[8] || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold;">' + (r[9] || "-") + '</td>' +
+      '<td style="padding:8px;">' + (r[10] || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + (r[11] || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;"><span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:4px; font-weight:bold;">' + (r[12] || "Close") + '</span></td>' +
+      '<td style="padding:8px; white-space:nowrap;">' + (r[14] || "-") + '</td>' +
+      '<td style="padding:8px;">' + (r[15] || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + (r[16] || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:' + compColor + ';">' + compStr + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function isiDropdownTglDppsTrans() {
+  var sel = document.getElementById("filterTglDppsTrans");
+  if (!sel) return;
+  if ((!cacheDataServiceTCM || !cacheDataServiceTCM.dppsTransport) && localStorage.getItem("CACHE_SERVICE_TCM")) {
+    try { cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM")); } catch (e) {}
+  }
+  var list = (cacheDataServiceTCM && cacheDataServiceTCM.dppsTransport) ? cacheDataServiceTCM.dppsTransport : [];
+  var prevVal = sel.value;
+  var unikTgl = [];
+  list.forEach(function(d) {
+    if (d.tgl && d.tgl !== "-" && unikTgl.indexOf(d.tgl) === -1) unikTgl.push(d.tgl);
+  });
+  sel.innerHTML = '<option value="ALL">Semua Tanggal (' + list.length + ' item)</option>' +
+    unikTgl.map(function(t) { return '<option value="' + t + '">' + t + '</option>'; }).join("");
+  if (prevVal && (prevVal === "ALL" || unikTgl.indexOf(prevVal) > -1)) sel.value = prevVal;
+}
+
+function renderTabelSvcDppsTrans() {
+  var tbody = document.getElementById("tbodySvcDppsTrans");
+  if (!tbody) return;
+  if ((!cacheDataServiceTCM || !cacheDataServiceTCM.dppsTransport) && localStorage.getItem("CACHE_SERVICE_TCM")) {
+    try { cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM")); } catch (e) {}
+  }
+  var list = (cacheDataServiceTCM && cacheDataServiceTCM.dppsTransport) ? cacheDataServiceTCM.dppsTransport : [];
+  var tglSel = document.getElementById("filterTglDppsTrans") ? document.getElementById("filterTglDppsTrans").value : "ALL";
+  var q = (document.getElementById("cariSvcDppsTrans") ? document.getElementById("cariSvcDppsTrans").value : "").trim().toLowerCase();
+
+  var filtered = list.filter(function(d) {
+    if (tglSel !== "ALL" && d.tgl !== tglSel) return false;
+    if (!q) return true;
+    var gab = [d.unit, d.type, d.psType, d.partNumber, d.partName, d.locationPit, d.rnNumber].join(" ").toLowerCase();
+    return gab.indexOf(q) > -1;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data DPPS Transport ditemukan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(function(d, idx) {
+    return '<tr style="border-bottom:1px solid #e2e8f0;">' +
+      '<td style="padding:8px; white-space:nowrap;">' + (d.tgl || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#0f172a;">' + (d.unit || "-") + '</td>' +
+      '<td style="padding:8px;">' + (d.type || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold;">' + (d.psType || "-") + '</td>' +
+      '<td style="padding:8px;">' + (d.hmKmPs || "-") + '</td>' +
+      '<td style="padding:8px;">' + (d.keterangan || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + (d.deviasi || "-") + '</td>' +
+      '<td style="padding:8px;">' + (d.locationPit || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + (d.noPart || (idx + 1)) + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#1d4ed8;">' + (d.partNumber || "-") + '</td>' +
+      '<td style="padding:8px;">' + (d.partName || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center; font-weight:bold;">' + (d.qty || "-") + '</td>' +
+      '<td style="padding:8px;">' + (d.satuan || "-") + '</td>' +
+      '<td style="padding:8px;">' + (d.rnNumber || "-") + '</td>' +
+    '</tr>';
+  }).join("");
 }
 
 function bukaHalamanServiceTCM() {
@@ -4331,9 +4528,11 @@ function muatGabunganServiceTCMDanTransport(callbackFinal) {
     var gabungan = {
       status: "ok",
       openList: list1.concat(list2),
-      historical: (ok1 ? (resTCM.historical || []) : []).concat(ok2 ? (resTr.historical || []) : []),
+      historical: ok1 ? (resTCM.historical || []) : [],
       fcParts: (ok1 ? (resTCM.fcParts || []) : []).concat(ok2 ? (resTr.fcParts || []) : []),
-      dpps: (ok1 ? (resTCM.dpps || []) : []).concat(ok2 ? (resTr.dpps || []) : [])
+      dpps: ok1 ? (resTCM.dpps || []) : [],
+      historicalTransport: ok2 ? (resTr.historical || []) : [],
+      dppsTransport: ok2 ? (resTr.dpps || []) : []
     };
     if (typeof callbackFinal === "function") callbackFinal(gabungan);
   }
