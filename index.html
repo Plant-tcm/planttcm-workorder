@@ -4480,9 +4480,8 @@ function renderTabelSvcPlan() {
         devHtml = '<span style="' + devStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; display:inline-block; min-width:42px; text-align:center;">' + devRaw + '</span>';
       }
     }
-
     return '<tr>' +
-      '<td style="text-align:center;"><input type="checkbox" class="chk-svc-open" value="' + p.rowSheet + '" data-wo="' + (p.nomorWO || "") + '"></td>' +
+      '<td style="text-align:center;"><input type="checkbox" class="chk-svc-open" value="' + p.rowSheet + '" data-wo="' + (p.nomorWO || "") + '" data-unit="' + (p.unit || "") + '" data-src="' + (p._src || "TCM") + '"></td>' +
       '<td style="text-align:center;">' + (idx + 1) + '</td>' +
       '<td>' + (p.section || "-") + '</td>' +
       '<td style="font-weight:bold; color:#0369a1; white-space:nowrap;">' + (p.tanggalPlan || "-") + '</td>' +
@@ -4601,20 +4600,19 @@ function kirimScheduleOpenTerpilih() {
   var pairsTCM = [], pairsTr = [];
   var listOpenCache = (cacheDataServiceTCM && cacheDataServiceTCM.openList) ? cacheDataServiceTCM.openList : [];
 
-  pairs.forEach(function(pr) {
-    var rNum = parseInt(pr.split("|")[0], 10);
-    var chkEl = document.querySelector('.chk-svc-open[data-row="' + rNum + '"]');
-    var unitEl = chkEl ? String(chkEl.getAttribute("data-unit") || "").toUpperCase() : "";
-    var isTransport = listOpenCache.some(function(x) {
-      return Number(x.rowSheet) === rNum && x._src === "TRANSPORT" && String(x.unit || "").toUpperCase() === unitEl;
-    }) || (typeof getSectionDariUnit === "function" && getSectionDariUnit(unitEl) === "TRANSPORT");
+pairs.forEach(function(pr) {
+  var rNum = parseInt(pr.split("|")[0], 10);
+  var chkEl = document.querySelector('.chk-svc-open[value="' + rNum + '"]:checked');
+  var srcEl = chkEl ? String(chkEl.getAttribute("data-src") || "").toUpperCase() : "";
+  var unitEl = chkEl ? String(chkEl.getAttribute("data-unit") || "").toUpperCase() : "";
+  var isTransport = (srcEl === "TRANSPORT") || (typeof getSectionDariUnit === "function" && getSectionDariUnit(unitEl) === "TRANSPORT");
 
-    if (isTransport) {
-      pairsTr.push(pr);
-    } else {
-      pairsTCM.push(pr);
-    }
-  });
+  if (isTransport) {
+    pairsTr.push(pr);
+  } else {
+    pairsTCM.push(pr);
+  }
+});
 
   var tsSave = Date.now();
   if (pairsTCM.length > 0) {
