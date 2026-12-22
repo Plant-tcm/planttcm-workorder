@@ -4488,20 +4488,7 @@ function cetakPdfDppsTransport() {
   setTimeout(function() { win.print(); }, 400);
 }
 
-function bukaHalamanServiceTCM() {
-  document.getElementById("dashboardMenu").style.display = "none";
-  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
-  if (document.getElementById("navAtas")) {
-    document.getElementById("navAtas").style.display = "flex";
-    document.getElementById("navAtas").style.maxWidth = "98%";
-  }
-  document.getElementById("pageServiceTCM").style.display = "block";
-
-  var boxForm = document.getElementById("boxFormBuatPlan");
-  if (boxForm) boxForm.style.display = "flex";
-
-  gantiTabService("plan");
-  function isiDropdownTglPlanTrans() {
+function isiDropdownTglPlanTrans() {
   var sel = document.getElementById("filterTglPlanTrans");
   if (!sel) return;
   var list = (cacheDataServiceTCM && cacheDataServiceTCM.openListTransport) ? cacheDataServiceTCM.openListTransport : [];
@@ -4629,31 +4616,17 @@ function bukaHalamanServiceTCM() {
   renderTabelSvcPlan();
   renderTabelSvcHist();
   if (typeof renderTabelSvcDpps === "function") renderTabelSvcDpps();
+  isiDropdownTglPlanTrans();
+  renderTabelSvcPlanTrans();
+  if (typeof renderTabelSvcHistTrans === "function") renderTabelSvcHistTrans();
+  if (typeof renderTabelSvcDppsTrans === "function") { isiDropdownTglDppsTrans(); renderTabelSvcDppsTrans(); }
 
-  var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) ||
-               (!cacheDataServiceTCM.dpps || !cacheDataServiceTCM.dpps.length);
-  if (kosong && navigator.onLine) {
-    muatDataServiceTCM(false);
-  }
-}
-  // 1. Langsung tampilkan dari memori offline (localStorage)
-  try {
-    var saved = localStorage.getItem("CACHE_SERVICE_TCM");
-    if (saved) cacheDataServiceTCM = JSON.parse(saved);
-  } catch (e) {}
-
-  renderTabelSvcPlan();
-  renderTabelSvcHist();
-  if (typeof renderTabelSvcDpps === "function") renderTabelSvcDpps();
-
-  // 2. Hanya tarik data dari internet jika memori lokal benar-benar masih kosong
   var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) &&
                (!cacheDataServiceTCM.historical || !cacheDataServiceTCM.historical.length);
   if (kosong && navigator.onLine) {
     muatDataServiceTCM(false);
   }
 }
-
 function muatDataServiceTCM(dariTombol) {
   if (!navigator.onLine) {
     renderTabelSvcPlan();
