@@ -5241,25 +5241,37 @@ function muatJadwalServiceUntukMekanik(notif) {
   muatGabunganServiceTCMDanTransport(window.cbPlanMech);
 }
 
-function isiDropdownPlanMekanik() {
-  var sel = document.getElementById("selPlanServiceMekanik");
-  if (!sel) return;
-
-  // Pastikan membaca dari cache memori lokal jika variabel di RAM kosong
+function gabungSemuaPlanServiceOpen() {
   if ((!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) && localStorage.getItem("CACHE_SERVICE_TCM")) {
     try {
       cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM"));
     } catch (e) {}
   }
 
+  var listA2B = Array.isArray(cacheDataServiceTCM.openList) ? cacheDataServiceTCM.openList : [];
+  var listTrans = Array.isArray(cacheDataServiceTCM.openListTransport)
+    ? cacheDataServiceTCM.openListTransport
+    : (Array.isArray(cacheDataServiceTCM.openListTrans) ? cacheDataServiceTCM.openListTrans : []);
+
+  return listA2B.concat(listTrans);
+}
+
+function isiDropdownPlanMekanik() {
+  var sel = document.getElementById("selPlanServiceMekanik");
+  if (!sel) return;
+
+  var semuaPlan = gabungSemuaPlanServiceOpen();
   var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
   var mapSudah = {};
   semuaWO.forEach(function(w) { mapSudah[String(w.nomorWO || "").trim()] = true; });
 
+  var seenWO = {};
   var opt = '<option value="">-- Input Manual (Bukan dari Plan Service) --</option>';
-  (cacheDataServiceTCM.openList || []).forEach(function(p) {
-    if (p.nomorWO && p.nomorWO.indexOf("WO/") === 0 && !mapSudah[p.nomorWO]) {
-      opt += '<option value="' + p.nomorWO + '">' + p.unit + ' | ' + p.typePS + ' | Plan: ' + p.tanggalPlan + ' (' + p.nomorWO + ')</option>';
+  semuaPlan.forEach(function(p) {
+    var noWo = String(p.nomorWO || "").trim();
+    if (noWo && noWo.indexOf("WO/") === 0 && !mapSudah[noWo] && !seenWO[noWo]) {
+      seenWO[noWo] = true;
+      opt += '<option value="' + noWo + '">' + p.unit + ' | ' + p.typePS + ' | Plan: ' + p.tanggalPlan + ' (' + noWo + ')</option>';
     }
   });
   sel.innerHTML = opt;
@@ -5278,14 +5290,15 @@ function terapkanPlanServiceKeWO(val) {
     return;
   }
 
-  var plan = (cacheDataServiceTCM.openList || []).find(function(p) {
-    return p.nomorWO === val;
+  var semuaPlan = gabungSemuaPlanServiceOpen();
+  var plan = semuaPlan.find(function(p) {
+    return String(p.nomorWO || "").trim() === String(val || "").trim();
   });
   if (!plan) return;
 
   sedangApplySchedule = true;
   try {
-    if (plan.nomorWO) document.getElementById("nomorWO").value = plan.nomorWO;
+    if (plan.nomorWO) document.getElementById("nomorWO").value = String(plan.nomorWO).trim();
     if (plan.lokasi) document.getElementById("lokasi").value = plan.lokasi;
     if (plan.unit) document.getElementById("nomorUnit").value = plan.unit;
     if (typeof tampilkanBlOutstandingUnit === "function") tampilkanBlOutstandingUnit(plan.unit);
@@ -5316,7 +5329,6 @@ function terapkanPlanServiceKeWO(val) {
     sedangApplySchedule = false;
   }
 }
-
 function tampilkanKomposisiPartPS(unit, typePS, egi) {
   var boxPart = document.getElementById("boxKomposisiPartPS");
   var tbody = document.getElementById("tbodyPartServiceWO");
