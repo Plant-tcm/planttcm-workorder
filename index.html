@@ -875,6 +875,52 @@
       </table>
     </div>
   </div>
+    <!-- Wadah 3B: Plan Transport (Auto WO) -->
+  <div id="boxSvcPlanTrans" style="display:none;">
+    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;">
+      <div>
+        <label style="font-size:12px; font-weight:bold; color:#334155; display:block; margin-bottom:4px;">📅 Set Tanggal Next Schedule:</label>
+        <input type="date" id="tglNextScheduleTrans" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:bold; color:#334155; display:block; margin-bottom:4px;">📅 View by Tanggal Plan:</label>
+        <select id="filterTglPlanTrans" onchange="renderTabelSvcPlanTrans()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; min-width:170px;">
+          <option value="ALL">-- Semua Tanggal --</option>
+        </select>
+      </div>
+      <div style="flex:1; min-width:220px;">
+        <label style="font-size:12px; font-weight:bold; color:#334155; display:block; margin-bottom:4px;">Filter Unit / USER Open:</label>
+        <input type="text" id="cariSvcPlanTrans" onkeyup="renderTabelSvcPlanTrans()" placeholder="🔍 Cari Unit (cth: PJLV067, PJBS017) atau USER..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+      </div>
+      <button type="button" onclick="kirimScheduleOpenTransport()" style="padding:9px 16px; border-radius:6px; border:none; background:#7c3aed; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">☑️ Jadwalkan & Auto Create WO</button>
+    </div>
+
+    <div style="overflow:auto; max-height:520px; border:1px solid #cbd5e1; border-radius:8px;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff;">
+        <thead style="position:sticky; top:0; z-index:2;">
+          <tr style="background:#0f172a; color:#fff; text-align:left;">
+            <th style="padding:10px 8px; text-align:center;"><input type="checkbox" onclick="toggleAllSvcOpenTrans(this)"></th>
+            <th style="padding:10px 8px; text-align:center;">No</th>
+            <th style="padding:10px 8px;">Section</th>
+            <th style="padding:10px 8px;">Tanggal Plan</th>
+            <th style="padding:10px 8px;">Unit</th>
+            <th style="padding:10px 8px;">EGI</th>
+            <th style="padding:10px 8px;">USER / Lokasi</th>
+            <th style="padding:10px 8px;">HM Update</th>
+            <th style="padding:10px 8px;">Plan HM</th>
+            <th style="padding:10px 8px;">Type PS</th>
+            <th style="padding:10px 8px; text-align:center;">Deviasi</th>
+            <th style="padding:10px 8px;">Nomor WO (Auto)</th>
+            <th style="padding:10px 8px; text-align:center;">Status PS</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySvcPlanTrans">
+          <tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat Plan Transport...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- Wadah 4: Historical Transport -->
   <div id="boxSvcHistTrans" style="display:none;">
     <div style="margin-bottom:12px;">
