@@ -4598,10 +4598,10 @@ function kirimScheduleOpenTerpilih() {
   };
 
   var pairsTCM = [], pairsTr = [];
-  checked.forEach(function(chk) {
+  terpilih.forEach(function(chk) {
     var rNum = chk.value;
     var existingWO = chk.getAttribute("data-wo");
-    var noWO = existingWO ? existingWO : generateAutoNoWO();
+    var noWO = existingWO ? existingWO : generateNomorWOOffline();
     var pairStr = rNum + "|" + noWO;
     var srcEl = String(chk.getAttribute("data-src") || "").toUpperCase();
     var unitEl = String(chk.getAttribute("data-unit") || "").toUpperCase();
