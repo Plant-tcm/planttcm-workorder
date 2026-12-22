@@ -966,7 +966,8 @@
       <select id="inpPopSection" style="flex:1; min-width:140px; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
         <option value="WHEEL">WHEEL</option>
         <option value="TRACK">TRACK</option>
-        <option value="SSE">SSE</option>
+        <option value="SUPPORT">SUPPORT</option>
+        <option value="TRANSPORT">TRANSPORT</option>
       </select>
       <button type="button" onclick="simpanItemPOP('unit')" style="padding:8px 16px; background:#15803d; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">💾 Simpan Unit</button>
       <button type="button" onclick="resetFormPOP('unit')" style="padding:8px 12px; background:#64748b; color:#fff; border:none; border-radius:6px; cursor:pointer;">Reset</button>
@@ -1084,7 +1085,7 @@ function sinkronDataDariSheet(manual) {
         var sec = "";
         for (var c = 0; c < res.pop[i].length; c++) {
           var valCol = String(res.pop[i][c] || "").trim().toUpperCase();
-          if (valCol === "TRACK" || valCol === "WHEEL" || valCol === "SSE") {
+          if (valCol === "TRACK" || valCol === "WHEEL" || valCol === "SUPPORT" || valCol === "TRANSPORT") {
             sec = valCol;
             break;
           }
@@ -2033,7 +2034,7 @@ function formatMekanikBerbaris(w) {
 
     var semuaPending = ambilSemuaWO().filter(function(w) { return w.statusApproval === "PENDING"; });
 
-    // Hitung jumlah PENDING per Section (SSE, WHEEL, TRACK, dll.)
+    // Hitung jumlah PENDING per Section (SUPPORT, TRANSPORT, WHEEL, TRACK, dll.)
     var hitungSec = { ALL: semuaPending.length };
     var daftarSec = ["ALL"];
     semuaPending.forEach(function(w) {
@@ -2048,7 +2049,7 @@ function formatMekanikBerbaris(w) {
       sectionAktifApproval = "ALL";
     }
 
-    // Render tombol tab Section (SEMUA SECTION, TRACK, WHEEL, SSE, dll.)
+    // Render tombol tab Section (SEMUA SECTION, TRACK, WHEEL, SUPPORT, TRANSPORT, dll.)
     if (tabBox) {
       tabBox.innerHTML = "";
       daftarSec.forEach(function(sec) {
@@ -2301,16 +2302,20 @@ function editWODariApproval(id) {
     renderTabelHistory();
   }
 
-  function getSectionDariUnit(noUnit) {
-    var map = {};
-    try { map = JSON.parse(localStorage.getItem("MAP_UNIT_SECTION")) || {}; } catch (e) {}
-    var u = String(noUnit || "").trim().toUpperCase();
-    if (map[u]) return map[u];
-    // Deteksi otomatis cadangan dari kode awal unit jika belum pernah sync POP
-    if (u.startsWith("EX") || u.startsWith("DZ") || u.startsWith("PC")) return "TRACK";
-    if (u.startsWith("DT") || u.startsWith("HD") || u.startsWith("GD") || u.startsWith("WT") || u.startsWith("LV")) return "WHEEL";
-    return "SSE";
+function getSectionDariUnit(noUnit) {
+  var map = {};
+  try { map = JSON.parse(localStorage.getItem("MAP_UNIT_SECTION")) || {}; } catch (e) {}
+  var u = String(noUnit || "").trim().toUpperCase();
+  if (map[u]) {
+    var secMap = String(map[u]).trim().toUpperCase();
+    return (secMap === "SSE") ? "SUPPORT" : secMap;
   }
+  // Deteksi otomatis cadangan dari kode awal unit jika belum pernah sync POP
+  if (u.startsWith("EX") || u.startsWith("DZ") || u.startsWith("PC") || u.startsWith("PJLEX")) return "TRACK";
+  if (u.startsWith("DT") || u.startsWith("HD") || u.startsWith("GD") || u.startsWith("WT") || u.startsWith("LV") || u.startsWith("PJDT") || u.startsWith("PJLV")) return "WHEEL";
+  if (u.startsWith("BUS") || u.startsWith("TR") || u.startsWith("ELF") || u.startsWith("HLX") || u.startsWith("TRITON")) return "TRANSPORT";
+  return "SUPPORT";
+}
 function formatTanggalDdMmmYy(val) {
   var s = String(val || "").trim();
   if (!s) return "-";
