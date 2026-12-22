@@ -1003,8 +1003,8 @@
 <script>
   const DB_KEY = "DB_WORK_ORDER_PJPN_OFFLINE_V1";
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyyOU70mzibCD1qx9aYhWpZ7qJETUEhzbJMyRsqAG0LaD6izDqQvkSB2MA-_dfwlysn4g/exec"; // <-- Ganti dengan URL /exec Anda
-  const TRANSPORT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzUv3aoHyj4AyFn8aBAyWmIIWfrKlqgTJxKU1bH2pCiNrx1G0OyGZG9O8q7a2cCccQtuQ/exec";
   const SERVICE_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyMWf0Jux6VY6fvsp64oUhhPPXwOgZ3no78dB0q9QRkdY6YkbHoj71GcLKrh8tbXKgm_A/exec";
+  const TRANSPORT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzUv3aoHyj4AyFn8aBAyWmIIWfrKlqgTJxKU1bH2pCiNrx1G0OyGZG9O8q7a2cCccQtuQ/exec";
   var DAFTAR_USER_OFFLINE = JSON.parse(localStorage.getItem("MASTER_USER")) || [
     { user: "01225029", pass: "01225029@", nama: "Yoyok Yulianto", role: "ALL", section: "Planner Track" },
     { user: "01226024", pass: "01226024@", nama: "Siswanto", role: "USER", section: "Mekanik 1 Wheel" }
@@ -4313,10 +4313,8 @@ function muatDataServiceTCM(dariTombol) {
       document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat: ' + (res ? res.message : "Error") + '</td></tr>';
     }
   };
-  var sc = document.createElement("script");
   muatGabunganServiceTCMDanTransport(window.cbTerimaServiceTCM);
 }
-
 function muatGabunganServiceTCMDanTransport(callbackFinal) {
   var resTCM = null, resTr = null, done = 0;
   function selesaiSatu() {
@@ -4460,12 +4458,23 @@ function renderTabelSvcPlan() {
 
     if (!isNaN(devNum)) {
       var devStyle = "";
-      if (devNum >= -50 && devNum <= 50) {
-        devStyle = "background:#dcfce7; color:#15803d; border:1px solid #86efac;";
-      } else if (devNum < -50) {
-        devStyle = "background:#fef9c3; color:#a16207; border:1px solid #fde047;";
+      var isSecTransport = (String(p.section || "").trim().toUpperCase() === "TRANSPORT");
+      if (isSecTransport) {
+        if (devNum >= 0 && devNum <= 500) {
+          devStyle = "background:#dcfce7; color:#15803d; border:1px solid #86efac;";
+        } else if (devNum >= -500 && devNum < 0) {
+          devStyle = "background:#ffedd5; color:#c2410c; border:1px solid #fdba74;";
+        } else {
+          devStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
+        }
       } else {
-        devStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
+        if (devNum >= -50 && devNum <= 50) {
+          devStyle = "background:#dcfce7; color:#15803d; border:1px solid #86efac;";
+        } else if (devNum < -50) {
+          devStyle = "background:#fef9c3; color:#a16207; border:1px solid #fde047;";
+        } else {
+          devStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
+        }
       }
       devHtml = '<span style="' + devStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; display:inline-block; min-width:42px; text-align:center;">' + devRaw + '</span>';
     }
