@@ -747,6 +747,12 @@
           <option value="">-- Semua Tanggal --</option>
         </select>
       </div>
+            <div style="min-width:180px;">
+        <label style="display:block; font-size:12px; font-weight:bold; color:#5b21b6; margin-bottom:4px;">⚙️ Filter Section:</label>
+        <select id="filterSectionSvcOpen" onchange="renderTabelSvcPlan()" style="width:100%; padding:8px 10px; border:1px solid #c4b5fd; border-radius:6px; margin:0; background:#fff; font-size:13px; box-sizing:border-box;">
+          <option value="">-- Semua Section --</option>
+        </select>
+      </div>
       <div style="flex:1; min-width:200px;">
         <label style="display:block; font-size:12px; font-weight:bold; color:#5b21b6; margin-bottom:4px;">Filter Unit / Section Open:</label>
         <input type="text" id="cariSvcOpen" oninput="renderTabelSvcPlan()" placeholder="🔍 Cari Unit (cth: DT075, EX337) atau Section..." style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; margin:0; box-sizing:border-box;">
@@ -4349,14 +4355,7 @@ function renderTabelSvcPlan() {
     selTgl.innerHTML = optHtml;
   }
 
-  // 2. Filter berdasarkan Tanggal Plan & Pencarian teks
-  var q = (document.getElementById("cariSvcOpen") ? document.getElementById("cariSvcOpen").value : "").toLowerCase().trim();
-  var list = semuaOpen.filter(function(p) {
-    var cocokTgl = !tglDipilih || (String(p.tanggalPlan || "").trim() === tglDipilih);
-    var cocokCari = !q || (p.unit + " " + p.section + " " + p.typePS + " " + p.lokasi).toLowerCase().indexOf(q) > -1;
-    return cocokTgl && cocokCari;
-  });
-
+  selTgl.innerHTML = '<option value="">--
   // 3. Urutkan: Yang sudah punya Nomor WO di atas, lalu Deviasi paling besar di atas
   list.sort(function(a, b) {
     var adaWoA = (a.nomorWO && String(a.nomorWO).trim().indexOf("WO/") === 0) ? 0 : 1;
