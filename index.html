@@ -877,32 +877,29 @@
   <!-- Wadah 4: Historical Transport -->
   <div id="boxSvcHistTrans" style="display:none;">
     <div style="margin-bottom:12px;">
-      <input type="text" id="cariSvcHistTrans" onkeyup="renderTabelSvcHistTrans()" placeholder="🔍 Cari Unit, Type PS, Lokasi, atau Keterangan Transport..." style="width:100%; max-width:450px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+      <input type="text" id="cariSvcHistTrans" onkeyup="renderTabelSvcHistTrans()" placeholder="🔍 Cari Unit, USER, Type PS, Date, atau NO WO..." style="width:100%; max-width:450px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
     </div>
-<div style="overflow:auto; max-height:520px; border:1px solid #cbd5e1; border-radius:8px;">
+    <div style="overflow:auto; max-height:520px; border:1px solid #cbd5e1; border-radius:8px;">
       <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff;">
-<thead style="position:sticky; top:0; z-index:2;">
+        <thead style="position:sticky; top:0; z-index:2;">
           <tr style="background:#0f172a; color:#fff; text-align:left;">
-            <th style="padding:10px 8px;">NO.</th>
-            <th style="padding:10px 8px;">Section</th>
-            <th style="padding:10px 8px;">Tanggal Plan</th>
+            <th style="padding:10px 8px;">Date</th>
             <th style="padding:10px 8px;">Unit</th>
-            <th style="padding:10px 8px;">EGI / Type</th>
-            <th style="padding:10px 8px;">User / Lokasi</th>
+            <th style="padding:10px 8px;">USER</th>
             <th style="padding:10px 8px;">HM Update</th>
-            <th style="padding:10px 8px;">Plan HM</th>
+            <th style="padding:10px 8px;">Intv. PS</th>
             <th style="padding:10px 8px;">Type PS</th>
-            <th style="padding:10px 8px;">Remark / No. WO</th>
-            <th style="padding:10px 8px;">Deviasi</th>
-            <th style="padding:10px 8px;">Status PS</th>
-            <th style="padding:10px 8px;">Tanggal Service</th>
-            <th style="padding:10px 8px;">HM Service</th>
-            <th style="padding:10px 8px;">Deviasi Aktual</th>
-            <th style="padding:10px 8px;">PS Compliance</th>
+            <th style="padding:10px 8px; text-align:center;">Dev</th>
+            <th style="padding:10px 8px;">DATE2</th>
+            <th style="padding:10px 8px;">HM</th>
+            <th style="padding:10px 8px; text-align:center;">Dev3</th>
+            <th style="padding:10px 8px; text-align:center;">Status</th>
+            <th style="padding:10px 8px;">Accuracy</th>
+            <th style="padding:10px 8px;">NO WO</th>
           </tr>
         </thead>
         <tbody id="tbodySvcHistTrans">
-          <tr><td colspan="16" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat Historical Transport...</td></tr>
+          <tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat Historical Transport...</td></tr>
         </tbody>
       </table>
     </div>
@@ -4336,30 +4333,27 @@ function renderTabelSvcHistTrans() {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="16" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data Historical Transport ditemukan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data Historical Transport ditemukan.</td></tr>';
     return;
   }
 
-  tbody.innerHTML = filtered.map(function(r, idx) {
-    var compStr = String(r[17] || "Comply");
-    var compColor = compStr.toLowerCase().indexOf("not") > -1 ? "#dc2626" : "#16a34a";
+  tbody.innerHTML = filtered.map(function(r) {
+    var accStr = String(r[11] || "-");
+    var accColor = accStr.toLowerCase().indexOf("not") > -1 ? "#dc2626" : "#16a34a";
     return '<tr style="border-bottom:1px solid #e2e8f0;">' +
-      '<td style="padding:8px; text-align:center;">' + (idx + 1) + '</td>' +
-      '<td style="padding:8px; font-weight:bold; color:#0284c7;">' + (r[1] || "TRANSPORT") + '</td>' +
-      '<td style="padding:8px; white-space:nowrap;">' + (r[2] || "-") + '</td>' +
-      '<td style="padding:8px; font-weight:bold; color:#0f172a;">' + (r[3] || "-") + '</td>' +
-      '<td style="padding:8px;">' + (r[4] || "-") + '</td>' +
-      '<td style="padding:8px;">' + (r[5] || "-") + '</td>' +
-      '<td style="padding:8px;">' + (r[7] || "-") + '</td>' +
+      '<td style="padding:8px; white-space:nowrap;">' + (r[0] || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#0f172a;">' + (r[1] || "-") + '</td>' +
+      '<td style="padding:8px;">' + (r[2] || "-") + '</td>' +
+      '<td style="padding:8px;">' + (r[3] || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold;">' + (r[4] || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold;">' + (r[5] || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + (r[6] || "-") + '</td>' +
+      '<td style="padding:8px; white-space:nowrap;">' + (r[7] || "-") + '</td>' +
       '<td style="padding:8px; font-weight:bold;">' + (r[8] || "-") + '</td>' +
-      '<td style="padding:8px; font-weight:bold;">' + (r[9] || "-") + '</td>' +
-      '<td style="padding:8px;">' + (r[10] || "-") + '</td>' +
-      '<td style="padding:8px; text-align:center;">' + (r[11] || "-") + '</td>' +
-      '<td style="padding:8px; text-align:center;"><span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:4px; font-weight:bold;">' + (r[12] || "Close") + '</span></td>' +
-      '<td style="padding:8px; white-space:nowrap;">' + (r[14] || "-") + '</td>' +
-      '<td style="padding:8px;">' + (r[15] || "-") + '</td>' +
-      '<td style="padding:8px; text-align:center;">' + (r[16] || "-") + '</td>' +
-      '<td style="padding:8px; font-weight:bold; color:' + compColor + ';">' + compStr + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + (r[9] || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;"><span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:4px; font-weight:bold;">' + (r[10] || "Close") + '</span></td>' +
+      '<td style="padding:8px; font-weight:bold; color:' + accColor + ';">' + accStr + '</td>' +
+      '<td style="padding:8px; white-space:nowrap; font-weight:bold; color:#1d4ed8;">' + (r[12] || "-") + '</td>' +
     '</tr>';
   }).join("");
 }
