@@ -5045,6 +5045,9 @@ function tampilkanSaranPnBl(inpPn) {
   var seen = {};
   for (var i = 0; i < list.length; i++) {
     var b = list[i];
+    var st = String(b.status || "").trim().toUpperCase();
+    if (st.indexOf("WAITING SUPPLY TO PLANT") === -1) continue; // Hanya tampilkan yang statusnya WAITING SUPPLY TO PLANT
+
     var pn = String(b.partNumber || "").trim();
     var nm = String(b.partName || "").trim();
     var rn = String(b.rn || "").trim();
@@ -5234,8 +5237,11 @@ function isiAutoDetailBlManual(inpPn) {
   var pnCari = String(inpPn.value || "").trim().toUpperCase();
   var list = (cacheBlOutstanding && Array.isArray(cacheBlOutstanding.blList)) ? cacheBlOutstanding.blList : new Array();
   var ketemu = list.find(function(b) {
-    return String(b.partNumber || "").trim().toUpperCase() === pnCari;
+    var st = String(b.status || "").trim().toUpperCase();
+    return st.indexOf("WAITING SUPPLY TO PLANT") > -1 &&
+           String(b.partNumber || "").trim().toUpperCase() === pnCari;
   });
+
 
   if (ketemu) {
     terapkanItemBlKeBaris(inpPn, ketemu);
