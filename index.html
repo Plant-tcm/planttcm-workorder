@@ -5251,8 +5251,12 @@ function isiAutoDetailBlManual(inpPn) {
 
 document.addEventListener("click", function(e) {
   var boxSaran = document.getElementById("boxSaranPnBlCustom");
+  if (boxSaran && e.target !== inputPnBlAktif && !boxSaran.contains(e.target)) {
+    boxSaran.style.display = "none";
+  }
+});
 
-  function sinkronPartTerpasangKeTextarea() {
+function sinkronPartTerpasangKeTextarea() {
   var ta = document.getElementById("partReplacement");
   if (!ta) return;
 
