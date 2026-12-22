@@ -4706,7 +4706,10 @@ function muatDataServiceTCM(dariTombol) {
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
       renderTabelSvcPlan();
       renderTabelSvcHist();
-      isiDropdownPlanMekanik();
+        isiDropdownPlanMekanik();
+        if (typeof renderTabelSvcPlanTrans === "function") { isiDropdownTglPlanTrans(); renderTabelSvcPlanTrans(); }
+        if (typeof renderTabelSvcHistTrans === "function") renderTabelSvcHistTrans();
+        if (typeof renderTabelSvcDppsTrans === "function") { isiDropdownTglDppsTrans(); renderTabelSvcDppsTrans(); }
       if (dariTombol !== false) alert("✅ Data Service berhasil diperbarui & disimpan offline!");
     } else {
       renderTabelSvcPlan();
