@@ -789,9 +789,39 @@
 
   <!-- PANEL 2: HISTORICAL SERVICE -->
   <div id="panelSvcHist" style="display:none;">
-    <div style="margin-bottom:10px;">
-      <input type="text" id="cariSvcHist" oninput="renderTabelSvcHist()" placeholder="🔍 Cari Unit, Section, Type PS, Lokasi Aktual, atau Man Power..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; box-sizing:border-box; margin:0;">
-    </div>
+  <div style="margin-bottom:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+    <input type="text" id="cariSvcHist" oninput="jalankanFilterSvcHist()" placeholder="🔍 Cari Unit, Section, Type PS, Lokasi Aktual, atau Man Power..." style="flex:1; min-width:250px; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+    
+    <select id="filterTglSvcHist" onchange="jalankanFilterSvcHist()" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+      <option value="">Semua Tanggal</option>
+    </select>
+
+    <select id="filterBlnSvcHist" onchange="jalankanFilterSvcHist()" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+      <option value="">Semua Bulan</option>
+      <option value="01">Januari</option>
+      <option value="02">Februari</option>
+      <option value="03">Maret</option>
+      <option value="04">April</option>
+      <option value="05">Mei</option>
+      <option value="06">Juni</option>
+      <option value="07">Juli</option>
+      <option value="08">Agustus</option>
+      <option value="09">September</option>
+      <option value="10">Oktober</option>
+      <option value="11">November</option>
+      <option value="12">Desember</option>
+    </select>
+
+    <select id="filterThnSvcHist" onchange="jalankanFilterSvcHist()" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+      <option value="">Semua Tahun</option>
+      <option value="2025">2025</option>
+      <option value="2026">2026</option>
+      <option value="2027">2027</option>
+    </select>
+
+    <button type="button" onclick="resetFilterSvcHist()" style="padding:8px 12px; background:#64748b; color:#fff; border:none; border-radius:6px; cursor:pointer;">Reset</button>
+    <button type="button" onclick="downloadExcelSvcHist()" style="padding:8px 14px; background:#16a34a; color:#fff; font-weight:bold; border:none; border-radius:6px; cursor:pointer;">📥 Download Excel</button>
+  </div>
     <div class="table-wrap" style="max-height:calc(100vh - 235px); min-height:580px; overflow:auto;">
       <table style="min-width:2500px; font-size:12px;">
         <thead>
@@ -6001,6 +6031,115 @@ if (inpNomorUnitWO) {
 if (typeof muatDataBlOutstanding === "function") {
   muatDataBlOutstanding(false);
 }
+</script>
+<!-- Pastikan library SheetJS ada (hapus baris ini jika sudah ada di bagian atas file) -->
+<script src="https://sheetjs.com"></script>
+
+<script>
+  // 1. Isi otomatis dropdown tanggal 01 - 31
+  (function initDropdownTanggalSvcHist() {
+    const elTgl = document.getElementById("filterTglSvcHist");
+    if (!elTgl) return;
+    for (let i = 1; i <= 31; i++) {
+      const val = String(i).padStart(2, "0");
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = "Tgl " + val;
+      elTgl.appendChild(opt);
+    }
+  })();
+
+  // 2. Fungsi utama: panggil renderTabelSvcHist() bawaan dulu, lalu saring tanggalnya
+  function jalankanFilterSvcHist() {
+    if (typeof renderTabelSvcHist === "function") {
+      renderTabelSvcHist();
+    }
+    terapkanFilterTanggalSvcHist();
+  }
+
+  // 3. Logika penyaringan Tanggal, Bulan, dan Tahun pada #panelSvcHist
+  function terapkanFilterTanggalSvcHist() {
+    const tgl = document.getElementById("filterTglSvcHist").value;
+    const bln = document.getElementById("filterBlnSvcHist").value;
+    const thn = document.getElementById("filterThnSvcHist").value;
+
+    const rows = document.querySelectorAll("#panelSvcHist tbody tr");
+    if (!tgl && !bln && !thn) return;
+
+    const mapBln = {
+      jan: "01", feb: "02", mar: "03", apr: "04",
+      mei: "05", may: "05", jun: "06", jul: "07",
+      agu: "08", aug: "08", sep: "09", okt: "10",
+      oct: "10", nov: "11", des: "12", dec: "12"
+    };
+
+    rows.forEach(row => {
+      if (row.style.display === "none") return; // Lewati jika sudah disembunyikan oleh search text
+      const cells = row.querySelectorAll("td");
+      if (cells.length < 3) return;
+
+      // Index 2 = kolom "Tanggal Plan" (sesuai baris 801 di kode Anda)
+      // Ubah ke cells[12] jika ingin memfilter berdasarkan kolom "Tanggal_Service"
+      const rawDate = cells[2].innerText.trim(); 
+      const parts = rawDate.split("-");
+
+      let match = false;
+      if (parts.length === 3) {
+        const d = parts[0].padStart(2, "0");
+        const m = mapBln[parts[1].toLowerCase().slice(0, 3)] || "";
+        const y = parts[2].length === 2 ? "20" + parts[2] : parts[2];
+
+        match = (!tgl || d === tgl) && (!bln || m === bln) && (!thn || y === thn);
+      }
+
+      if (!match) {
+        row.style.display = "none";
+      }
+    });
+  }
+
+  // 4. Reset semua filter di panel Historical A2B
+  function resetFilterSvcHist() {
+    document.getElementById("cariSvcHist").value = "";
+    document.getElementById("filterTglSvcHist").value = "";
+    document.getElementById("filterBlnSvcHist").value = "";
+    document.getElementById("filterThnSvcHist").value = "";
+    jalankanFilterSvcHist();
+  }
+
+  // 5. Export Excel hanya untuk baris yang sedang tampil di #panelSvcHist
+  function downloadExcelSvcHist() {
+    const table = document.querySelector("#panelSvcHist table");
+    if (!table) return;
+
+    const data = [];
+    // Ambil Header
+    const headers = Array.from(table.querySelectorAll("thead th")).map(th => th.innerText.trim());
+    data.push(headers);
+
+    // Ambil Baris Data yang tidak tersembunyi
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
+    rows.forEach(row => {
+      if (row.style.display !== "none") {
+        const cols = Array.from(row.querySelectorAll("td")).map(td => td.innerText.trim());
+        if (cols.length > 0) data.push(cols);
+      }
+    });
+
+    if (data.length <= 1) {
+      alert("Tidak ada data yang cocok dengan filter untuk di-download.");
+      return;
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Historical_A2B");
+
+    const tgl = document.getElementById("filterTglSvcHist").value || "All";
+    const bln = document.getElementById("filterBlnSvcHist").value || "All";
+    const thn = document.getElementById("filterThnSvcHist").value || "All";
+    XLSX.writeFile(wb, `Historical_A2B_${tgl}-${bln}-${thn}.xlsx`);
+  }
 </script>
 </body>
 </html>
