@@ -1998,6 +1998,7 @@ function kirimForm(e) {
     problemUnit: valProblem,
     detailAction: valDetail,
     partReplacement: document.getElementById('partReplacement').value,
+    planBacklog: document.getElementById('planBacklog').value,
     uninstalledParts: (function() {
       var tidakPakai = [];
       document.querySelectorAll('#tbodyPartServiceWO tr').forEach(function(tr) {
@@ -2014,6 +2015,15 @@ function kirimForm(e) {
       });
       return tidakPakai.join('\n') || '-';
     })(),
+    nama1: document.getElementById('nama1').value,
+    jabatan1: document.getElementById('jabatan1').value,
+    ttd1: pad.toDataURL('image/png'),
+    nama2: '',
+    jabatan2: '',
+    ttd2: '',
+    statusApproval: 'PENDING',
+    fotoList: daftarFotoWO
+  };
 
   try {
     var list = ambilSemuaWO();
