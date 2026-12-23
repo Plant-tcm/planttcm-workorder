@@ -3314,7 +3314,12 @@ function kirimSemuaKeGoogleSheet(otomatis) {
 
     if (isWOService) {
       var woCopy = Object.assign({}, itemKirim, { nomorWO: nomorResmi });
-      var isTransportUnit = (typeof getSectionDariUnit === "function" && getSectionDariUnit(woCopy.nomorUnit) === "TRANSPORT");
+      var unitUp = String(woCopy.nomorUnit || "").trim().toUpperCase();
+      var adaDiPlanTrans = (cacheDataServiceTCM && Array.isArray(cacheDataServiceTCM.openListTransport)) &&
+        cacheDataServiceTCM.openListTransport.some(function(p) {
+          return String(p.unit || "").trim().toUpperCase() === unitUp;
+        });
+      var isTransportUnit = adaDiPlanTrans || (typeof getSectionDariUnit === "function" && getSectionDariUnit(unitUp) === "TRANSPORT");
       var urlTujuanCopy = isTransportUnit ? TRANSPORT_WEB_APP_URL : SERVICE_WEB_APP_URL;
       if (typeof urlTujuanCopy !== "undefined" && urlTujuanCopy.startsWith("http")) {
         fetch(urlTujuanCopy, {
