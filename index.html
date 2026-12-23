@@ -1998,16 +1998,22 @@ function kirimForm(e) {
     problemUnit: valProblem,
     detailAction: valDetail,
     partReplacement: document.getElementById('partReplacement').value,
-    planBacklog: document.getElementById('planBacklog').value,
-    nama1: document.getElementById('nama1').value,
-    jabatan1: document.getElementById('jabatan1').value,
-    ttd1: pad.toDataURL('image/png'),
-    nama2: '',
-    jabatan2: '',
-    ttd2: '',
-    statusApproval: 'PENDING',
-    fotoList: daftarFotoWO
-  };
+    uninstalledParts: (function() {
+      var tidakPakai = [];
+      document.querySelectorAll('#tbodyPartServiceWO tr').forEach(function(tr) {
+        var chk = tr.querySelector('.chk-part-ps');
+        if (chk && !chk.checked) {
+          var nm  = (tr.querySelector('.inp-nm-ps').value || '').trim();
+          var pn  = (tr.querySelector('.inp-pn-ps').value || '').trim();
+          var qty = (tr.querySelector('.inp-qty-ps').value || '').trim();
+          var sat = (tr.querySelector('.inp-sat-ps').value || '').trim();
+          if (nm || pn) {
+            tidakPakai.push((nm || '-') + ' | ' + (pn || '-') + ' | ' + (qty || '1') + ' | ' + (sat || 'PCS'));
+          }
+        }
+      });
+      return tidakPakai.join('\n') || '-';
+    })(),
 
   try {
     var list = ambilSemuaWO();
