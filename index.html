@@ -1978,7 +1978,12 @@ function kirimForm(e) {
 
   var dataWO = {
     id: Date.now(),
-    nomorWO: document.getElementById('nomorWO').value,
+    nomorWO: (function() {
+      var unitVal = document.getElementById('nomorUnit').value;
+      var actVal = String(document.getElementById('actionType') ? document.getElementById('actionType').value : "").trim().toLowerCase();
+      var woGS = (actVal === "service") ? ambilNomorWOPatokanDariGS(unitVal) : "";
+      return woGS || window.NOMOR_WO_PATOKAN_GS || document.getElementById('nomorWO').value;
+    })(),
     tanggal: valTanggal,
     lokasi: valLokasi,
     nomorUnit: valUnit,
@@ -4973,9 +4978,9 @@ function renderTabelSvcPlan() {
     '</tr>';
   }).join("");
 }
-
 function bukaFormWODariPlan(noWO) {
   if (!noWO) return;
+  window.NOMOR_WO_PATOKAN_GS = String(noWO).trim();
 
   // 1. Pindah ke halaman 1. Report WO
   if (typeof bukaFormReport === "function") {
@@ -4987,7 +4992,7 @@ function bukaFormWODariPlan(noWO) {
     isiDropdownPlanMekanik();
   }
 
-  // 3. Pilih nomor WO pada dropdown & otomatis isi seluruh kolom WO (Unit, Lokasi, Type PS, Part PS)
+  // 3. Pilih nomor WO pada dropdown & otomatis isi seluruh kolom WO
   var sel = document.getElementById("selPlanServiceMekanik");
   if (sel) {
     sel.value = noWO;
@@ -4995,9 +5000,25 @@ function bukaFormWODariPlan(noWO) {
   if (typeof terapkanPlanServiceKeWO === "function") {
     terapkanPlanServiceKeWO(noWO);
   }
+
+  // 4. Pastikan kotak Nomor WO tidak tertimpa nomor offline acak
+  var inpWO = document.getElementById("nomorWO");
+  if (inpWO) {
+    inpWO.value = window.NOMOR_WO_PATOKAN_GS;
+  }
+}
+function ambilNomorWOPatokanDariGS(unitKode) {
+  var u = String(unitKode || "").trim().toUpperCase();
+  if (!u || typeof cacheDataServiceTCM === "undefined" || !cacheDataServiceTCM) return "";
+  var gabungan = [].concat(cacheDataServiceTCM.openList || [], cacheDataServiceTCM.openListTransport || []);
+  var ketemu = gabungan.find(function(item) {
+    return String(item.unit || "").trim().toUpperCase() === u &&
+           item.nomorWO && String(item.nomorWO).trim().indexOf("WO/") === 0;
+  });
+  return ketemu ? String(ketemu.nomorWO).trim() : "";
 }
 
-function renderTabelSvcHist() {
+  function renderTabelSvcHist() {
   var tbody = document.getElementById("tbodySvcHist");
   if (!tbody) return;
   var q = (document.getElementById("cariSvcHist") ? document.getElementById("cariSvcHist").value : "").toLowerCase().trim();
@@ -5062,7 +5083,8 @@ function kirimScheduleOpenTerpilih() {
     var rowSheet = cb.value;
     var existingWO = cb.getAttribute("data-wo");
     var noWO = existingWO || generateNomorWOOffline();
-    return rowSheet + "|" + noWO;
+    var unitKode = cb.getAttribute("data-unit") || "";
+    return rowSheet + "|" + noWO + "|" + unitKode;
   });
 
   document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px;">⏳ Menyimpan jadwal tanggal & Auto Create WO untuk ' + pairs.length + ' unit...</td></tr>';
