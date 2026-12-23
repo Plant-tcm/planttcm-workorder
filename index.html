@@ -789,14 +789,14 @@
 
   <!-- PANEL 2: HISTORICAL SERVICE -->
   <div id="panelSvcHist" style="display:none;">
-  <div style="margin-bottom:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-    <input type="text" id="cariSvcHist" oninput="jalankanFilterSvcHist()" placeholder="🔍 Cari Unit, Section, Type PS, Lokasi Aktual, atau Man Power..." style="flex:1; min-width:250px; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+  <div style="margin-bottom:10px; display:flex; flex-direction:row; flex-wrap:nowrap; gap:8px; align-items:center; width:100%;">
+    <input type="text" id="cariSvcHist" oninput="jalankanFilterSvcHist()" placeholder="🔍 Cari Unit, Section, Type PS, Lokasi Aktual, atau Man Power..." style="flex:1; width:auto !important; min-width:180px; margin:0; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px;">
     
-    <select id="filterTglSvcHist" onchange="jalankanFilterSvcHist()" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+    <select id="filterTglSvcHist" onchange="jalankanFilterSvcHist()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
       <option value="">Semua Tanggal</option>
     </select>
 
-    <select id="filterBlnSvcHist" onchange="jalankanFilterSvcHist()" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+    <select id="filterBlnSvcHist" onchange="jalankanFilterSvcHist()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
       <option value="">Semua Bulan</option>
       <option value="01">Januari</option>
       <option value="02">Februari</option>
@@ -812,15 +812,16 @@
       <option value="12">Desember</option>
     </select>
 
-    <select id="filterThnSvcHist" onchange="jalankanFilterSvcHist()" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+    <select id="filterThnSvcHist" onchange="jalankanFilterSvcHist()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
       <option value="">Semua Tahun</option>
       <option value="2025">2025</option>
       <option value="2026">2026</option>
       <option value="2027">2027</option>
     </select>
 
-    <button type="button" onclick="resetFilterSvcHist()" style="padding:8px 12px; background:#64748b; color:#fff; border:none; border-radius:6px; cursor:pointer;">Reset</button>
-    <button type="button" onclick="downloadExcelSvcHist()" style="padding:8px 14px; background:#16a34a; color:#fff; font-weight:bold; border:none; border-radius:6px; cursor:pointer;">📥 Download Excel</button>
+    <button type="button" onclick="resetFilterSvcHist()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 14px; background:#64748b; color:#fff; border:none; border-radius:6px; cursor:pointer; white-space:nowrap;">Reset</button>
+    
+    <button type="button" onclick="downloadExcelSvcHist()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 14px; background:#16a34a; color:#fff; font-weight:bold; border:none; border-radius:6px; cursor:pointer; white-space:nowrap;">📥 Download Excel</button>
   </div>
     <div class="table-wrap" style="max-height:calc(100vh - 235px); min-height:580px; overflow:auto;">
       <table style="min-width:2500px; font-size:12px;">
