@@ -4582,6 +4582,10 @@ document.querySelectorAll(".role-jadwal-only").forEach(function(el) {
     var gab = [p.unit, p.egi, p.lokasi, p.typePS, p.nomorWO].join(" ").toLowerCase();
     return gab.indexOf(q) > -1;
   }).sort(function(a, b) {
+    var adaWoA = (a.nomorWO && String(a.nomorWO).trim().indexOf("WO/") === 0) ? 0 : 1;
+    var adaWoB = (b.nomorWO && String(b.nomorWO).trim().indexOf("WO/") === 0) ? 0 : 1;
+    if (adaWoA !== adaWoB) return adaWoA - adaWoB;
+
     var dA = parseFloat(String(a.deviasi || "").replace(/\./g, "").replace(",", "."));
     var dB = parseFloat(String(b.deviasi || "").replace(/\./g, "").replace(",", "."));
     if (isNaN(dA)) dA = -999999999;
@@ -4727,13 +4731,34 @@ function muatDataServiceTCM(dariTombol) {
   if (!navigator.onLine) {
     renderTabelSvcPlan();
     renderTabelSvcHist();
+    if (typeof renderTabelSvcPlanTrans === "function") renderTabelSvcPlanTrans();
     if (dariTombol !== false) alert("Mode Offline: Menampilkan data Service yang tersimpan di perangkat.");
     return;
   }
 
-  document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px;">⏳ Mengambil data dari Google Sheets...</td></tr>';
+  // 1. Tampilkan indikator loading pada tombol Refresh Data & semua tabel Service (A2B + Transport)
+  var btnRef = document.querySelector('button[onclick*="muatDataServiceTCM"]');
+  if (btnRef) {
+    btnRef.disabled = true;
+    btnRef.style.opacity = "0.75";
+    btnRef.innerHTML = '⏳ Memuat Data...';
+  }
+
+  var htmlLoading = '<tr><td colspan="23" style="text-align:center; padding:24px; color:#0369a1; font-weight:bold;">⏳ Sedang memuat & menyinkronkan data dari Google Sheets...</td></tr>';
+  ["tbodySvcPlan", "tbodySvcHist", "tbodySvcPlanTrans", "tbodySvcHistTrans", "tbodySvcDppsTrans"].forEach(function(idTb) {
+    var elTb = document.getElementById(idTb);
+    if (elTb) elTb.innerHTML = htmlLoading;
+  });
 
   window.cbTerimaServiceTCM = function(res) {
+    // 2. Kembalikan tombol Refresh Data ke semula setelah data diterima
+    var btnDone = document.querySelector('button[onclick*="muatDataServiceTCM"]');
+    if (btnDone) {
+      btnDone.disabled = false;
+      btnDone.style.opacity = "1";
+      btnDone.innerHTML = '🔄 Refresh Data';
+    }
+
     if (res && res.status === "ok") {
       var rawOpen = res.openList || res.plan || [];
       var rawHist = res.historical || [];
@@ -4762,28 +4787,31 @@ function muatDataServiceTCM(dariTombol) {
         });
       }
 
-    cacheDataServiceTCM = {
-      openList: res.openList || [],
-      openListTransport: res.openListTransport || [],
-      historical: res.historical || [],
-      fcParts: res.fcParts || [],
-      dpps: res.dpps || [],
-      historicalTransport: res.historicalTransport || [],
-      dppsTransport: res.dppsTransport || []
-    };
+      cacheDataServiceTCM = {
+        openList: res.openList || [],
+        openListTransport: res.openListTransport || [],
+        historical: res.historical || [],
+        fcParts: res.fcParts || [],
+        dpps: res.dpps || [],
+        historicalTransport: res.historicalTransport || [],
+        dppsTransport: res.dppsTransport || []
+      };
 
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
       renderTabelSvcPlan();
       renderTabelSvcHist();
-        isiDropdownPlanMekanik();
-        if (typeof renderTabelSvcPlanTrans === "function") { isiDropdownTglPlanTrans(); renderTabelSvcPlanTrans(); }
-        if (typeof renderTabelSvcHistTrans === "function") renderTabelSvcHistTrans();
-        if (typeof renderTabelSvcDppsTrans === "function") { isiDropdownTglDppsTrans(); renderTabelSvcDppsTrans(); }
+      isiDropdownPlanMekanik();
+      if (typeof renderTabelSvcPlanTrans === "function") { isiDropdownTglPlanTrans(); renderTabelSvcPlanTrans(); }
+      if (typeof renderTabelSvcHistTrans === "function") renderTabelSvcHistTrans();
+      if (typeof renderTabelSvcDppsTrans === "function") { isiDropdownTglDppsTrans(); renderTabelSvcDppsTrans(); }
       if (dariTombol !== false) alert("✅ Data Service berhasil diperbarui & disimpan offline!");
     } else {
       renderTabelSvcPlan();
       renderTabelSvcHist();
-      document.getElementById("tbodySvcPlan").innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat: ' + (res ? res.message : "Error") + '</td></tr>';
+      if (typeof renderTabelSvcPlanTrans === "function") renderTabelSvcPlanTrans();
+      var errHtml = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat: ' + (res ? res.message : "Error") + '</td></tr>';
+      if (document.getElementById("tbodySvcPlan")) document.getElementById("tbodySvcPlan").innerHTML = errHtml;
+      if (document.getElementById("tbodySvcPlanTrans")) document.getElementById("tbodySvcPlanTrans").innerHTML = errHtml;
     }
   };
   muatGabunganServiceTCMDanTransport(window.cbTerimaServiceTCM);
