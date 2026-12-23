@@ -2166,7 +2166,19 @@ function formatMekanikBerbaris(w) {
     var tabBox = document.getElementById("tabSectionApproval");
     if (!tbody) return;
 
-    var semuaPending = ambilSemuaWO().filter(function(w) { return w.statusApproval === "PENDING"; });
+    var baruApp = {};
+    try { baruApp = JSON.parse(localStorage.getItem("pjpn_wo_baru_approved") || "{}"); } catch (e) {}
+    var sekarang = Date.now();
+
+    var semuaPending = ambilSemuaWO().filter(function(w) {
+      if (w.statusApproval !== "PENDING") return false;
+      // Cegah baris yang baru saja di-Approve muncul kembali saat auto-sync
+      if (w.nomorWO && baruApp[w.nomorWO] && (sekarang - baruApp[w.nomorWO] < 120000)) {
+        return false;
+      }
+      return true;
+    });
+
 
     // Hitung jumlah PENDING per Section (SUPPORT, TRANSPORT, WHEEL, TRACK, dll.)
     var hitungSec = { ALL: semuaPending.length };
@@ -2387,16 +2399,28 @@ function editWODariApproval(id) {
     if (!namaApp) return alert("Nama approver wajib diisi!");
 
     var list = ambilSemuaWO();
-    // Gunakan == (bukan ===) agar cocok meski tipe data string/number berbeda
     var idx = list.findIndex(function(w) { return String(w.id) === String(idSedangDiApprove); });
     if (idx !== -1) {
-      list[idx].statusApproval = "APPROVED";
-      list[idx].nama2 = namaApp;
-      list[idx].jabatan2 = jabApp;
-      // Kompresi JPEG agar tidak memenuhi kuota localStorage
-      list[idx].ttd2 = padApp.toDataURL('image/jpeg', 0.7);
-      list[idx].sudahSyncGS = false;
+      var targetNomor = list[idx].nomorWO;
+      var ttdData = padApp.toDataURL('image/jpeg', 0.7);
+      list.forEach(function(item) {
+        if (String(item.id) === String(idSedangDiApprove) || (targetNomor && item.nomorWO === targetNomor)) {
+          item.statusApproval = "APPROVED";
+          item.nama2 = namaApp;
+          item.jabatan2 = jabApp;
+          item.ttd2 = ttdData;
+          item.sudahSyncGS = false;
+        }
+      });
       simpanSemuaWO(list);
+
+      // Tameng anti-mental selama 2 menit saat auto-sync berjalan
+      try {
+        var baruApp = JSON.parse(localStorage.getItem("pjpn_wo_baru_approved") || "{}");
+        if (targetNomor) baruApp[targetNomor] = Date.now();
+        localStorage.setItem("pjpn_wo_baru_approved", JSON.stringify(baruApp));
+      } catch (e) {}
+
       updateBadgeBelumSync();
       muatNotifApproval(); // Langsung perbarui angka notif merah
     } else {
@@ -2410,7 +2434,6 @@ function editWODariApproval(id) {
       kirimSemuaKeGoogleSheet(true);
     }
   }
-
   function rejectWO(id) {
     if (!confirm("Tolak (Reject) Work Order ini?")) return;
     var list = ambilSemuaWO();
