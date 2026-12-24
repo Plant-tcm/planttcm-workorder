@@ -6032,11 +6032,10 @@ if (inpNomorUnitWO) {
 if (typeof muatDataBlOutstanding === "function") {
   muatDataBlOutstanding(false);
 }
-<!-- Link CDN SheetJS yang Valid -->
-<script src="https://sheetjs.com"></script>
+  // ... kode JavaScript bawaan Anda ...
 
-<script>
-  // 1. Isi otomatis dropdown tanggal 01 - 31
+  // === TEMPELKAN KODE DI BAWAH INI TANPA TAG <script> ===
+
   (function initDropdownTanggalSvcHist() {
     const elTgl = document.getElementById("filterTglSvcHist");
     if (!elTgl) return;
@@ -6050,7 +6049,6 @@ if (typeof muatDataBlOutstanding === "function") {
     }
   })();
 
-  // 2. Fungsi utama filter
   function jalankanFilterSvcHist() {
     if (typeof renderTabelSvcHist === "function") {
       renderTabelSvcHist();
@@ -6058,7 +6056,6 @@ if (typeof muatDataBlOutstanding === "function") {
     terapkanFilterTanggalSvcHist();
   }
 
-  // 3. Logika penyaringan Tanggal, Bulan, dan Tahun pada #panelSvcHist
   function terapkanFilterTanggalSvcHist() {
     const tgl = document.getElementById("filterTglSvcHist").value;
     const bln = document.getElementById("filterBlnSvcHist").value;
@@ -6079,7 +6076,6 @@ if (typeof muatDataBlOutstanding === "function") {
       const cells = row.querySelectorAll("td");
       if (cells.length < 3) return;
 
-      // Acuan kolom Tanggal Plan (index 2). Ganti ke cells[12] jika ingin Tanggal_Service
       const rawDate = cells[2].innerText.trim(); 
       const parts = rawDate.split("-");
 
@@ -6098,7 +6094,6 @@ if (typeof muatDataBlOutstanding === "function") {
     });
   }
 
-  // 4. Reset semua filter
   function resetFilterSvcHist() {
     document.getElementById("cariSvcHist").value = "";
     document.getElementById("filterTglSvcHist").value = "";
@@ -6107,7 +6102,6 @@ if (typeof muatDataBlOutstanding === "function") {
     jalankanFilterSvcHist();
   }
 
-  // 5. Fungsi Download Excel (Dengan Fallback Otomatis jika Offline)
   function downloadExcelSvcHist() {
     const table = document.querySelector("#panelSvcHist table");
     if (!table) {
@@ -6119,7 +6113,6 @@ if (typeof muatDataBlOutstanding === "function") {
     const bln = document.getElementById("filterBlnSvcHist").value || "All";
     const thn = document.getElementById("filterThnSvcHist").value || "All";
 
-    // Jika library XLSX berhasil dimuat -> Download format .xlsx asli
     if (typeof XLSX !== "undefined") {
       const data = [];
       const headers = Array.from(table.querySelectorAll("thead th")).map(th => th.innerText.trim());
@@ -6143,7 +6136,6 @@ if (typeof muatDataBlOutstanding === "function") {
       XLSX.utils.book_append_sheet(wb, ws, "Historical_A2B");
       XLSX.writeFile(wb, `Historical_A2B_${tgl}-${bln}-${thn}.xlsx`);
     } else {
-      // Cadangan tanpa internet (Offline) -> Download langsung sebagai file .xls
       let htmlTable = '<table border="1"><thead>' + table.querySelector("thead").innerHTML + '</thead><tbody>';
       let jumlahBaris = 0;
 
