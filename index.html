@@ -950,11 +950,43 @@
     </div>
   </div>
 
-  <!-- Wadah 4: Historical Transport -->
+<!-- Wadah 4: Historical Transport -->
   <div id="boxSvcHistTrans" style="display:none;">
-    <div style="margin-bottom:12px;">
-      <input type="text" id="cariSvcHistTrans" onkeyup="renderTabelSvcHistTrans()" placeholder="🔍 Cari Unit, USER, Type PS, Date, atau NO WO..." style="width:100%; max-width:450px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+    <div style="margin-bottom:12px; display:flex; flex-direction:row; flex-wrap:nowrap; gap:8px; align-items:center; width:100%;">
+      <input type="text" id="cariSvcHistTrans" onkeyup="jalankanFilterSvcHistTrans()" placeholder="🔍 Cari Unit, USER, Type PS, Date, atau NO WO..." style="flex:1; width:auto !important; min-width:180px; margin:0; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+      
+      <select id="filterTglSvcHistTrans" onchange="jalankanFilterSvcHistTrans()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; font-size:13px;">
+        <option value="">Semua Tanggal</option>
+      </select>
+
+      <select id="filterBlnSvcHistTrans" onchange="jalankanFilterSvcHistTrans()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; font-size:13px;">
+        <option value="">Semua Bulan</option>
+        <option value="01">Januari</option>
+        <option value="02">Februari</option>
+        <option value="03">Maret</option>
+        <option value="04">April</option>
+        <option value="05">Mei</option>
+        <option value="06">Juni</option>
+        <option value="07">Juli</option>
+        <option value="08">Agustus</option>
+        <option value="09">September</option>
+        <option value="10">Oktober</option>
+        <option value="11">November</option>
+        <option value="12">Desember</option>
+      </select>
+
+      <select id="filterThnSvcHistTrans" onchange="jalankanFilterSvcHistTrans()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; font-size:13px;">
+        <option value="">Semua Tahun</option>
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
+      </select>
+
+      <button type="button" onclick="resetFilterSvcHistTrans()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 14px; background:#64748b; color:#fff; border:none; border-radius:6px; cursor:pointer; white-space:nowrap; font-size:13px;">Reset</button>
+      
+      <button type="button" onclick="downloadExcelSvcHistTrans()" style="width:auto !important; flex:0 0 auto; margin:0; padding:8px 14px; background:#16a34a; color:#fff; font-weight:bold; border:none; border-radius:6px; cursor:pointer; white-space:nowrap; font-size:13px;">📥 Download Excel</button>
     </div>
+
     <div style="overflow:auto; max-height:calc(100vh - 235px); min-height:580px; border:1px solid #cbd5e1; border-radius:8px;">
       <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff;">
         <thead style="position:sticky; top:0; z-index:2;">
@@ -978,7 +1010,6 @@
       </table>
     </div>
   </div>
-
   <!-- Wadah 5: DPPS Transport -->
   <div id="boxSvcDppsTrans" style="display:none;">
     <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px;">
@@ -6163,6 +6194,139 @@ if (typeof muatDataBlOutstanding === "function") {
       URL.revokeObjectURL(url);
     }
   }
+  // === FILTER & DOWNLOAD EXCEL HISTORICAL TRANSPORT (#boxSvcHistTrans) ===
+
+  // 1. Isi otomatis dropdown tanggal 01 - 31
+  (function initDropdownTanggalSvcHistTrans() {
+    const elTgl = document.getElementById("filterTglSvcHistTrans");
+    if (!elTgl) return;
+    elTgl.innerHTML = '<option value="">Semua Tanggal</option>';
+    for (let i = 1; i <= 31; i++) {
+      const val = String(i).padStart(2, "0");
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = "Tgl " + val;
+      elTgl.appendChild(opt);
+    }
+  })();
+
+  // 2. Fungsi utama: render tabel bawaan dulu, lalu saring tanggal/bulan/tahun
+  function jalankanFilterSvcHistTrans() {
+    if (typeof renderTabelSvcHistTrans === "function") {
+      renderTabelSvcHistTrans();
+    }
+    terapkanFilterTanggalSvcHistTrans();
+  }
+
+  // 3. Logika filter Tanggal, Bulan, dan Tahun pada #tbodySvcHistTrans
+  function terapkanFilterTanggalSvcHistTrans() {
+    const tgl = document.getElementById("filterTglSvcHistTrans").value;
+    const bln = document.getElementById("filterBlnSvcHistTrans").value;
+    const thn = document.getElementById("filterThnSvcHistTrans").value;
+
+    if (!tgl && !bln && !thn) return;
+
+    const mapBln = {
+      jan: "01", feb: "02", mar: "03", apr: "04",
+      mei: "05", may: "05", jun: "06", jul: "07",
+      agu: "08", aug: "08", sep: "09", okt: "10",
+      oct: "10", nov: "11", des: "12", dec: "12"
+    };
+
+    const rows = document.querySelectorAll("#tbodySvcHistTrans tr");
+    rows.forEach(row => {
+      if (row.style.display === "none") return;
+      const cells = row.querySelectorAll("td");
+      if (cells.length < 2) return; // Lewati baris pesan kosong (colspan="11")
+
+      // Index 0 = kolom "Date" (contoh: "23-Des-26"). Ubah ke cells[5] jika ingin acuan "DATE2"
+      const rawDate = cells[0].innerText.trim();
+      const parts = rawDate.split("-");
+
+      let match = false;
+      if (parts.length === 3) {
+        const d = parts[0].padStart(2, "0");
+        const m = mapBln[parts[1].toLowerCase().slice(0, 3)] || "";
+        const y = parts[2].length === 2 ? "20" + parts[2] : parts[2];
+
+        match = (!tgl || d === tgl) && (!bln || m === bln) && (!thn || y === thn);
+      }
+
+      if (!match) {
+        row.style.display = "none";
+      }
+    });
+  }
+
+  // 4. Reset filter Historical Transport
+  function resetFilterSvcHistTrans() {
+    document.getElementById("cariSvcHistTrans").value = "";
+    document.getElementById("filterTglSvcHistTrans").value = "";
+    document.getElementById("filterBlnSvcHistTrans").value = "";
+    document.getElementById("filterThnSvcHistTrans").value = "";
+    jalankanFilterSvcHistTrans();
+  }
+
+  // 5. Download Excel khusus #boxSvcHistTrans (hanya data yang tampil)
+  function downloadExcelSvcHistTrans() {
+    const table = document.querySelector("#boxSvcHistTrans table");
+    if (!table) return;
+
+    const tgl = document.getElementById("filterTglSvcHistTrans").value || "All";
+    const bln = document.getElementById("filterBlnSvcHistTrans").value || "All";
+    const thn = document.getElementById("filterThnSvcHistTrans").value || "All";
+
+    if (typeof XLSX !== "undefined") {
+      const data = [];
+      const headers = Array.from(table.querySelectorAll("thead th")).map(th => th.innerText.trim());
+      data.push(headers);
+
+      const rows = Array.from(table.querySelectorAll("#tbodySvcHistTrans tr"));
+      rows.forEach(row => {
+        if (row.style.display !== "none") {
+          const cols = Array.from(row.querySelectorAll("td")).map(td => td.innerText.trim());
+          if (cols.length > 1) data.push(cols);
+        }
+      });
+
+      if (data.length <= 1) {
+        alert("Tidak ada data Historical Transport yang tampil untuk di-download.");
+        return;
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Historical_Transport");
+      XLSX.writeFile(wb, `Historical_Transport_${tgl}-${bln}-${thn}.xlsx`);
+    } else {
+      let htmlTable = '<table border="1"><thead>' + table.querySelector("thead").innerHTML + '</thead><tbody>';
+      let jumlahBaris = 0;
+
+      table.querySelectorAll("#tbodySvcHistTrans tr").forEach(row => {
+        if (row.style.display !== "none" && row.querySelectorAll("td").length > 1) {
+          htmlTable += row.outerHTML;
+          jumlahBaris++;
+        }
+      });
+      htmlTable += '</tbody></table>';
+
+      if (jumlahBaris === 0) {
+        alert("Tidak ada data Historical Transport yang tampil untuk di-download.");
+        return;
+      }
+
+      const blob = new Blob(['\ufeff', htmlTable], { type: 'application/vnd.ms-excel' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Historical_Transport_${tgl}-${bln}-${thn}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  }
+
 </script>
 </body>
 </html>
