@@ -6032,8 +6032,7 @@ if (inpNomorUnitWO) {
 if (typeof muatDataBlOutstanding === "function") {
   muatDataBlOutstanding(false);
 }
-</script>
-<!-- Pastikan library SheetJS ada (hapus baris ini jika sudah ada di bagian atas file) -->
+<!-- Link CDN SheetJS yang Valid -->
 <script src="https://sheetjs.com"></script>
 
 <script>
@@ -6041,6 +6040,7 @@ if (typeof muatDataBlOutstanding === "function") {
   (function initDropdownTanggalSvcHist() {
     const elTgl = document.getElementById("filterTglSvcHist");
     if (!elTgl) return;
+    elTgl.innerHTML = '<option value="">Semua Tanggal</option>';
     for (let i = 1; i <= 31; i++) {
       const val = String(i).padStart(2, "0");
       const opt = document.createElement("option");
@@ -6050,7 +6050,7 @@ if (typeof muatDataBlOutstanding === "function") {
     }
   })();
 
-  // 2. Fungsi utama: panggil renderTabelSvcHist() bawaan dulu, lalu saring tanggalnya
+  // 2. Fungsi utama filter
   function jalankanFilterSvcHist() {
     if (typeof renderTabelSvcHist === "function") {
       renderTabelSvcHist();
@@ -6075,12 +6075,11 @@ if (typeof muatDataBlOutstanding === "function") {
     };
 
     rows.forEach(row => {
-      if (row.style.display === "none") return; // Lewati jika sudah disembunyikan oleh search text
+      if (row.style.display === "none") return;
       const cells = row.querySelectorAll("td");
       if (cells.length < 3) return;
 
-      // Index 2 = kolom "Tanggal Plan" (sesuai baris 801 di kode Anda)
-      // Ubah ke cells[12] jika ingin memfilter berdasarkan kolom "Tanggal_Service"
+      // Acuan kolom Tanggal Plan (index 2). Ganti ke cells[12] jika ingin Tanggal_Service
       const rawDate = cells[2].innerText.trim(); 
       const parts = rawDate.split("-");
 
@@ -6099,7 +6098,7 @@ if (typeof muatDataBlOutstanding === "function") {
     });
   }
 
-  // 4. Reset semua filter di panel Historical A2B
+  // 4. Reset semua filter
   function resetFilterSvcHist() {
     document.getElementById("cariSvcHist").value = "";
     document.getElementById("filterTglSvcHist").value = "";
@@ -6108,38 +6107,69 @@ if (typeof muatDataBlOutstanding === "function") {
     jalankanFilterSvcHist();
   }
 
-  // 5. Export Excel hanya untuk baris yang sedang tampil di #panelSvcHist
+  // 5. Fungsi Download Excel (Dengan Fallback Otomatis jika Offline)
   function downloadExcelSvcHist() {
     const table = document.querySelector("#panelSvcHist table");
-    if (!table) return;
-
-    const data = [];
-    // Ambil Header
-    const headers = Array.from(table.querySelectorAll("thead th")).map(th => th.innerText.trim());
-    data.push(headers);
-
-    // Ambil Baris Data yang tidak tersembunyi
-    const rows = Array.from(table.querySelectorAll("tbody tr"));
-    rows.forEach(row => {
-      if (row.style.display !== "none") {
-        const cols = Array.from(row.querySelectorAll("td")).map(td => td.innerText.trim());
-        if (cols.length > 0) data.push(cols);
-      }
-    });
-
-    if (data.length <= 1) {
-      alert("Tidak ada data yang cocok dengan filter untuk di-download.");
+    if (!table) {
+      alert("Tabel Historical A2B tidak ditemukan!");
       return;
     }
-
-    const ws = XLSX.utils.aoa_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Historical_A2B");
 
     const tgl = document.getElementById("filterTglSvcHist").value || "All";
     const bln = document.getElementById("filterBlnSvcHist").value || "All";
     const thn = document.getElementById("filterThnSvcHist").value || "All";
-    XLSX.writeFile(wb, `Historical_A2B_${tgl}-${bln}-${thn}.xlsx`);
+
+    // Jika library XLSX berhasil dimuat -> Download format .xlsx asli
+    if (typeof XLSX !== "undefined") {
+      const data = [];
+      const headers = Array.from(table.querySelectorAll("thead th")).map(th => th.innerText.trim());
+      data.push(headers);
+
+      const rows = Array.from(table.querySelectorAll("tbody tr"));
+      rows.forEach(row => {
+        if (row.style.display !== "none") {
+          const cols = Array.from(row.querySelectorAll("td")).map(td => td.innerText.trim());
+          if (cols.length > 0) data.push(cols);
+        }
+      });
+
+      if (data.length <= 1) {
+        alert("Tidak ada data yang tampil untuk di-download.");
+        return;
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Historical_A2B");
+      XLSX.writeFile(wb, `Historical_A2B_${tgl}-${bln}-${thn}.xlsx`);
+    } else {
+      // Cadangan tanpa internet (Offline) -> Download langsung sebagai file .xls
+      let htmlTable = '<table border="1"><thead>' + table.querySelector("thead").innerHTML + '</thead><tbody>';
+      let jumlahBaris = 0;
+
+      table.querySelectorAll("tbody tr").forEach(row => {
+        if (row.style.display !== "none") {
+          htmlTable += row.outerHTML;
+          jumlahBaris++;
+        }
+      });
+      htmlTable += '</tbody></table>';
+
+      if (jumlahBaris === 0) {
+        alert("Tidak ada data yang tampil untuk di-download.");
+        return;
+      }
+
+      const blob = new Blob(['\ufeff', htmlTable], { type: 'application/vnd.ms-excel' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Historical_A2B_${tgl}-${bln}-${thn}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
   }
 </script>
 </body>
