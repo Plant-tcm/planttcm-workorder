@@ -732,6 +732,7 @@
     <button type="button" id="tabSvcPlanTrans" onclick="gantiTabService('plan_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📅 Plan Transport (Auto WO)</button>
     <button type="button" id="tabSvcHistTrans" onclick="gantiTabService('hist_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">🚐 Historical Transport</button>
     <button type="button" id="tabSvcDppsTrans" onclick="gantiTabService('dpps_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📑 DPPS Transport</button>
+    <button type="button" id="tabSvcPap" onclick="gantiTabService('pap')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">🧪 PAP</button>
     <button type="button" onclick="muatDataServiceTCM()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh Data</button>
   </div>
   <!-- PANEL 1: SCHEDULING DARI DATA STATUS PS = OPEN -->
@@ -1052,6 +1053,99 @@
       </table>
     </div>
   </div>
+  <!-- Wadah 6: PAP (Program Analisa Pelumas) -->
+  <div id="boxSvcPap" style="display:none;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; align-items:flex-end;">
+      <div>
+        <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Severity:</label>
+        <select id="filterPapSeverity" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
+          <option value="ALL">-- Semua Severity --</option>
+          <option value="Critical">Critical</option>
+          <option value="Severe">Severe</option>
+          <option value="Caution">Caution</option>
+          <option value="Normal">Normal</option>
+        </select>
+      </div>
+      <div>
+        <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Status:</label>
+        <select id="filterPapStatus" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
+          <option value="Open">Open</option>
+          <option value="Close">Close</option>
+          <option value="ALL">-- Semua Status --</option>
+        </select>
+      </div>
+      <div style="flex:1; min-width:220px;">
+        <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Cari Unit / Komponen / No. Lab:</label>
+        <input type="text" id="cariSvcPap" onkeyup="renderTabelSvcPap()" placeholder="🔍 Cari Unit (cth: EX020, HD012), Komponen, atau No. Lab..." style="width:100%; padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px;">
+      </div>
+    </div>
+
+    <div style="overflow:auto; max-height:calc(100vh - 235px); min-height:580px; border:1px solid #cbd5e1; border-radius:8px;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff; text-align:left;">
+        <thead style="position:sticky; top:0; z-index:2; background:#0f172a; color:#fff;">
+          <tr>
+            <th style="padding:10px 8px; text-align:center;">No</th>
+            <th style="padding:10px 8px;">No. Lab</th>
+            <th style="padding:10px 8px;">Tgl Sample</th>
+            <th style="padding:10px 8px;">Unit</th>
+            <th style="padding:10px 8px;">Model Unit</th>
+            <th style="padding:10px 8px;">Komponen</th>
+            <th style="padding:10px 8px; text-align:center;">Severity</th>
+            <th style="padding:10px 8px;">Problem & Rekomendasi</th>
+            <th style="padding:10px 8px; text-align:center;">HM</th>
+            <th style="padding:10px 8px; text-align:center;">Status PAP</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySvcPap">
+          <tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat data PAP...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div> <!-- Penutup #pageServiceTCM -->
+
+<!-- MODAL UPDATE TINDAKAN PAP -->
+<div id="modalUpdatePap" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#fff; padding:20px; border-radius:10px; width:500px; max-width:92%; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+    <h3 style="margin:0 0 12px 0; color:#0f172a; font-size:16px;">🧪 Update Tindakan PAP</h3>
+    <input type="hidden" id="papRowSheet">
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:10px; border-radius:6px; font-size:12px; margin-bottom:12px; line-height:1.5;">
+      <div><strong>Unit:</strong> <span id="papModalUnit"></span> | <strong>Komponen:</strong> <span id="papModalKomponen"></span></div>
+      <div style="margin-top:4px; color:#334155;"><strong>Rekomendasi:</strong> <span id="papModalRekomendasi"></span></div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tindakan Perbaikan:</label>
+      <textarea id="papInputTindakan" rows="3" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+    </div>
+    <div style="display:flex; gap:10px; margin-bottom:10px;">
+      <div style="flex:1;">
+        <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Tindakan:</label>
+        <input type="date" id="papInputTanggal" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+      </div>
+      <div style="flex:1;">
+        <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">HM Saat Tindakan:</label>
+        <input type="number" id="papInputHm" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; margin-bottom:16px;">
+      <div style="flex:1;">
+        <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Dicatat Oleh:</label>
+        <input type="text" id="papInputOleh" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+      </div>
+      <div style="flex:1;">
+        <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Status:</label>
+        <select id="papInputStatus" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          <option value="Open">Open</option>
+          <option value="Close">Close</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" onclick="document.getElementById('modalUpdatePap').style.display='none'" style="padding:8px 14px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; cursor:pointer;">Batal</button>
+      <button type="button" id="btnSimpanPap" onclick="simpanUpdatePAP()" style="padding:8px 16px; border-radius:6px; border:none; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer;">Simpan</button>
+    </div>
+  </div>
+</div>
 
 <!-- =========================================================================
      HALAMAN 1: KELOLA AKUN USER (GOOGLE SHEETS)
@@ -4561,6 +4655,9 @@ function gantiTabService(tab) {
   if (document.getElementById("boxSvcDppsTrans")) {
     document.getElementById("boxSvcDppsTrans").style.display = (tab === "dpps_trans") ? "block" : "none";
   }
+  if (document.getElementById("boxSvcPap")) {
+    document.getElementById("boxSvcPap").style.display = (tab === "pap") ? "block" : "none";
+  }
 
   var daftarTab = [
     { id: "tabSvcPlan",      key: "plan" },
@@ -4568,7 +4665,8 @@ function gantiTabService(tab) {
     { id: "tabSvcDpps",      key: "dpps" },
     { id: "tabSvcPlanTrans", key: "plan_trans" },
     { id: "tabSvcHistTrans", key: "hist_trans" },
-    { id: "tabSvcDppsTrans", key: "dpps_trans" }
+    { id: "tabSvcDppsTrans", key: "dpps_trans" },
+    { id: "tabSvcPap",       key: "pap" }
   ];
   daftarTab.forEach(function(t) {
     var btn = document.getElementById(t.id);
@@ -4589,6 +4687,15 @@ function gantiTabService(tab) {
   if (tab === "hist_trans" && typeof renderTabelSvcHistTrans === "function") {
     renderTabelSvcHistTrans();
   }
+  if (tab === "dpps_trans") {
+    if (typeof isiDropdownTglDppsTrans === "function") isiDropdownTglDppsTrans();
+    if (typeof renderTabelSvcDppsTrans === "function") renderTabelSvcDppsTrans();
+    if (typeof renderTabelSvcPap === "function") renderTabelSvcPap();
+  }
+  if (tab === "pap" && typeof renderTabelSvcPap === "function") {
+    renderTabelSvcPap();
+  }
+}
   if (tab === "dpps_trans") {
     if (typeof isiDropdownTglDppsTrans === "function") isiDropdownTglDppsTrans();
     if (typeof renderTabelSvcDppsTrans === "function") renderTabelSvcDppsTrans();
@@ -4925,7 +5032,7 @@ function bukaHalamanServiceTCM() {
   renderTabelSvcPlanTrans();
   if (typeof renderTabelSvcHistTrans === "function") renderTabelSvcHistTrans();
   if (typeof renderTabelSvcDppsTrans === "function") { isiDropdownTglDppsTrans(); renderTabelSvcDppsTrans(); }
-
+  if (typeof renderTabelSvcDppsTrans === "function") { isiDropdownTglDppsTrans(); renderTabelSvcDppsTrans(); }
   var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) &&
                (!cacheDataServiceTCM.historical || !cacheDataServiceTCM.historical.length);
   if (kosong && navigator.onLine) {
@@ -4950,7 +5057,7 @@ function muatDataServiceTCM(dariTombol) {
   }
 
   var htmlLoading = '<tr><td colspan="23" style="text-align:center; padding:24px; color:#0369a1; font-weight:bold;">⏳ Sedang memuat & menyinkronkan data dari Google Sheets...</td></tr>';
-  ["tbodySvcPlan", "tbodySvcHist", "tbodySvcPlanTrans", "tbodySvcHistTrans", "tbodySvcDppsTrans"].forEach(function(idTb) {
+  ["tbodySvcPlan", "tbodySvcHist", "tbodySvcPlanTrans", "tbodySvcHistTrans", "tbodySvcDppsTrans", "tbodySvcPap"].forEach(function(idTb) {
     var elTb = document.getElementById(idTb);
     if (elTb) elTb.innerHTML = htmlLoading;
   });
@@ -5000,6 +5107,7 @@ function muatDataServiceTCM(dariTombol) {
         dpps: res.dpps || [],
         historicalTransport: res.historicalTransport || [],
         dppsTransport: res.dppsTransport || []
+        pap: res.pap || []
       };
 
       localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cacheDataServiceTCM));
@@ -5043,6 +5151,7 @@ function muatGabunganServiceTCMDanTransport(callbackFinal) {
       dpps: ok1 ? (resTCM.dpps || []) : [],
       historicalTransport: ok2 ? (resTr.historical || []) : [],
       dppsTransport: ok2 ? (resTr.dpps || []) : []
+      pap: ok1 ? (resTCM.pap || []) : []
     };
     if (typeof callbackFinal === "function") callbackFinal(gabungan);
   }
@@ -6489,6 +6598,126 @@ function buatNamaFileOtomatis(ekstensi) {
   labelWaktu = labelWaktu.replace(/[\/\\:*?"<>|]/g, '-');
 
   return `Historical_WO_${labelWaktu}.${ekstensi}`;
+}
+// =========================================================================
+// RENDER & UPDATE DATA PAP (PROGRAM ANALISA PELUMAS)
+// =========================================================================
+function renderTabelSvcPap() {
+  var tbody = document.getElementById("tbodySvcPap");
+  if (!tbody) return;
+
+  if ((!cacheDataServiceTCM || !cacheDataServiceTCM.pap) && localStorage.getItem("CACHE_SERVICE_TCM")) {
+    try { cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM")); } catch (e) {}
+  }
+  var list = (cacheDataServiceTCM && cacheDataServiceTCM.pap) ? cacheDataServiceTCM.pap : [];
+  var sevFilter = document.getElementById("filterPapSeverity") ? document.getElementById("filterPapSeverity").value : "ALL";
+  var statusFilter = document.getElementById("filterPapStatus") ? document.getElementById("filterPapStatus").value : "Open";
+  var q = (document.getElementById("cariSvcPap") ? document.getElementById("cariSvcPap").value : "").trim().toLowerCase();
+
+  var filtered = list.filter(function(p) {
+    if (sevFilter !== "ALL" && String(p.severity || "").toLowerCase() !== sevFilter.toLowerCase()) return false;
+    if (statusFilter !== "ALL" && String(p.status || "Open").toLowerCase() !== statusFilter.toLowerCase()) return false;
+    if (!q) return true;
+    var gab = [p.noLab, p.kodeUnit1, p.kodeUnit2, p.modelUnit, p.komponen, p.problem, p.rekomendasi].join(" ").toLowerCase();
+    return gab.indexOf(q) > -1;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data PAP ditemukan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(function(p, idx) {
+    var sev = String(p.severity || "-");
+    var sevStyle = "background:#e0f2fe; color:#0369a1;";
+    if (sev === "Critical") sevStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
+    else if (sev === "Severe") sevStyle = "background:#ffedd5; color:#c2410c; border:1px solid #fdba74;";
+    else if (sev === "Caution") sevStyle = "background:#fef3c7; color:#b45309; border:1px solid #fcd34d;";
+
+    var isOpen = String(p.status || "Open").toLowerCase() === "open";
+    var btnStyle = isOpen
+      ? "background:#fef3c7; color:#b45309; border:1px solid #f59e0b;"
+      : "background:#dcfce7; color:#15803d; border:1px solid #22c55e;";
+
+    var unitTampil = p.kodeUnit1 || p.kodeUnit2 || "-";
+    var dataJson = encodeURIComponent(JSON.stringify(p));
+
+    return '<tr style="border-bottom:1px solid #e2e8f0;">' +
+      '<td style="padding:8px; text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#1d4ed8;">' + (p.noLab || "-") + '</td>' +
+      '<td style="padding:8px; white-space:nowrap;">' + (p.tanggalSample || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#0f172a;">' + unitTampil + '</td>' +
+      '<td style="padding:8px;">' + (p.modelUnit || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold;">' + (p.komponen || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;"><span style="' + sevStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; font-size:11px;">' + sev + '</span></td>' +
+      '<td style="padding:8px; max-width:340px;">' +
+        '<div style="font-weight:bold; color:#0f172a;">' + (p.problem || "-") + '</div>' +
+        '<div style="color:#475569; font-size:11px; margin-top:3px;"><strong>Rec:</strong> ' + (p.rekomendasi || "-") + '</div>' +
+      '</td>' +
+      '<td style="padding:8px; text-align:center;">' + (p.hm || "-") + '</td>' +
+      '<td style="padding:8px; text-align:center;">' +
+        '<button type="button" onclick="bukaModalUpdatePap(\'' + dataJson + '\')" style="' + btnStyle + ' padding:4px 10px; border-radius:12px; font-weight:bold; font-size:11px; cursor:pointer; white-space:nowrap;">' + (p.status || "Open") + ' ➔</button>' +
+      '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function bukaModalUpdatePap(encodedItem) {
+  var p = JSON.parse(decodeURIComponent(encodedItem));
+  document.getElementById("papRowSheet").value = p.rowSheet;
+  document.getElementById("papModalUnit").innerText = (p.kodeUnit1 || p.kodeUnit2 || "-") + " (" + (p.modelUnit || "-") + ")";
+  document.getElementById("papModalKomponen").innerText = p.komponen || "-";
+  document.getElementById("papModalRekomendasi").innerText = p.rekomendasi || "-";
+
+  document.getElementById("papInputTindakan").value = p.tindakan || "";
+  document.getElementById("papInputTanggal").value = p.tanggalTindakan || new Date().toISOString().split("T")[0];
+  document.getElementById("papInputHm").value = p.hm || "";
+  document.getElementById("papInputOleh").value = p.dicatatOleh || (localStorage.getItem("user_name") || "");
+  document.getElementById("papInputStatus").value = p.status || "Open";
+
+  document.getElementById("modalUpdatePap").style.display = "flex";
+}
+
+function simpanUpdatePAP() {
+  var rowSheet = document.getElementById("papRowSheet").value;
+  var tindakan = document.getElementById("papInputTindakan").value;
+  var tanggalTindakan = document.getElementById("papInputTanggal").value;
+  var hm = document.getElementById("papInputHm").value;
+  var dicatatOleh = document.getElementById("papInputOleh").value;
+  var status = document.getElementById("papInputStatus").value;
+
+  var btn = document.getElementById("btnSimpanPap");
+  btn.disabled = true;
+  btn.innerHTML = "⏳ Menyimpan...";
+
+  window.cbSimpanUpdatePap = function(res) {
+    btn.disabled = false;
+    btn.innerHTML = "Simpan";
+    if (res && res.status === "ok") {
+      alert("✅ Tindakan PAP berhasil diperbarui!");
+      document.getElementById("modalUpdatePap").style.display = "none";
+      if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
+    } else {
+      alert("❌ Gagal menyimpan PAP: " + (res ? res.message : "Error koneksi"));
+    }
+  };
+
+  var sc = document.createElement("script");
+  sc.src = SERVICE_WEB_APP_URL +
+    "?action=updatePAP" +
+    "&rowSheet=" + encodeURIComponent(rowSheet) +
+    "&tindakan=" + encodeURIComponent(tindakan) +
+    "&tanggalTindakan=" + encodeURIComponent(tanggalTindakan) +
+    "&hm=" + encodeURIComponent(hm) +
+    "&dicatatOleh=" + encodeURIComponent(dicatatOleh) +
+    "&status=" + encodeURIComponent(status) +
+    "&callback=cbSimpanUpdatePap&t=" + Date.now();
+  sc.onerror = function() {
+    btn.disabled = false;
+    btn.innerHTML = "Simpan";
+    alert("❌ Gagal terhubung ke server Service TCM.");
+  };
+  document.body.appendChild(sc);
 }
 
 </script>
