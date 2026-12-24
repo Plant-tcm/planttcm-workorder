@@ -5144,7 +5144,7 @@ function muatGabunganServiceTCMDanTransport(callbackFinal) {
       fcParts: (ok1 ? (resTCM.fcParts || []) : []).concat(ok2 ? (resTr.fcParts || []) : []),
       dpps: ok1 ? (resTCM.dpps || []) : [],
       historicalTransport: ok2 ? (resTr.historical || []) : [],
-      dppsTransport: ok2 ? (resTr.dpps || []) : []
+      dppsTransport: ok2 ? (resTr.dpps || []) : [],
       pap: ok1 ? (resTCM.pap || []) : []
     };
     if (typeof callbackFinal === "function") callbackFinal(gabungan);
