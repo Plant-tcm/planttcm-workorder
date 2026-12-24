@@ -3322,7 +3322,26 @@ function exportCSVTerfilter() {
     return (Number(a.id) || 0) - (Number(b.id) || 0);
   });
 
-  // Helper: Hitung durasi dalam desimal jam (contoh: 2.50)
+  // Helper: Ribuan rapat tanpa pemisah, hanya desimal pakai koma (contoh: 12345.5 -> 12345,5)
+  function formatHMKoma(val) {
+    var s = String(val || "").trim();
+    if (!s || s === "-") return "";
+    // Ubah koma bawaan menjadi titik dulu untuk memudahkan pemisahan
+    s = s.replace(/,/g, ".");
+    var parts = s.split(".");
+    var bulatStr = parts[0].replace(/[^0-9]/g, "");
+    if (!bulatStr) return String(val || "").trim();
+
+    if (parts.length > 1) {
+      var desimal = parts[1].replace(/[^0-9]/g, "");
+      if (desimal && parseInt(desimal, 10) !== 0) {
+        return bulatStr + "," + desimal;
+      }
+    }
+    return bulatStr;
+  }
+
+  // Helper: Hitung durasi dalam desimal jam (contoh: 2,50)
   function hitungDurasiJam(jamBD, jamRFU) {
     var bd = rapikanJamCetak(jamBD);
     var rfu = rapikanJamCetak(jamRFU);
@@ -3358,6 +3377,7 @@ function exportCSVTerfilter() {
     var tglFormatted = formatTanggalDdMmmYy(w.tanggal);
     var jamBD = rapikanJamCetak(w.jamBD);
     var jamRFU = rapikanJamCetak(w.jamRFU);
+    var hmFormatted = formatHMKoma(w.hmUnit);
 
     var kolR = String(w.typeBreakdown || "").trim(); // R: SCM/USM/NOOPT
     var kolS = String(w.actionType || "").trim();    // S: TYPE (Action Type)
@@ -3365,22 +3385,20 @@ function exportCSVTerfilter() {
     var sUp = kolS.toUpperCase();
 
     var durasi = hitungDurasiJam(w.jamBD, w.jamRFU);
-    var durasiStr = (durasi !== null) ? durasi.toFixed(2).replace(".", ",") : ""; // Koma desimal sesuai Excel Indonesia
+    var durasiStr = (durasi !== null) ? durasi.toFixed(2).replace(".", ",") : "";
 
-    var kolAH = ""; // B3 (Index 33)
-    var kolAI = ""; // B4 (Index 34)
-    var kolAN = ""; // B9 (Index 39)
+    var kolAH = ""; // B3
+    var kolAI = ""; // B4
+    var kolAN = ""; // B9
 
     if (durasi !== null && durasi > 0) {
       if (rUp === "SCM CLOSE" && sUp === "SERVICE") {
-        // Jika R = SCM Close dan S = Service -> masuk kolom AN
         kolAN = durasiStr;
       } else if (
         (rUp === "SCM CLOSE" && sUp === "USM CLOSE") ||
         rUp === "SCM CLOSE" ||
         rUp === "USM CLOSE"
       ) {
-        // Jika durasi > 11 jam masuk AI, jika <= 11 jam masuk AH
         if (durasi > 11) {
           kolAI = durasiStr;
         } else {
@@ -3398,7 +3416,7 @@ function exportCSVTerfilter() {
       "",                                  // F: UNITMODEL (Kosong - Rumus)
       "",                                  // G: REGISTER PJ (Kosong - Rumus)
       w.nomorUnit,                         // H: UNITNUMBER
-      w.hmUnit,                            // I: HM
+      hmFormatted,                         // I: HM (Desimal pakai koma, ribuan rapat)
       tglFormatted,                        // J: DATE (BD)
       jamBD === "-" ? "" : jamBD,          // K: TIME (BD)
       tglFormatted,                        // L: DATE (RFU)
@@ -3407,8 +3425,8 @@ function exportCSVTerfilter() {
       "",                                  // O: LEAD TIMEHOURS (Kosong - Rumus)
       "",                                  // P: LEADTIMEHOURSbyTimesheet (Kosong - Rumus)
       "",                                  // Q: DeviasiDowntime (Kosong - Rumus)
-      kolR,                                // R: SCM/USM/NOOPT (dari Type Breakdown)
-      kolS,                                // S: TYPE (dari Action Type)
+      kolR,                                // R: SCM/USM/NOOPT
+      kolS,                                // S: TYPE
       w.component,                         // T: COMPONENT
       "",                                  // U: SUBCOMPONENT
       w.problemUnit,                       // V: DESCRIPTIONOFPROBLEM
