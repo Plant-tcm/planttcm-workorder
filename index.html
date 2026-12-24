@@ -3457,10 +3457,26 @@ function exportCSVTerfilter() {
     csv += baris.map(esc).join(";") + "\n";
   });
 
+  // Penyesuaian nama file otomatis berdasarkan tanggal yang dicentang
+  var totalCb = document.querySelectorAll(".cb-tgl-export").length;
+  var labelTanggal = "";
+
+  if (checkedBoxes.length === 1) {
+    labelTanggal = String(checkedBoxes[0].value || "").trim();
+  } else if (checkedBoxes.length > 1 && checkedBoxes.length < totalCb) {
+    var tglAwal = String(checkedBoxes[0].value || "").trim();
+    var tglAkhir = String(checkedBoxes[checkedBoxes.length - 1].value || "").trim();
+    labelTanggal = tglAwal + "_sd_" + tglAkhir;
+  } else {
+    labelTanggal = !bulanDipilih ? new Date().toISOString().slice(0, 10) : bulanDipilih;
+  }
+
+  labelTanggal = labelTanggal.replace(/\s+/g, "_").replace(/[\/\\:*?"<>|]/g, "-");
+
   var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "WorkOrder_DBR_" + (!bulanDipilih ? new Date().toISOString().slice(0, 10) : bulanDipilih) + ".csv";
+  a.download = "WorkOrder_DBR_" + labelTanggal + ".csv";
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -6453,6 +6469,27 @@ if (typeof muatDataBlOutstanding === "function") {
       URL.revokeObjectURL(url);
     }
   }
+function buatNamaFileOtomatis(ekstensi) {
+  // Sesuaikan ID dropdown tanggal & bulan dengan yang ada di HTML Anda
+  const filterTanggal = document.getElementById('filterTanggal')?.value || ''; 
+  const filterBulan = document.getElementById('filterBulan')?.value || '';
+  
+  let labelWaktu = 'Semua_Data';
+
+  // Prioritas 1: Jika user memilih tanggal spesifik (misal: "23-Dec-26")
+  if (filterTanggal && filterTanggal !== 'ALL' && filterTanggal !== 'Semua Tanggal') {
+    labelWaktu = filterTanggal;
+  } 
+  // Prioritas 2: Jika tanggal "Semua", tapi user memilih bulan tertentu (misal: "Desember 2026")
+  else if (filterBulan && filterBulan !== 'ALL' && filterBulan !== 'Semua Bulan') {
+    labelWaktu = filterBulan.replace(/\s+/g, '_'); // Ubah spasi jadi underscore
+  }
+
+  // Bersihkan karakter yang dilarang untuk nama file (seperti / atau :)
+  labelWaktu = labelWaktu.replace(/[\/\\:*?"<>|]/g, '-');
+
+  return `Historical_WO_${labelWaktu}.${ekstensi}`;
+}
 
 </script>
 </body>
