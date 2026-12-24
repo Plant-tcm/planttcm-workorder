@@ -3322,6 +3322,19 @@ function exportCSVTerfilter() {
     return (Number(a.id) || 0) - (Number(b.id) || 0);
   });
 
+  // Helper: Hitung durasi dalam desimal jam (contoh: 2.50)
+  function hitungDurasiJam(jamBD, jamRFU) {
+    var bd = rapikanJamCetak(jamBD);
+    var rfu = rapikanJamCetak(jamRFU);
+    if (!bd || !rfu || bd === "-" || rfu === "-" || bd.indexOf(":") === -1 || rfu.indexOf(":") === -1) return null;
+    var p1 = bd.split(":").map(Number);
+    var p2 = rfu.split(":").map(Number);
+    if (isNaN(p1[0]) || isNaN(p1[1]) || isNaN(p2[0]) || isNaN(p2[1])) return null;
+    var diff = (p2[0] * 60 + p2[1]) - (p1[0] * 60 + p1[1]);
+    if (diff < 0) diff += 24 * 60;
+    return diff / 60;
+  }
+
   var header = [
     "REPORTDATE", "", "SITE", "UNIT CLASS", "STATUSUNIT", "UNITMODEL",
     "REGISTER PJ", "UNITNUMBER", "HM", "DATE", "TIME", "DATE", "TIME",
@@ -3346,6 +3359,36 @@ function exportCSVTerfilter() {
     var jamBD = rapikanJamCetak(w.jamBD);
     var jamRFU = rapikanJamCetak(w.jamRFU);
 
+    var kolR = String(w.typeBreakdown || "").trim(); // R: SCM/USM/NOOPT
+    var kolS = String(w.actionType || "").trim();    // S: TYPE (Action Type)
+    var rUp = kolR.toUpperCase();
+    var sUp = kolS.toUpperCase();
+
+    var durasi = hitungDurasiJam(w.jamBD, w.jamRFU);
+    var durasiStr = (durasi !== null) ? durasi.toFixed(2).replace(".", ",") : ""; // Koma desimal sesuai Excel Indonesia
+
+    var kolAH = ""; // B3 (Index 33)
+    var kolAI = ""; // B4 (Index 34)
+    var kolAN = ""; // B9 (Index 39)
+
+    if (durasi !== null && durasi > 0) {
+      if (rUp === "SCM CLOSE" && sUp === "SERVICE") {
+        // Jika R = SCM Close dan S = Service -> masuk kolom AN
+        kolAN = durasiStr;
+      } else if (
+        (rUp === "SCM CLOSE" && sUp === "USM CLOSE") ||
+        rUp === "SCM CLOSE" ||
+        rUp === "USM CLOSE"
+      ) {
+        // Jika durasi > 11 jam masuk AI, jika <= 11 jam masuk AH
+        if (durasi > 11) {
+          kolAI = durasiStr;
+        } else {
+          kolAH = durasiStr;
+        }
+      }
+    }
+
     var baris = [
       "",                                  // A: REPORTDATE (Kosong - Rumus)
       "",                                  // B: Kosong
@@ -3364,8 +3407,8 @@ function exportCSVTerfilter() {
       "",                                  // O: LEAD TIMEHOURS (Kosong - Rumus)
       "",                                  // P: LEADTIMEHOURSbyTimesheet (Kosong - Rumus)
       "",                                  // Q: DeviasiDowntime (Kosong - Rumus)
-      "",                                  // R: SCM/USM/NOOPT
-      w.typeBreakdown,                     // S: TYPE
+      kolR,                                // R: SCM/USM/NOOPT (dari Type Breakdown)
+      kolS,                                // S: TYPE (dari Action Type)
       w.component,                         // T: COMPONENT
       "",                                  // U: SUBCOMPONENT
       w.problemUnit,                       // V: DESCRIPTIONOFPROBLEM
@@ -3378,8 +3421,18 @@ function exportCSVTerfilter() {
       "",                                  // AC: MECHANIC6
       "",                                  // AD: BDAGINGDAYS (Kosong - Rumus)
       "",                                  // AE: BDAGINGDAYS (Kosong - Rumus)
-      "", "", "", "", "", "",              // AF - AK: B1 - B6
-      "", "", "", "", "", "",              // AL - AQ: B7 - B12
+      "",                                  // AF: B1
+      "",                                  // AG: B2
+      kolAH,                               // AH: B3
+      kolAI,                               // AI: B4
+      "",                                  // AJ: B5
+      "",                                  // AK: B6
+      "",                                  // AL: B7
+      "",                                  // AM: B8
+      kolAN,                               // AN: B9
+      "",                                  // AO: B10
+      "",                                  // AP: B11
+      "",                                  // AQ: B12
       ""                                   // AR: TOTALHOURS (Kosong - Rumus)
     ];
 
