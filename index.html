@@ -3322,97 +3322,48 @@ function exportCSVTerfilter() {
     return (Number(a.id) || 0) - (Number(b.id) || 0);
   });
 
-  // Helper: Hitung Lead Time Hours (selisih Jam BD ke Jam RFU dalam angka desimal jam)
-  function hitungLeadTimeJam(jamBD, jamRFU) {
-    var bd = rapikanJamCetak(jamBD);
-    var rfu = rapikanJamCetak(jamRFU);
-    if (!bd || !rfu || bd === "-" || rfu === "-" || bd.indexOf(":") === -1 || rfu.indexOf(":") === -1) return "";
-    var p1 = bd.split(":").map(Number);
-    var p2 = rfu.split(":").map(Number);
-    if (isNaN(p1[0]) || isNaN(p1[1]) || isNaN(p2[0]) || isNaN(p2[1])) return "";
-    var diff = (p2[0] * 60 + p2[1]) - (p1[0] * 60 + p1[1]);
-    if (diff < 0) diff += 24 * 60;
-    return (diff / 60).toFixed(2);
-  }
-
-  // Header 44 Kolom persis urutan Baris ke-6 (Kolom A sampai AR)
   var header = [
-    "REPORTDATE",                       // A
-    "",                                 // B (Kosong)
-    "SITE",                             // C
-    "UNIT CLASS",                       // D
-    "STATUSUNIT",                       // E
-    "UNITMODEL",                        // F
-    "REGISTER PJ",                      // G
-    "UNITNUMBER",                       // H
-    "HM",                               // I
-    "DATE",                             // J (Tanggal BD)
-    "TIME",                             // K (Jam BD)
-    "DATE",                             // L (Tanggal RFU)
-    "TIME",                             // M (Jam RFU)
-    "Jam Penambahan BD dari Timesheet", // N
-    "LEAD TIMEHOURS",                   // O
-    "LEADTIMEHOURSbyTimesheet",         // P
-    "DeviasiDowntime",                  // Q
-    "SCM/USM/NOOPT",                    // R
-    "TYPE",                             // S
-    "COMPONENT",                        // T
-    "SUBCOMPONENT",                     // U
-    "DESCRIPTIONOFPROBLEM",             // V
-    "ACTIONTAKEN(REPAIRACTION)",        // W
-    "MECHANIC1",                        // X
-    "MECHANIC2",                        // Y
-    "MECHANIC3",                        // Z
-    "MECHANIC4",                        // AA
-    "MECHANIC5",                        // AB
-    "MECHANIC6",                        // AC
-    "BDAGINGDAYS",                      // AD
-    "BDAGINGDAYS",                      // AE
-    "B1", "B2", "B3", "B4", "B5", "B6", // AF - AK
-    "B7", "B8", "B9", "B10", "B11", "B12", // AL - AQ
-    "TOTALHOURS"                        // AR
+    "REPORTDATE", "", "SITE", "UNIT CLASS", "STATUSUNIT", "UNITMODEL",
+    "REGISTER PJ", "UNITNUMBER", "HM", "DATE", "TIME", "DATE", "TIME",
+    "Jam Penambahan BD dari Timesheet", "LEAD TIMEHOURS", "LEADTIMEHOURSbyTimesheet",
+    "DeviasiDowntime", "SCM/USM/NOOPT", "TYPE", "COMPONENT", "SUBCOMPONENT",
+    "DESCRIPTIONOFPROBLEM", "ACTIONTAKEN(REPAIRACTION)",
+    "MECHANIC1", "MECHANIC2", "MECHANIC3", "MECHANIC4", "MECHANIC5", "MECHANIC6",
+    "BDAGINGDAYS", "BDAGINGDAYS",
+    "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12",
+    "TOTALHOURS"
   ];
 
   var esc = function(val) {
     return '"' + String(val || "").replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
   };
 
-  var mapPop = (typeof cacheBlOutstanding !== "undefined" && cacheBlOutstanding && cacheBlOutstanding.mapPop)
-    ? cacheBlOutstanding.mapPop
-    : {};
-
-  // Gunakan sep=; agar Excel otomatis membagi ke 44 kolom (A - AR)
   var csv = "\uFEFFsep=;\n" + header.join(";") + "\n";
 
   listUrutSubmit.forEach(function(w) {
     var mp = ambilArrayMekanik(w);
     var tglFormatted = formatTanggalDdMmmYy(w.tanggal);
-    var unitClass = getSectionDariUnit(w.nomorUnit);
-    var cnUp = String(w.nomorUnit || "").trim().toUpperCase();
-    var unitModel = cnUp.replace(/[0-9\-]/g, "").trim();
-    var regPJ = mapPop[cnUp] || w.registerPJ || "PJPN";
     var jamBD = rapikanJamCetak(w.jamBD);
     var jamRFU = rapikanJamCetak(w.jamRFU);
-    var leadTime = hitungLeadTimeJam(w.jamBD, w.jamRFU);
 
     var baris = [
-      tglFormatted,                        // A: REPORTDATE
+      "",                                  // A: REPORTDATE (Kosong - Rumus)
       "",                                  // B: Kosong
-      w.lokasi,                            // C: SITE
-      unitClass,                           // D: UNIT CLASS
+      "",                                  // C: SITE (Kosong - Rumus)
+      "",                                  // D: UNIT CLASS (Kosong - Rumus)
       w.statusUnit || "BD",                // E: STATUSUNIT
-      unitModel,                           // F: UNITMODEL
-      regPJ,                               // G: REGISTER PJ
+      "",                                  // F: UNITMODEL (Kosong - Rumus)
+      "",                                  // G: REGISTER PJ (Kosong - Rumus)
       w.nomorUnit,                         // H: UNITNUMBER
       w.hmUnit,                            // I: HM
       tglFormatted,                        // J: DATE (BD)
       jamBD === "-" ? "" : jamBD,          // K: TIME (BD)
       tglFormatted,                        // L: DATE (RFU)
       jamRFU === "-" ? "" : jamRFU,        // M: TIME (RFU)
-      "",                                  // N: Jam Penambahan BD dari Timesheet
-      leadTime,                            // O: LEAD TIMEHOURS
-      "",                                  // P: LEADTIMEHOURSbyTimesheet
-      "",                                  // Q: DeviasiDowntime
+      "",                                  // N: Jam Penambahan BD dari Timesheet (Kosong - Rumus)
+      "",                                  // O: LEAD TIMEHOURS (Kosong - Rumus)
+      "",                                  // P: LEADTIMEHOURSbyTimesheet (Kosong - Rumus)
+      "",                                  // Q: DeviasiDowntime (Kosong - Rumus)
       "",                                  // R: SCM/USM/NOOPT
       w.typeBreakdown,                     // S: TYPE
       w.component,                         // T: COMPONENT
@@ -3425,11 +3376,11 @@ function exportCSVTerfilter() {
       mp[3] === "-" ? "" : mp[3],          // AA: MECHANIC4
       mp[4] === "-" ? "" : mp[4],          // AB: MECHANIC5
       "",                                  // AC: MECHANIC6
-      "",                                  // AD: BDAGINGDAYS
-      "",                                  // AE: BDAGINGDAYS
+      "",                                  // AD: BDAGINGDAYS (Kosong - Rumus)
+      "",                                  // AE: BDAGINGDAYS (Kosong - Rumus)
       "", "", "", "", "", "",              // AF - AK: B1 - B6
       "", "", "", "", "", "",              // AL - AQ: B7 - B12
-      leadTime                             // AR: TOTALHOURS
+      ""                                   // AR: TOTALHOURS (Kosong - Rumus)
     ];
 
     csv += baris.map(esc).join(";") + "\n";
