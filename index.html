@@ -5026,7 +5026,7 @@ function bukaHalamanServiceTCM() {
   renderTabelSvcPlanTrans();
   if (typeof renderTabelSvcHistTrans === "function") renderTabelSvcHistTrans();
   if (typeof renderTabelSvcDppsTrans === "function") { isiDropdownTglDppsTrans(); renderTabelSvcDppsTrans(); }
-  if (typeof renderTabelSvcDppsTrans === "function") { isiDropdownTglDppsTrans(); renderTabelSvcDppsTrans(); }
+if (typeof renderTabelSvcPap === "function") renderTabelSvcPap();
   var kosong = (!cacheDataServiceTCM.openList || !cacheDataServiceTCM.openList.length) &&
                (!cacheDataServiceTCM.historical || !cacheDataServiceTCM.historical.length);
   if (kosong && navigator.onLine) {
@@ -5111,6 +5111,7 @@ function muatDataServiceTCM(dariTombol) {
       if (typeof renderTabelSvcPlanTrans === "function") { isiDropdownTglPlanTrans(); renderTabelSvcPlanTrans(); }
       if (typeof renderTabelSvcHistTrans === "function") renderTabelSvcHistTrans();
       if (typeof renderTabelSvcDppsTrans === "function") { isiDropdownTglDppsTrans(); renderTabelSvcDppsTrans(); }
+      if (typeof renderTabelSvcPap === "function") renderTabelSvcPap();
       if (dariTombol !== false) alert("✅ Data Service berhasil diperbarui & disimpan offline!");
     } else {
       renderTabelSvcPlan();
