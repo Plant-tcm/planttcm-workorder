@@ -1520,11 +1520,20 @@ function sinkronDataDariSheet(manual) {
           ttd2: (adaLokal && adaLokal.ttd2 && adaLokal.ttd2.startsWith("data:")) ? adaLokal.ttd2 : ttd2Sheet,
           sudahSyncGS: true,
           fotoList: (function() {
-            var rawFoto = row[29];
+            var rawFoto = "";
+            // Cari otomatis kolom yang berisi JSON array URL foto (anti pergeseran kolom)
+            for (var cFoto = 22; cFoto < row.length; cFoto++) {
+              var isiSel = String(row[cFoto] || "").trim();
+              if (isiSel.indexOf('["http') === 0 || isiSel.indexOf('[{"') === 0) {
+                rawFoto = isiSel;
+                break;
+              }
+            }
             if (!rawFoto) return [];
+
             var parsed = [];
             try {
-              parsed = Array.isArray(rawFoto) ? rawFoto : JSON.parse(String(rawFoto));
+              parsed = JSON.parse(rawFoto);
             } catch (e) {
               return [];
             }
@@ -1535,7 +1544,7 @@ function sinkronDataDariSheet(manual) {
               return m ? m[0] : "";
             };
             var idTtd1 = getDriveId(row[21]);
-            var idTtd2 = getDriveId(row[28]);
+            var idTtd2 = getDriveId(ttd2Sheet);
 
             return parsed.filter(function(f) {
               var u = (typeof f === "string") ? f : (f.url || f.dataUrl || "");
