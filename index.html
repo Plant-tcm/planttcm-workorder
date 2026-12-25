@@ -2450,7 +2450,7 @@ function formatMekanikBerbaris(w) {
 function formatLinkDrive(rawUrl) {
   if (!rawUrl) return "";
   var url = String(rawUrl).trim();
-  if (url.indexOf("data:image") === 0) return url; // Jika foto offline (base64), biarkan
+  if (url.indexOf("data:image") === 0) return url;
   var match = url.match(/\/d\/([a-zA-Z0-9_-]+)|id=([a-zA-Z0-9_-]+)/);
   if (match) {
     var fileId = match[1] || match[2];
