@@ -1520,25 +1520,6 @@ function sinkronDataDariSheet(manual) {
           ttd2: (adaLokal && adaLokal.ttd2 && adaLokal.ttd2.startsWith("data:")) ? adaLokal.ttd2 : ttd2Sheet,
           sudahSyncGS: true,
           fotoList: (function() {
-            var rawFoto = "";
-            // Cari otomatis kolom yang berisi JSON array URL foto (anti pergeseran kolom)
-            for (var cFoto = 22; cFoto < row.length; cFoto++) {
-              var isiSel = String(row[cFoto] || "").trim();
-              if (isiSel.indexOf('["http') === 0 || isiSel.indexOf('[{"') === 0) {
-                rawFoto = isiSel;
-                break;
-              }
-            }
-            if (!rawFoto) return [];
-
-            var parsed = [];
-            try {
-              parsed = JSON.parse(rawFoto);
-            } catch (e) {
-              return [];
-            }
-            if (!Array.isArray(parsed)) return [];
-
             var getDriveId = function(str) {
               var m = String(str || "").match(/[-\w]{25,}/);
               return m ? m[0] : "";
@@ -1546,13 +1527,53 @@ function sinkronDataDariSheet(manual) {
             var idTtd1 = getDriveId(row[21]);
             var idTtd2 = getDriveId(ttd2Sheet);
 
-            return parsed.filter(function(f) {
+            var daftarLink = [];
+
+            // Cek mulai dari kolom W (indeks 22) sampai kolom terakhir di baris ini
+            for (var cFoto = 22; cFoto < row.length; cFoto++) {
+              var val = row[cFoto];
+              if (!val) continue;
+
+              if (Array.isArray(val)) {
+                daftarLink = daftarLink.concat(val);
+              } else {
+                var str = String(val).trim();
+                // 1. Jika formatnya JSON Array: ["https://..."]
+                if (str.charAt(0) === "[") {
+                  try {
+                    var parsed = JSON.parse(str);
+                    if (Array.isArray(parsed)) {
+                      daftarLink = daftarLink.concat(parsed);
+                      continue;
+                    }
+                  } catch (e) {}
+                }
+                // 2. Jika formatnya teks biasa berisi link http (dipisah koma/spasi/enter)
+                if (str.indexOf("http") !== -1) {
+                  var pecah = str.split(/[\s,;|\n]+/);
+                  pecah.forEach(function(item) {
+                    if (item.indexOf("http") === 0) daftarLink.push(item.trim());
+                  });
+                }
+              }
+            }
+
+            // Saring agar URL tanda tangan tidak ikut masuk sebagai foto dokumentasi
+            var hasil = [];
+            var seenId = {};
+            daftarLink.forEach(function(f) {
               var u = (typeof f === "string") ? f : (f.url || f.dataUrl || "");
+              if (!u) return;
               var idFoto = getDriveId(u);
-              if (!u) return false;
-              if (idFoto && (idFoto === idTtd1 || idFoto === idTtd2)) return false;
-              return true;
+              if (idFoto && (idFoto === idTtd1 || idFoto === idTtd2)) return;
+              var keyUnik = idFoto || u;
+              if (!seenId[keyUnik]) {
+                seenId[keyUnik] = true;
+                hasil.push(u);
+              }
             });
+
+            return hasil;
           })()
         };
         jmlBaruUpdate++;
