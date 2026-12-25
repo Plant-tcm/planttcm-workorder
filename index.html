@@ -1140,6 +1140,15 @@
         </select>
       </div>
     </div>
+    <!-- INPUT FOTO DOKUMENTASI PAP (MAKS 10 FOTO) -->
+    <div style="margin-bottom:14px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">
+        📷 Foto Dokumentasi (Maks. 10 Foto):
+      </label>
+      <input type="file" id="papInputFoto" accept="image/*" multiple onchange="prosesPilihFotoPap(this)" style="width:100%; padding:6px; border:1px dashed #94a3b8; border-radius:6px; font-size:12px; background:#f8fafc;">
+      <div id="papPreviewFoto" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;"></div>
+    </div>
+
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button type="button" onclick="document.getElementById('modalUpdatePap').style.display='none'" style="padding:8px 14px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; cursor:pointer;">Batal</button>
       <button type="button" id="btnSimpanPap" onclick="simpanUpdatePAP()" style="padding:8px 16px; border-radius:6px; border:none; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer;">Simpan</button>
@@ -6657,6 +6666,8 @@ function renderTabelSvcPap() {
   }).join("");
 }
 
+var listFotoPapTerpilih = [];
+
 function bukaModalUpdatePap(encodedItem) {
   var p = JSON.parse(decodeURIComponent(encodedItem));
   document.getElementById("papRowSheet").value = p.rowSheet;
@@ -6664,57 +6675,110 @@ function bukaModalUpdatePap(encodedItem) {
   document.getElementById("papModalKomponen").innerText = p.komponen || "-";
   document.getElementById("papModalRekomendasi").innerText = p.rekomendasi || "-";
 
-  document.getElementById("papInputTindakan").value = p.tindakan || "";
+  document.getElementById("papInputTindakan").value = (p.tindakan && p.tindakan !== "-") ? p.tindakan : "";
   document.getElementById("papInputTanggal").value = p.tanggalTindakan || new Date().toISOString().split("T")[0];
   document.getElementById("papInputHm").value = p.hm || "";
   document.getElementById("papInputOleh").value = p.dicatatOleh || (localStorage.getItem("user_name") || "");
   document.getElementById("papInputStatus").value = p.status || "Open";
 
+  listFotoPapTerpilih = [];
+  var inpFoto = document.getElementById("papInputFoto");
+  if (inpFoto) inpFoto.value = "";
+
+  var prev = document.getElementById("papPreviewFoto");
+  if (prev) {
+    var fotoLama = p.fotos || [];
+    if (fotoLama.length > 0) {
+      prev.innerHTML = fotoLama.map(function(url, i) {
+        return '<a href="' + url + '" target="_blank" style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:4px 8px; border-radius:4px; text-decoration:none; font-weight:bold;">🖼️ Foto ' + (i + 1) + '</a>';
+      }).join("");
+    } else {
+      prev.innerHTML = "";
+    }
+  }
+
   document.getElementById("modalUpdatePap").style.display = "flex";
 }
 
+function prosesPilihFotoPap(input) {
+  var files = Array.prototype.slice.call(input.files || []).slice(0, 10);
+  listFotoPapTerpilih = [];
+  var prev = document.getElementById("papPreviewFoto");
+  if (!files.length) return;
+
+  prev.innerHTML = '<span style="font-size:11px; color:#64748b;">⏳ Mengompresi ' + files.length + ' foto...</span>';
+  var selesai = 0;
+
+  files.forEach(function(file, idx) {
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement("canvas");
+        var maxW = 1024;
+        var scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        var compressedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        listFotoPapTerpilih.push({
+          fileName: "PAP_" + Date.now() + "_" + (idx + 1) + ".jpg",
+          dataUrl: compressedDataUrl
+        });
+
+        selesai++;
+        if (selesai === files.length) {
+          prev.innerHTML = listFotoPapTerpilih.map(function(f) {
+            return '<img src="' + f.dataUrl + '" style="width:54px; height:54px; object-fit:cover; border-radius:6px; border:1px solid #cbd5e1;">';
+          }).join("");
+        }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function simpanUpdatePAP() {
-  var rowSheet = document.getElementById("papRowSheet").value;
-  var tindakan = document.getElementById("papInputTindakan").value;
-  var tanggalTindakan = document.getElementById("papInputTanggal").value;
-  var hm = document.getElementById("papInputHm").value;
-  var dicatatOleh = document.getElementById("papInputOleh").value;
-  var status = document.getElementById("papInputStatus").value;
+  var payload = {
+    action: "updatePAP",
+    rowSheet: document.getElementById("papRowSheet").value,
+    tindakan: document.getElementById("papInputTindakan").value,
+    tanggalTindakan: document.getElementById("papInputTanggal").value,
+    hm: document.getElementById("papInputHm").value,
+    dicatatOleh: document.getElementById("papInputOleh").value,
+    status: document.getElementById("papInputStatus").value,
+    fotos: listFotoPapTerpilih
+  };
 
   var btn = document.getElementById("btnSimpanPap");
   btn.disabled = true;
-  btn.innerHTML = "⏳ Menyimpan...";
+  btn.innerHTML = listFotoPapTerpilih.length > 0 ? "⏳ Mengupload Foto..." : "⏳ Menyimpan...";
 
-  window.cbSimpanUpdatePap = function(res) {
+  fetch(SERVICE_WEB_APP_URL, {
+    method: "POST",
+    body: JSON.stringify(payload)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(res) {
     btn.disabled = false;
     btn.innerHTML = "Simpan";
     if (res && res.status === "ok") {
-      alert("✅ Tindakan PAP berhasil diperbarui!");
+      alert("✅ " + (res.message || "Tindakan & Foto PAP berhasil disimpan!"));
       document.getElementById("modalUpdatePap").style.display = "none";
       if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
     } else {
-      alert("❌ Gagal menyimpan PAP: " + (res ? res.message : "Error koneksi"));
+      alert("❌ Gagal menyimpan PAP: " + (res ? res.message : "Error server"));
     }
-  };
-
-  var sc = document.createElement("script");
-  sc.src = SERVICE_WEB_APP_URL +
-    "?action=updatePAP" +
-    "&rowSheet=" + encodeURIComponent(rowSheet) +
-    "&tindakan=" + encodeURIComponent(tindakan) +
-    "&tanggalTindakan=" + encodeURIComponent(tanggalTindakan) +
-    "&hm=" + encodeURIComponent(hm) +
-    "&dicatatOleh=" + encodeURIComponent(dicatatOleh) +
-    "&status=" + encodeURIComponent(status) +
-    "&callback=cbSimpanUpdatePap&t=" + Date.now();
-  sc.onerror = function() {
+  })
+  .catch(function(err) {
     btn.disabled = false;
     btn.innerHTML = "Simpan";
-    alert("❌ Gagal terhubung ke server Service TCM.");
-  };
-  document.body.appendChild(sc);
+    alert("❌ Gagal terhubung ke server: " + err.message);
+  });
 }
-
 </script>
 </body>
 </html>
