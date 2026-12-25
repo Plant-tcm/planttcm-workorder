@@ -1057,6 +1057,12 @@
   <div id="boxSvcPap" style="display:none;">
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; align-items:flex-end;">
       <div>
+        <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Section:</label>
+        <select id="filterPapSection" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
+          <option value="ALL">-- Semua Section --</option>
+        </select>
+      </div>
+      <div>
         <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Severity:</label>
         <select id="filterPapSeverity" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
           <option value="ALL">-- Semua Severity --</option>
@@ -1086,8 +1092,9 @@
           <tr>
             <th style="padding:10px 8px; text-align:center;">No</th>
             <th style="padding:10px 8px;">No. Lab</th>
-            <th style="padding:10px 8px;">Tgl Sample</th>
-            <th style="padding:10px 8px;">Unit</th>
+          <th style="padding:10px 8px;">Tgl Sample</th>
+          <th style="padding:10px 8px;">Section</th>
+          <th style="padding:10px 8px;">Unit</th>
             <th style="padding:10px 8px;">Model Unit</th>
             <th style="padding:10px 8px;">Komponen</th>
             <th style="padding:10px 8px; text-align:center;">Severity</th>
@@ -6614,20 +6621,44 @@ function renderTabelSvcPap() {
     try { cacheDataServiceTCM = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM")); } catch (e) {}
   }
   var list = (cacheDataServiceTCM && cacheDataServiceTCM.pap) ? cacheDataServiceTCM.pap : [];
+
+  // 1. Isi otomatis dropdown Section dari data PAP
+  var selSec = document.getElementById("filterPapSection");
+  var secFilter = selSec ? selSec.value : "ALL";
+  if (selSec) {
+    var hitungSec = {};
+    var daftarSec = [];
+    list.forEach(function(item) {
+      var s = String(item.section || "LAINNYA").trim().toUpperCase();
+      if (daftarSec.indexOf(s) === -1) daftarSec.push(s);
+      hitungSec[s] = (hitungSec[s] || 0) + 1;
+    });
+    daftarSec.sort();
+    var optSec = '<option value="ALL">-- Semua Section (' + list.length + ') --</option>';
+    daftarSec.forEach(function(s) {
+      var selectedAttr = (s === secFilter) ? " selected" : "";
+      optSec += '<option value="' + s + '"' + selectedAttr + '>' + s + ' (' + hitungSec[s] + ')</option>';
+    });
+    selSec.innerHTML = optSec;
+  }
+
   var sevFilter = document.getElementById("filterPapSeverity") ? document.getElementById("filterPapSeverity").value : "ALL";
   var statusFilter = document.getElementById("filterPapStatus") ? document.getElementById("filterPapStatus").value : "Open";
   var q = (document.getElementById("cariSvcPap") ? document.getElementById("cariSvcPap").value : "").trim().toLowerCase();
 
+  // 2. Filter berdasarkan Section, Severity, Status, dan Kata Kunci
   var filtered = list.filter(function(p) {
+    var secItem = String(p.section || "LAINNYA").trim().toUpperCase();
+    if (secFilter !== "ALL" && secItem !== secFilter) return false;
     if (sevFilter !== "ALL" && String(p.severity || "").toLowerCase() !== sevFilter.toLowerCase()) return false;
     if (statusFilter !== "ALL" && String(p.status || "Open").toLowerCase() !== statusFilter.toLowerCase()) return false;
     if (!q) return true;
-    var gab = [p.noLab, p.kodeUnit1, p.kodeUnit2, p.modelUnit, p.komponen, p.problem, p.rekomendasi].join(" ").toLowerCase();
+    var gab = [p.noLab, secItem, p.kodeUnit1, p.kodeUnit2, p.modelUnit, p.komponen, p.problem, p.rekomendasi].join(" ").toLowerCase();
     return gab.indexOf(q) > -1;
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data PAP ditemukan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data PAP ditemukan.</td></tr>';
     return;
   }
 
@@ -6644,20 +6675,20 @@ function renderTabelSvcPap() {
       : "background:#dcfce7; color:#15803d; border:1px solid #22c55e;";
 
     var unitTampil = p.kodeUnit1 || p.kodeUnit2 || "-";
+    var secTampil = String(p.section || "-").toUpperCase();
     var dataJson = encodeURIComponent(JSON.stringify(p));
 
     return '<tr style="border-bottom:1px solid #e2e8f0;">' +
       '<td style="padding:8px; text-align:center;">' + (idx + 1) + '</td>' +
       '<td style="padding:8px; font-weight:bold; color:#1d4ed8;">' + (p.noLab || "-") + '</td>' +
       '<td style="padding:8px; white-space:nowrap;">' + (p.tanggalSample || "-") + '</td>' +
+      '<td style="padding:8px; font-weight:bold; color:#475569; white-space:nowrap;">' + secTampil + '</td>' +
       '<td style="padding:8px; font-weight:bold; color:#0f172a;">' + unitTampil + '</td>' +
       '<td style="padding:8px;">' + (p.modelUnit || "-") + '</td>' +
       '<td style="padding:8px; font-weight:bold;">' + (p.komponen || "-") + '</td>' +
       '<td style="padding:8px; text-align:center;"><span style="' + sevStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; font-size:11px;">' + sev + '</span></td>' +
-      '<td style="padding:8px; max-width:340px;">' +
-        '<div style="font-weight:bold; color:#0f172a;">' + (p.problem || "-") + '</div>' +
-        '<div style="color:#475569; font-size:11px; margin-top:3px;"><strong>Rec:</strong> ' + (p.rekomendasi || "-") + '</div>' +
-      '</td>' +
+      '<td style="padding:8px; max-width:280px; vertical-align:top; color:#0f172a; font-weight:500;">' + (p.problem || "-") + '</td>' +
+      '<td style="padding:8px; max-width:280px; vertical-align:top; color:#334155;">' + (p.rekomendasi || "-") + '</td>' +
       '<td style="padding:8px; text-align:center;">' + (p.hm || "-") + '</td>' +
       '<td style="padding:8px; text-align:center;">' +
         '<button type="button" onclick="bukaModalUpdatePap(\'' + dataJson + '\')" style="' + btnStyle + ' padding:4px 10px; border-radius:12px; font-weight:bold; font-size:11px; cursor:pointer; white-space:nowrap;">' + (p.status || "Open") + ' ➔</button>' +
