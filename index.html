@@ -6747,8 +6747,10 @@ function konversiDriveUrlKeThumbnail(url, size) {
   if (s.indexOf("data:image") === 0) return s;
   var m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
   if (m && m[1]) {
-    var sz = size || "w600";
-    return "https://google.com" + m[1] + "&sz=" + sz;
+    var u = new URL("https://google.com");
+    u.searchParams.set("id", m[1]);
+    u.searchParams.set("sz", size || "w600");
+    return u.toString();
   }
   return s;
 }
