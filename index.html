@@ -6826,7 +6826,10 @@ function bukaModalViewFotoPap(encodedItem) {
   } else {
     grid.innerHTML = fotos.map(function(url, i) {
       var thumbUrl = konversiDriveUrlKeThumbnail(url, "w500");
-      var namaFile = "PAP_" + unitTampil + "_" + noLabTampil + "_Foto" + (i + 1) + ".jpg";
+      var unitClean = String(unitTampil || "UNIT").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      var tglClean = String(p.tanggalTindakan || p.tanggalSample || "").trim().replace(/[^a-zA-Z0-9-]/g, "");
+      var hmClean = String(p.hm || "").trim().replace(/[^0-9.]/g, "");
+      var namaFile = [unitClean, tglClean, hmClean, "Foto" + (i + 1)].filter(Boolean).join("_") + ".jpg";
       var caption = "📷 " + unitTampil + " (" + (p.komponen || "-") + ") - Foto " + (i + 1);
       var urlSafe = url.replace(/'/g, "\\'");
       var namaSafe = namaFile.replace(/'/g, "\\'");
@@ -6902,9 +6905,14 @@ function prosesPilihFotoPap(input) {
         var ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
+        var unitRaw = (document.getElementById("papModalUnit").innerText || "UNIT").split("(")[0].trim().replace(/[^a-zA-Z0-9_-]/g, "");
+        var tglRaw = (document.getElementById("papInputTanggal").value || "").trim().replace(/[^0-9-]/g, "");
+        var hmRaw = (document.getElementById("papInputHm").value || "").trim().replace(/[^0-9.]/g, "");
+        var prefixNama = [unitRaw, tglRaw, hmRaw].filter(Boolean).join("_");
+
         var compressedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
         listFotoPapTerpilih.push({
-          fileName: "PAP_" + Date.now() + "_" + (idx + 1) + ".jpg",
+          fileName: (prefixNama || "PAP") + "_Foto" + (idx + 1) + ".jpg",
           dataUrl: compressedDataUrl
         });
 
