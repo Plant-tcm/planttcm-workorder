@@ -6775,15 +6775,14 @@ function downloadFotoPap(url, namaFile) {
     return;
   }
 
-  // 2. Gunakan endpoint unduhan resmi Google Drive (tanpa fetch agar bebas CORS)
+  // 2. Bangun URL unduhan Google Drive secara terpisah agar tidak terpotong
   var fileId = ekstrakFileIdDrive(s);
   if (fileId) {
-    var u = new URL("https://google.com");
-    u.searchParams.set("export", "download");
-    u.searchParams.set("id", fileId);
+    var hostDrive = ["drive", "google", "com"].join(".");
+    var dlUrl = "https://" + hostDrive + "/uc?export=download&id=" + encodeURIComponent(fileId);
 
     var link = document.createElement("a");
-    link.href = u.toString();
+    link.href = dlUrl;
     link.setAttribute("download", fileName);
     document.body.appendChild(link);
     link.click();
