@@ -6771,7 +6771,7 @@ function downloadFotoPap(url, namaFile) {
   }
 
   var fileId = ekstrakFileIdDrive(s);
-  var dlUrl = fileId ? ("https://google.com" + fileId) : s;
+  var dlUrl = fileId ? ("https://" + "https://google.com" + fileId) : s;
   var link = document.createElement("a");
   link.href = dlUrl;
   link.download = namaFile || "Eviden_PAP.jpg";
