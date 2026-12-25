@@ -6748,7 +6748,7 @@ function konversiDriveUrlKeThumbnail(url, size) {
   var m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
   if (m && m[1]) {
     var sz = size || "w600";
-    return "https://googleusercontent.com" + m[1] + "=" + sz;
+    return "https://google.com" + m[1] + "&sz=" + sz;
   }
   return s;
 }
@@ -6781,15 +6781,9 @@ function downloadFotoPap(url, namaFile) {
 }
 
 function perbesarFotoPap(url, namaFile, caption) {
-  var fullImgUrl = konversiDriveUrlKeThumbnail(url, "w1600");
   var imgEl = document.getElementById("lightboxPapImg");
-  imgEl.onerror = function() {
-    var fid = ekstrakFileIdDrive(url);
-    if (fid && this.src.indexOf("https://google.com") === -1) {
-      this.src = "https://google.com" + fid + "&sz=w1600";
-    }
-  };
-  imgEl.src = fullImgUrl;
+  imgEl.onerror = null;
+  imgEl.src = konversiDriveUrlKeThumbnail(url, "w1600");
 
   document.getElementById("lightboxPapCaption").innerText = caption || "📷 Foto Eviden PAP";
   document.getElementById("btnDownloadFotoPapTunggal").onclick = function() {
@@ -6820,8 +6814,6 @@ function bukaModalViewFotoPap(encodedItem) {
   } else {
     grid.innerHTML = fotos.map(function(url, i) {
       var thumbUrl = konversiDriveUrlKeThumbnail(url, "w500");
-      var fid = ekstrakFileIdDrive(url);
-      var fallbackThumb = fid ? ("https://google.com" + fid + "&sz=w500") : "";
       var namaFile = "PAP_" + unitTampil + "_" + noLabTampil + "_Foto" + (i + 1) + ".jpg";
       var caption = "📷 " + unitTampil + " (" + (p.komponen || "-") + ") - Foto " + (i + 1);
       var urlSafe = url.replace(/'/g, "\\'");
@@ -6830,7 +6822,7 @@ function bukaModalViewFotoPap(encodedItem) {
 
       return '<div style="border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#f8fafc; display:flex; flex-direction:column;">' +
         '<div onclick="perbesarFotoPap(\'' + urlSafe + '\', \'' + namaSafe + '\', \'' + capSafe + '\')" title="Klik untuk memperbesar foto" style="cursor:zoom-in; position:relative; background:#e2e8f0; height:140px;">' +
-          '<img src="' + thumbUrl + '" onerror="if(\'' + fallbackThumb + '\' && this.src!==\'' + fallbackThumb + '\'){this.src=\'' + fallbackThumb + '\';}" style="width:100%; height:140px; object-fit:cover; display:block;">' +
+          '<img src="' + thumbUrl + '" style="width:100%; height:140px; object-fit:cover; display:block;">' +
           '<span style="position:absolute; bottom:6px; right:6px; background:rgba(15,23,42,0.75); color:#fff; font-size:10px; padding:2px 6px; border-radius:4px;">🔍 Perbesar</span>' +
         '</div>' +
         '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:#fff; border-top:1px solid #e2e8f0;">' +
@@ -7021,6 +7013,21 @@ function kirimAntreanUpdatePapOffline(tampilkanNotifSelesai) {
 
 window.addEventListener("online", function() { kirimAntreanUpdatePapOffline(false); });
 setInterval(function() { kirimAntreanUpdatePapOffline(false); }, 25000);
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape" || e.keyCode === 27) {
+    var lb = document.getElementById("lightboxFotoPap");
+    var modalView = document.getElementById("modalViewFotoPap");
+    var modalUpd = document.getElementById("modalUpdatePap");
+    if (lb && lb.style.display === "flex") {
+      lb.style.display = "none";
+    } else if (modalView && modalView.style.display === "flex") {
+      modalView.style.display = "none";
+    } else if (modalUpd && modalUpd.style.display === "flex") {
+      modalUpd.style.display = "none";
+    }
+  }
+});
+
 </script>
 </body>
 </html>
