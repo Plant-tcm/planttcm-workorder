@@ -1179,6 +1179,17 @@
     <div id="gridThumbnailFotoPap" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px;"></div>
   </div>
 </div>
+<!-- LIGHTBOX PERBESAR FOTO PAP (TANPA BUKA TAB BARU) -->
+<div id="lightboxFotoPap" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10001; flex-direction:column; justify-content:center; align-items:center; padding:16px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; width:100%; max-width:900px; margin-bottom:10px; color:#fff;">
+    <span id="lightboxPapCaption" style="font-weight:bold; font-size:14px;">📷 Foto Eviden</span>
+    <div style="display:flex; gap:8px;">
+      <button type="button" id="btnDownloadFotoPapTunggal" style="background:#16a34a; color:#fff; border:none; border-radius:6px; padding:7px 14px; font-weight:bold; font-size:12px; cursor:pointer;">⬇️ Download Foto</button>
+      <button type="button" onclick="document.getElementById('lightboxFotoPap').style.display='none'" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:7px 14px; font-weight:bold; font-size:12px; cursor:pointer;">✕ Tutup</button>
+    </div>
+  </div>
+  <img id="lightboxPapImg" src="" style="max-width:92vw; max-height:80vh; object-fit:contain; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,0.5); background:#1e293b;">
+</div>
 
 <!-- =========================================================================
      HALAMAN 1: KELOLA AKUN USER (GOOGLE SHEETS)
@@ -6731,22 +6742,69 @@ function autoSetStatusClosePap(el) {
   selStatus.value = String(el.value || "").trim().length > 0 ? "Close" : "Open";
 }
 
-function konversiDriveUrlKeThumbnail(url) {
+function konversiDriveUrlKeThumbnail(url, size) {
   var s = String(url || "").trim();
   if (s.indexOf("data:image") === 0) return s;
   var m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
   if (m && m[1]) {
-    return "https://google.com" + m[1] + "&sz=w600";
+    var sz = size || "w600";
+    return "https://googleusercontent.com" + m[1] + "=" + sz;
   }
   return s;
 }
 
+function ekstrakFileIdDrive(url) {
+  var m = String(url || "").match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url || "").match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return (m && m[1]) ? m[1] : "";
+}
+
+function downloadFotoPap(url, namaFile) {
+  var s = String(url || "").trim();
+  if (s.indexOf("data:image") === 0) {
+    var a = document.createElement("a");
+    a.href = s;
+    a.download = namaFile || ("Eviden_PAP_" + Date.now() + ".jpg");
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return;
+  }
+
+  var fileId = ekstrakFileIdDrive(s);
+  var dlUrl = fileId ? ("https://google.com" + fileId) : s;
+  var link = document.createElement("a");
+  link.href = dlUrl;
+  link.download = namaFile || "Eviden_PAP.jpg";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+function perbesarFotoPap(url, namaFile, caption) {
+  var fullImgUrl = konversiDriveUrlKeThumbnail(url, "w1600");
+  var imgEl = document.getElementById("lightboxPapImg");
+  imgEl.onerror = function() {
+    var fid = ekstrakFileIdDrive(url);
+    if (fid && this.src.indexOf("https://google.com") === -1) {
+      this.src = "https://google.com" + fid + "&sz=w1600";
+    }
+  };
+  imgEl.src = fullImgUrl;
+
+  document.getElementById("lightboxPapCaption").innerText = caption || "📷 Foto Eviden PAP";
+  document.getElementById("btnDownloadFotoPapTunggal").onclick = function() {
+    downloadFotoPap(url, namaFile);
+  };
+  document.getElementById("lightboxFotoPap").style.display = "flex";
+}
 
 function bukaModalViewFotoPap(encodedItem) {
   var p = JSON.parse(decodeURIComponent(encodedItem));
-  var unitTampil = p.kodeUnit1 || p.kodeUnit2 || "-";
+  var unitTampil = p.kodeUnit1 || p.kodeUnit2 || "UNIT";
+  var noLabTampil = p.noLab || "LAB";
+
   document.getElementById("viewFotoPapSubtitle").innerText =
-    "No. Lab: " + (p.noLab || "-") + " | Unit: " + unitTampil + " | Komponen: " + (p.komponen || "-");
+    "No. Lab: " + noLabTampil + " | Unit: " + unitTampil + " | Komponen: " + (p.komponen || "-");
 
   var infoBox = document.getElementById("viewFotoPapTindakanBox");
   infoBox.innerHTML =
@@ -6761,11 +6819,25 @@ function bukaModalViewFotoPap(encodedItem) {
     grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:20px; color:#64748b;">Belum ada foto eviden yang diupload.</div>';
   } else {
     grid.innerHTML = fotos.map(function(url, i) {
-      var thumbUrl = konversiDriveUrlKeThumbnail(url);
-      return '<a href="' + url + '" target="_blank" title="Klik untuk buka ukuran penuh" style="display:block; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#f8fafc; text-decoration:none;">' +
-        '<img src="' + thumbUrl + '" style="width:100%; height:135px; object-fit:cover; display:block;" onerror="this.style.display=\'none\'">' +
-        '<div style="padding:6px 8px; font-size:11px; font-weight:bold; color:#1d4ed8; text-align:center; background:#fff; border-top:1px solid #e2e8f0;">📷 Foto ' + (i + 1) + ' ↗</div>' +
-      '</a>';
+      var thumbUrl = konversiDriveUrlKeThumbnail(url, "w500");
+      var fid = ekstrakFileIdDrive(url);
+      var fallbackThumb = fid ? ("https://google.com" + fid + "&sz=w500") : "";
+      var namaFile = "PAP_" + unitTampil + "_" + noLabTampil + "_Foto" + (i + 1) + ".jpg";
+      var caption = "📷 " + unitTampil + " (" + (p.komponen || "-") + ") - Foto " + (i + 1);
+      var urlSafe = url.replace(/'/g, "\\'");
+      var namaSafe = namaFile.replace(/'/g, "\\'");
+      var capSafe = caption.replace(/'/g, "\\'");
+
+      return '<div style="border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#f8fafc; display:flex; flex-direction:column;">' +
+        '<div onclick="perbesarFotoPap(\'' + urlSafe + '\', \'' + namaSafe + '\', \'' + capSafe + '\')" title="Klik untuk memperbesar foto" style="cursor:zoom-in; position:relative; background:#e2e8f0; height:140px;">' +
+          '<img src="' + thumbUrl + '" onerror="if(\'' + fallbackThumb + '\' && this.src!==\'' + fallbackThumb + '\'){this.src=\'' + fallbackThumb + '\';}" style="width:100%; height:140px; object-fit:cover; display:block;">' +
+          '<span style="position:absolute; bottom:6px; right:6px; background:rgba(15,23,42,0.75); color:#fff; font-size:10px; padding:2px 6px; border-radius:4px;">🔍 Perbesar</span>' +
+        '</div>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:#fff; border-top:1px solid #e2e8f0;">' +
+          '<span style="font-size:11px; font-weight:bold; color:#334155;">Foto ' + (i + 1) + '</span>' +
+          '<button type="button" onclick="downloadFotoPap(\'' + urlSafe + '\', \'' + namaSafe + '\')" style="background:#16a34a; color:#fff; border:none; border-radius:4px; padding:3px 8px; font-size:11px; font-weight:bold; cursor:pointer;">⬇️ Unduh</button>' +
+        '</div>' +
+      '</div>';
     }).join("");
   }
 
