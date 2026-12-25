@@ -2447,6 +2447,17 @@ function formatMekanikBerbaris(w) {
     var pending = semuaPending.filter(function(w) {
       return (sectionAktifApproval === "ALL") || (w._section === sectionAktifApproval);
     });
+function formatLinkDrive(rawUrl) {
+  if (!rawUrl) return "";
+  var url = String(rawUrl).trim();
+  if (url.indexOf("data:image") === 0) return url; // Jika foto offline (base64), biarkan
+  var match = url.match(/\/d\/([a-zA-Z0-9_-]+)|id=([a-zA-Z0-9_-]+)/);
+  if (match) {
+    var fileId = match[1] || match[2];
+    return "https://googleusercontent.com" + fileId + "=s300";
+  }
+  return url;
+}
 
     tbody.innerHTML = "";
     if (!pending.length) {
