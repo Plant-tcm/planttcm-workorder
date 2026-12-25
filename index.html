@@ -3615,11 +3615,16 @@ window.addEventListener("DOMContentLoaded", initFilterExportCSV);
   // AUTO-SYNC & KIRIM DATA OFFLINE KE GOOGLE SHEETS (Data_WO)
   // =========================================================================
   function updateBadgeBelumSync() {
-    var belum = ambilSemuaWO().filter(function(w) { return !w.sudahSyncGS; }).length;
-    var el = document.getElementById("badgeBelumSync");
-    if (el) el.innerText = belum;
-  }
+    var belumWO = ambilSemuaWO().filter(function(w) { return !w.sudahSyncGS; }).length;
+    var belumPAP = 0;
+    try {
+      var listPap = JSON.parse(localStorage.getItem("ANTREAN_UPDATE_PAP_OFFLINE") || "[]");
+      belumPAP = Array.isArray(listPap) ? listPap.length : 0;
+    } catch (e) {}
 
+    var el = document.getElementById("badgeBelumSync");
+    if (el) el.innerText = (belumWO + belumPAP);
+  }
 window.addEventListener("DOMContentLoaded", updateBadgeBelumSync);
 
 window.addEventListener("online", function() {
@@ -6854,93 +6859,63 @@ function simpanUpdatePAP() {
     fotos: listFotoPapTerpilih
   };
 
-  // Fungsi bantu: langsung perbarui cache lokal agar tampil offline instan
-  function updateCacheLokalPap(p) {
-    try {
-      var cache = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || "{}");
-      if (Array.isArray(cache.pap)) {
-        var idx = cache.pap.findIndex(function(item) { return Number(item.rowSheet) === Number(p.rowSheet); });
-        if (idx !== -1) {
-          cache.pap[idx].tindakan = p.tindakan;
-          cache.pap[idx].tanggalTindakan = p.tanggalTindakan;
-          cache.pap[idx].hm = p.hm || cache.pap[idx].hm;
-          cache.pap[idx].dicatatOleh = p.dicatatOleh;
-          cache.pap[idx].status = p.status;
-          if (Array.isArray(p.fotos) && p.fotos.length > 0) {
-            var fotoLama = Array.isArray(cache.pap[idx].fotos) ? cache.pap[idx].fotos : [];
-            var fotoBaruDataUrl = p.fotos.map(function(f) { return f.dataUrl; });
-            cache.pap[idx].fotos = fotoLama.concat(fotoBaruDataUrl).slice(0, 10);
-          }
-          cacheDataServiceTCM = cache;
-          localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cache));
+  // 1. Perbarui tampilan lokal (CACHE_SERVICE_TCM) seketika
+  try {
+    var cache = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || "{}");
+    if (Array.isArray(cache.pap)) {
+      var idx = cache.pap.findIndex(function(item) { return Number(item.rowSheet) === Number(payload.rowSheet); });
+      if (idx !== -1) {
+        cache.pap[idx].tindakan = payload.tindakan;
+        cache.pap[idx].tanggalTindakan = payload.tanggalTindakan;
+        cache.pap[idx].hm = payload.hm || cache.pap[idx].hm;
+        cache.pap[idx].dicatatOleh = payload.dicatatOleh;
+        cache.pap[idx].status = payload.status;
+        if (Array.isArray(payload.fotos) && payload.fotos.length > 0) {
+          var fotoLama = Array.isArray(cache.pap[idx].fotos) ? cache.pap[idx].fotos : [];
+          var fotoBaruDataUrl = payload.fotos.map(function(f) { return f.dataUrl; });
+          cache.pap[idx].fotos = fotoLama.concat(fotoBaruDataUrl).slice(0, 10);
         }
+        cacheDataServiceTCM = cache;
+        localStorage.setItem("CACHE_SERVICE_TCM", JSON.stringify(cache));
       }
-    } catch (e) {}
-  }
-
-  // Jika sedang OFFLINE -> simpan ke antrean lokal
-  if (!navigator.onLine) {
-    try {
-      var antrean = JSON.parse(localStorage.getItem(KEY_ANTREAN_PAP_OFFLINE) || "[]");
-      antrean = antrean.filter(function(item) { return Number(item.rowSheet) !== Number(payload.rowSheet); });
-      antrean.push(payload);
-      localStorage.setItem(KEY_ANTREAN_PAP_OFFLINE, JSON.stringify(antrean));
-      updateCacheLokalPap(payload);
-
-      alert("📴 Mode Offline: Tindakan & Foto PAP tersimpan di perangkat!\nAkan otomatis di-upload ke Google Sheets saat sinyal internet kembali aktif.");
-      document.getElementById("modalUpdatePap").style.display = "none";
-      renderTabelSvcPap();
-    } catch (errMem) {
-      alert("❌ Memori penyimpanan HP penuh untuk menyimpan foto offline. Kurangi jumlah foto.");
     }
+  } catch (e) {}
+
+  // 2. Masukkan ke antrean offline (sama persis seperti WO) & update angka badge oranye
+  try {
+    var antrean = JSON.parse(localStorage.getItem(KEY_ANTREAN_PAP_OFFLINE) || "[]");
+    antrean = antrean.filter(function(item) { return Number(item.rowSheet) !== Number(payload.rowSheet); });
+    antrean.push(payload);
+    localStorage.setItem(KEY_ANTREAN_PAP_OFFLINE, JSON.stringify(antrean));
+    if (typeof updateBadgeBelumSync === "function") updateBadgeBelumSync();
+  } catch (errMem) {
+    alert("❌ Memori penyimpanan HP penuh. Kurangi jumlah foto yang dipilih.");
     return;
   }
 
-  // Jika sedang ONLINE -> langsung kirim ke Google Sheets
-  var btn = document.getElementById("btnSimpanPap");
-  btn.disabled = true;
-  btn.innerHTML = listFotoPapTerpilih.length > 0 ? "⏳ Mengupload Foto..." : "⏳ Menyimpan...";
+  // 3. Tutup modal & perbarui tabel langsung tanpa menunggu proses upload jaringan
+  document.getElementById("modalUpdatePap").style.display = "none";
+  renderTabelSvcPap();
 
-  fetch(SERVICE_WEB_APP_URL, {
-    method: "POST",
-    body: JSON.stringify(payload)
-  })
-  .then(function(r) { return r.json(); })
-  .then(function(res) {
-    btn.disabled = false;
-    btn.innerHTML = "Simpan";
-    if (res && res.status === "ok") {
-      updateCacheLokalPap(payload);
-      alert("✅ " + (res.message || "Tindakan & Foto PAP berhasil disimpan!"));
-      document.getElementById("modalUpdatePap").style.display = "none";
-      renderTabelSvcPap();
-      if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
-    } else {
-      alert("❌ Gagal menyimpan PAP: " + (res ? res.message : "Error server"));
-    }
-  })
-  .catch(function() {
-    btn.disabled = false;
-    btn.innerHTML = "Simpan";
-    // Fallback otomatis ke mode offline jika sinyal mendadak putus saat kirim
-    var antrean = JSON.parse(localStorage.getItem(KEY_ANTREAN_PAP_OFFLINE) || "[]");
-    antrean.push(payload);
-    localStorage.setItem(KEY_ANTREAN_PAP_OFFLINE, JSON.stringify(antrean));
-    updateCacheLokalPap(payload);
-    alert("⚠️ Sinyal terputus! Data PAP diamankan ke penyimpanan offline & akan terkirim otomatis saat online.");
-    document.getElementById("modalUpdatePap").style.display = "none";
-    renderTabelSvcPap();
-  });
+  if (navigator.onLine) {
+    alert("✅ Data & Foto PAP tersimpan! Sedang menyinkronkan ke Google Sheets di latar belakang...");
+    kirimAntreanUpdatePapOffline(false);
+  } else {
+    alert("📴 Tersimpan Offline!\nData masuk ke antrean 'Kirim Data Offline ke Google Sheets' dan akan otomatis terkirim saat online.");
+  }
 }
 
-// Otomatis kirim antrean update PAP saat internet kembali online
-function kirimAntreanUpdatePapOffline() {
+function kirimAntreanUpdatePapOffline(tampilkanNotifSelesai) {
   if (!navigator.onLine) return;
   var antrean = [];
   try { antrean = JSON.parse(localStorage.getItem(KEY_ANTREAN_PAP_OFFLINE) || "[]"); } catch (e) {}
   if (!antrean.length) return;
 
   var itemPertama = antrean[0];
+  if (tampilkanNotifSelesai && typeof bukaLoadingSync === "function") {
+    bukaLoadingSync("Mengirim Data PAP (1/" + antrean.length + ")...", "Mengunggah tindakan & foto PAP ke Google Sheets...");
+  }
+
   fetch(SERVICE_WEB_APP_URL, {
     method: "POST",
     body: JSON.stringify(itemPertama)
@@ -6950,19 +6925,30 @@ function kirimAntreanUpdatePapOffline() {
     if (res && res.status === "ok") {
       var sisa = JSON.parse(localStorage.getItem(KEY_ANTREAN_PAP_OFFLINE) || "[]").slice(1);
       localStorage.setItem(KEY_ANTREAN_PAP_OFFLINE, JSON.stringify(sisa));
+      if (typeof updateBadgeBelumSync === "function") updateBadgeBelumSync();
+
       if (sisa.length > 0) {
-        setTimeout(kirimAntreanUpdatePapOffline, 800);
-      } else if (typeof muatDataServiceTCM === "function") {
-        muatDataServiceTCM(false);
+        setTimeout(function() { kirimAntreanUpdatePapOffline(tampilkanNotifSelesai); }, 800);
+      } else {
+        if (tampilkanNotifSelesai && typeof tutupLoadingSync === "function") tutupLoadingSync();
+        if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
+        if (tampilkanNotifSelesai && typeof tampilkanModal === "function") {
+          tampilkanModal("Sync Berhasil!", "Semua data Work Order & PAP berhasil dikirim ke Google Sheets!", false);
+        }
       }
+    } else {
+      if (tampilkanNotifSelesai && typeof tutupLoadingSync === "function") tutupLoadingSync();
+      if (tampilkanNotifSelesai) alert("❌ Gagal mengirim PAP: " + (res ? res.message : "Error server"));
     }
   })
-  .catch(function() {});
+  .catch(function() {
+    if (tampilkanNotifSelesai && typeof tutupLoadingSync === "function") tutupLoadingSync();
+    if (tampilkanNotifSelesai) alert("⚠️ Koneksi terputus saat mengirim data PAP. Data tetap aman di antrean offline.");
+  });
 }
 
-window.addEventListener("online", kirimAntreanUpdatePapOffline);
-setInterval(kirimAntreanUpdatePapOffline, 25000);
-
+window.addEventListener("online", function() { kirimAntreanUpdatePapOffline(false); });
+setInterval(function() { kirimAntreanUpdatePapOffline(false); }, 25000);
 </script>
 </body>
 </html>
