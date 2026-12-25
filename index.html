@@ -6775,27 +6775,23 @@ function downloadFotoPap(url, namaFile) {
     return;
   }
 
-  // 2. Ambil gambar resolusi tinggi via fetch -> Blob -> langsung terunduh ke perangkat
-  var imgUrl = konversiDriveUrlKeThumbnail(s, "w1600");
-  fetch(imgUrl)
-    .then(function(resp) {
-      if (!resp.ok) throw new Error("Gagal mengambil file");
-      return resp.blob();
-    })
-    .then(function(blob) {
-      var blobUrl = URL.createObjectURL(blob);
-      var link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 2000);
-    })
-    .catch(function() {
-      // Fallback jika browser memblokir CORS: buka di tab baru
-      window.open(imgUrl, "_blank");
-    });
+  // 2. Gunakan endpoint unduhan resmi Google Drive (tanpa fetch agar bebas CORS)
+  var fileId = ekstrakFileIdDrive(s);
+  if (fileId) {
+    var u = new URL("https://google.com");
+    u.searchParams.set("export", "download");
+    u.searchParams.set("id", fileId);
+
+    var link = document.createElement("a");
+    link.href = u.toString();
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return;
+  }
+
+  window.open(s, "_blank");
 }
 function perbesarFotoPap(url, namaFile, caption) {
   var imgEl = document.getElementById("lightboxPapImg");
