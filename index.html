@@ -6762,24 +6762,38 @@ function ekstrakFileIdDrive(url) {
 
 function downloadFotoPap(url, namaFile) {
   var s = String(url || "").trim();
+  var fileName = namaFile || ("Eviden_PAP_" + Date.now() + ".jpg");
+
+  // 1. Jika data offline (base64), langsung download
   if (s.indexOf("data:image") === 0) {
     var a = document.createElement("a");
     a.href = s;
-    a.download = namaFile || ("Eviden_PAP_" + Date.now() + ".jpg");
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     return;
   }
 
+  // 2. Untuk foto Google Drive: arahkan ke endpoint unduhan resmi https://google.com
   var fileId = ekstrakFileIdDrive(s);
-  var dlUrl = fileId ? ("https://" + "https://google.com" + fileId) : s;
-  var link = document.createElement("a");
-  link.href = dlUrl;
-  link.download = namaFile || "Eviden_PAP.jpg";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  if (fileId) {
+    var u = new URL("https://google.com");
+    u.searchParams.set("export", "download");
+    u.searchParams.set("id", fileId);
+
+    var iframe = document.getElementById("iframeDownloadPap");
+    if (!iframe) {
+      iframe = document.createElement("iframe");
+      iframe.id = "iframeDownloadPap";
+      iframe.style.display = "none";
+      document.body.appendChild(iframe);
+    }
+    iframe.src = u.toString();
+    return;
+  }
+
+  window.open(s, "_blank");
 }
 
 function perbesarFotoPap(url, namaFile, caption) {
