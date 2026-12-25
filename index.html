@@ -1102,6 +1102,7 @@
             <th style="padding:10px 8px;">Rekomendasi</th>
             <th style="padding:10px 8px; text-align:center;">HM</th>
             <th style="padding:10px 8px; text-align:center;">Status PAP</th>
+                               <th style="padding:10px 8px; text-align:center;">Eviden</th>
           </tr>
 
         </thead>
@@ -1124,7 +1125,7 @@
     </div>
     <div style="margin-bottom:10px;">
       <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tindakan Perbaikan:</label>
-      <textarea id="papInputTindakan" rows="3" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></textarea>
+      <textarea id="papInputTindakan" oninput="autoSetStatusClosePap(this)" rows="3" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" placeholder="Tuliskan tindakan perbaikan (otomatis mengubah Status menjadi Close)..."></textarea>
     </div>
     <div style="display:flex; gap:10px; margin-bottom:10px;">
       <div style="flex:1;">
@@ -1162,6 +1163,20 @@
       <button type="button" onclick="document.getElementById('modalUpdatePap').style.display='none'" style="padding:8px 14px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; cursor:pointer;">Batal</button>
       <button type="button" id="btnSimpanPap" onclick="simpanUpdatePAP()" style="padding:8px 16px; border-radius:6px; border:none; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer;">Simpan</button>
     </div>
+  </div>
+</div>
+<!-- MODAL VIEW THUMBNAIL FOTO EVIDEN PAP -->
+<div id="modalViewFotoPap" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.75); z-index:10000; justify-content:center; align-items:center;">
+  <div style="background:#fff; padding:20px; border-radius:10px; width:720px; max-width:94%; max-height:90vh; overflow-y:auto; box-shadow:0 15px 35px rgba(0,0,0,0.3);">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
+      <div>
+        <h3 style="margin:0; color:#0f172a; font-size:16px;">🖼️ Eviden Foto PAP</h3>
+        <div id="viewFotoPapSubtitle" style="font-size:12px; color:#64748b; margin-top:2px;"></div>
+      </div>
+      <button type="button" onclick="document.getElementById('modalViewFotoPap').style.display='none'" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer;">✕ Tutup</button>
+    </div>
+    <div id="viewFotoPapTindakanBox" style="background:#f8fafc; border:1px solid #e2e8f0; padding:10px; border-radius:6px; font-size:12px; margin-bottom:14px; color:#334155;"></div>
+    <div id="gridThumbnailFotoPap" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px;"></div>
   </div>
 </div>
 
@@ -6660,7 +6675,7 @@ function renderTabelSvcPap() {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data PAP ditemukan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data PAP ditemukan.</td></tr>';
     return;
   }
 
@@ -6680,6 +6695,11 @@ function renderTabelSvcPap() {
     var secTampil = String(p.section || "-").toUpperCase();
     var dataJson = encodeURIComponent(JSON.stringify(p));
 
+    var jumlahFoto = (p.fotos && p.fotos.length) ? p.fotos.length : 0;
+    var btnViewHtml = jumlahFoto > 0
+      ? '<button type="button" onclick="bukaModalViewFotoPap(\'' + dataJson + '\')" style="background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; padding:4px 10px; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer; white-space:nowrap;">🖼️ View (' + jumlahFoto + ')</button>'
+      : '<span style="color:#94a3b8; font-size:11px;">-</span>';
+
     return '<tr style="border-bottom:1px solid #e2e8f0;">' +
       '<td style="padding:8px; text-align:center;">' + (idx + 1) + '</td>' +
       '<td style="padding:8px; font-weight:bold; color:#1d4ed8;">' + (p.noLab || "-") + '</td>' +
@@ -6689,17 +6709,60 @@ function renderTabelSvcPap() {
       '<td style="padding:8px;">' + (p.modelUnit || "-") + '</td>' +
       '<td style="padding:8px; font-weight:bold;">' + (p.komponen || "-") + '</td>' +
       '<td style="padding:8px; text-align:center;"><span style="' + sevStyle + ' padding:3px 8px; border-radius:6px; font-weight:bold; font-size:11px;">' + sev + '</span></td>' +
-      '<td style="padding:8px; max-width:280px; vertical-align:top; color:#0f172a; font-weight:500;">' + (p.problem || "-") + '</td>' +
-      '<td style="padding:8px; max-width:280px; vertical-align:top; color:#334155;">' + (p.rekomendasi || "-") + '</td>' +
+      '<td style="padding:8px; max-width:260px; vertical-align:top; color:#0f172a; font-weight:500;">' + (p.problem || "-") + '</td>' +
+      '<td style="padding:8px; max-width:260px; vertical-align:top; color:#334155;">' + (p.rekomendasi || "-") + '</td>' +
       '<td style="padding:8px; text-align:center;">' + (p.hm || "-") + '</td>' +
       '<td style="padding:8px; text-align:center;">' +
         '<button type="button" onclick="bukaModalUpdatePap(\'' + dataJson + '\')" style="' + btnStyle + ' padding:4px 10px; border-radius:12px; font-weight:bold; font-size:11px; cursor:pointer; white-space:nowrap;">' + (p.status || "Open") + ' ➔</button>' +
       '</td>' +
+      '<td style="padding:8px; text-align:center;">' + btnViewHtml + '</td>' +
     '</tr>';
   }).join("");
-}
 
 var listFotoPapTerpilih = [];
+function autoSetStatusClosePap(el) {
+  var selStatus = document.getElementById("papInputStatus");
+  if (!selStatus) return;
+  selStatus.value = String(el.value || "").trim().length > 0 ? "Close" : "Open";
+}
+
+function konversiDriveUrlKeThumbnail(url) {
+  var m = String(url || "").match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url || "").match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m && m[1]) {
+    return "https://google.com" + m[1] + "&sz=w600";
+  }
+  return url;
+}
+
+function bukaModalViewFotoPap(encodedItem) {
+  var p = JSON.parse(decodeURIComponent(encodedItem));
+  var unitTampil = p.kodeUnit1 || p.kodeUnit2 || "-";
+  document.getElementById("viewFotoPapSubtitle").innerText =
+    "No. Lab: " + (p.noLab || "-") + " | Unit: " + unitTampil + " | Komponen: " + (p.komponen || "-");
+
+  var infoBox = document.getElementById("viewFotoPapTindakanBox");
+  infoBox.innerHTML =
+    "<div><strong>Tindakan Perbaikan:</strong> " + (p.tindakan || "-") + "</div>" +
+    "<div style='margin-top:4px;'><strong>Tanggal:</strong> " + (p.tanggalTindakan || "-") +
+    " | <strong>HM:</strong> " + (p.hm || "-") +
+    " | <strong>Oleh:</strong> " + (p.dicatatOleh || "-") + "</div>";
+
+  var grid = document.getElementById("gridThumbnailFotoPap");
+  var fotos = p.fotos || [];
+  if (fotos.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:20px; color:#64748b;">Belum ada foto eviden yang diupload.</div>';
+  } else {
+    grid.innerHTML = fotos.map(function(url, i) {
+      var thumbUrl = konversiDriveUrlKeThumbnail(url);
+      return '<a href="' + url + '" target="_blank" title="Klik untuk buka ukuran penuh" style="display:block; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#f8fafc; text-decoration:none;">' +
+        '<img src="' + thumbUrl + '" style="width:100%; height:135px; object-fit:cover; display:block;" onerror="this.style.display=\'none\'">' +
+        '<div style="padding:6px 8px; font-size:11px; font-weight:bold; color:#1d4ed8; text-align:center; background:#fff; border-top:1px solid #e2e8f0;">📷 Foto ' + (i + 1) + ' ↗</div>' +
+      '</a>';
+    }).join("");
+  }
+
+  document.getElementById("modalViewFotoPap").style.display = "flex";
+}
 
 function bukaModalUpdatePap(encodedItem) {
   var p = JSON.parse(decodeURIComponent(encodedItem));
