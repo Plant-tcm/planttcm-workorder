@@ -2452,17 +2452,16 @@ function formatLinkDrive(rawUrl) {
   var url = String(rawUrl).trim();
   if (url.indexOf("data:image") === 0) return url;
 
-  // Bersihkan jika link sudah terlanjur mengandung com1...
-  url = url.replace(/\/d\/com(1[a-zA-Z0-9_-]{20,})/, "/d/$1");
+  // Hapus "com" yang menempel tepat sebelum ID Google Drive (com1...)
+  url = url.replace(/com(?=1[a-zA-Z0-9_-]{20,})/g, "");
 
-  // Ambil ID file Google Drive yang valid (biasanya diawali angka 1 dan panjang > 25 karakter)
   var match = url.match(/(?:\/d\/|id=|\/)([a-zA-Z0-9_-]{25,})/);
   if (match) {
-    var fileId = match[1].replace(/^com(?=1[a-zA-Z0-9_-]{25,})/, "");
-    return "https://googleusercontent.com" + fileId + "=s400";
+    return "https://googleusercontent.com" + match[1] + "=s300";
   }
   return url;
 }
+
 
     tbody.innerHTML = "";
     if (!pending.length) {
