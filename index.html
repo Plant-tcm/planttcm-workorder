@@ -2395,6 +2395,23 @@ function formatMekanikBerbaris(w) {
     sectionAktifApproval = sec;
     renderTabelApproval();
   }
+function formatLinkDrive(rawUrl) {
+  if (!rawUrl) return "";
+  var url = String(rawUrl).trim();
+  if (url.indexOf("data:image") === 0) return url;
+
+  // Bersihkan kata "com" yang menempel di depan ID Drive (com1...)
+  url = url.replace(/com(?=1[a-zA-Z0-9_-]{20,})/g, "");
+
+  // Ambil File ID Google Drive
+  var match = url.match(/(?:\/d\/|id=|\/)([a-zA-Z0-9_-]{25,})/);
+  if (match && match[1]) {
+    var fileId = match[1].replace(/^com(?=1[a-zA-Z0-9_-]{20,})/, "");
+    var hostDrive = ["drive", "google", "com"].join(".");
+    return "https://" + hostDrive + "/thumbnail?id=" + fileId + "&sz=w400";
+  }
+  return url;
+}
 
   function renderTabelApproval() {
     var tbody = document.getElementById("tbodyApproval");
@@ -2447,27 +2464,6 @@ function formatMekanikBerbaris(w) {
     var pending = semuaPending.filter(function(w) {
       return (sectionAktifApproval === "ALL") || (w._section === sectionAktifApproval);
     });
-function formatLinkDrive(rawUrl) {
-  if (!rawUrl) return "";
-  var url = String(rawUrl).trim();
-  if (url.indexOf("data:image") === 0) return url;
-
-  // Hapus "com" yang menempel sebelum ID Drive (com1...)
-  url = url.replace(/com(?=1[a-zA-Z0-9_-]{20,})/g, "");
-
-  // Ambil File ID Google Drive
-  var match = url.match(/(?:\/d\/|id=|\/)([a-zA-Z0-9_-]{25,})/);
-  if (match && match[1]) {
-    var fileId = match[1].replace(/^com(?=1[a-zA-Z0-9_-]{20,})/, "");
-    var u = new URL("https://google.com");
-    u.searchParams.set("id", fileId);
-    u.searchParams.set("sz", "w400");
-    return u.toString();
-  }
-  return url;
-}
-
-
     tbody.innerHTML = "";
     if (!pending.length) {
       tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Tidak ada Work Order PENDING pada section ini.</td></tr>';
