@@ -2475,9 +2475,9 @@ function formatLinkDrive(rawUrl) {
       fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
 w.fotoList.forEach(function(f) {
   var rawUrl = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
-  var urlGambar = formatLinkDrive(rawUrl); // <--- Pastikan baris ini memanggil formatLinkDrive
+  var urlGambar = formatLinkDrive(rawUrl);
   if (!urlGambar) return;
-  fotoHtml += '<img src="' + urlGambar + '" referrerpolicy="no-referrer" loading="lazy" onerror="if(!this.dataset.retry){this.dataset.retry=1; setTimeout(()=>this.src=this.src, 1000);}" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; cursor:pointer;">';
+  fotoHtml += '<img src="' + urlGambar + '" referrerpolicy="no-referrer" loading="lazy" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; cursor:pointer;">';
 });
       fotoHtml += '</div>';
     }
