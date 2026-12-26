@@ -2946,15 +2946,24 @@ function renderTabelHistory() {
     var cls = w.statusApproval === "APPROVED" ? "st-approved" : (w.statusApproval === "REJECTED" ? "st-rejected" : "st-pending");
     var fotoHtml = "-";
     if (w.fotoList && w.fotoList.length) {
-      fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
+      var fotoUnik = [];
+      var seenUrl = {};
       w.fotoList.forEach(function(f) {
-var rawUrl = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
-var urlGambar = formatLinkDrive(rawUrl);
-
-        if (!urlGambar) return;
-        fotoHtml += '<img src="' + urlGambar + '" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">';
+        var rawUrl = (typeof f === "string") ? f : (f.url || f.dataUrl || "");
+        var urlGambar = formatLinkDrive(rawUrl);
+        if (urlGambar && !seenUrl[urlGambar]) {
+          seenUrl[urlGambar] = true;
+          fotoUnik.push(urlGambar);
+        }
       });
-      fotoHtml += '</div>';
+
+      if (fotoUnik.length) {
+        fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
+        fotoUnik.forEach(function(urlGambar) {
+          fotoHtml += '<img src="' + urlGambar + '" referrerpolicy="no-referrer" loading="lazy" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">';
+        });
+        fotoHtml += '</div>';
+      }
     }
     var mp = ambilArrayMekanik(w);
     var btnHapusHtml = (String(roleUser || "").trim().toUpperCase() === "ADMINISTRATOR") ? ' <button class="btn mini" style="background:#dc3545;" onclick="hapusWO(\'' + w.id + '\')">Hapus</button>' : '';
