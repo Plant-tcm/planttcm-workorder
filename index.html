@@ -2400,13 +2400,9 @@ function formatLinkDrive(rawUrl) {
   var url = String(rawUrl).trim();
   if (url.indexOf("data:image") === 0) return url;
 
-  // Bersihkan "com" yang menempel sebelum ID Drive (com1...)
   url = url.replace(/com(?=1[a-zA-Z0-9_-]{20,})/g, "");
-
-  // Hapus suffix ukuran di belakang (=s300, =s400, dll.)
   url = url.replace(/=s\d+.*$/, "");
 
-  // Ambil ID asli Google Drive yang berada setelah "/d/" atau "id=" (dan BUKAN nama file "Foto_...")
   var match = url.match(/(?:\/d\/|[?&]id=)(?!Foto_)([a-zA-Z0-9_-]{25,})/i);
   if (match && match[1]) {
     var fileId = match[1].replace(/^com(?=1[a-zA-Z0-9_-]{20,})/, "");
