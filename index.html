@@ -6440,7 +6440,23 @@ function jalankanFilterSvcHist() {
   urutkanTanggalServiceTerbaru();
   terapkanFilterTanggalSvcHist();
 }
+(function pasangAutoSortSvcHist() {
+  const tbody = document.getElementById("tbodySvcHist");
+  if (!tbody) return;
 
+  let sedangSort = false;
+  const observer = new MutationObserver(() => {
+    if (sedangSort) return;
+    const rows = tbody.querySelectorAll("tr");
+    if (rows.length > 1 && rows[0].querySelectorAll("td").length >= 15) {
+      sedangSort = true;
+      urutkanTanggalServiceTerbaru();
+      setTimeout(() => { sedangSort = false; }, 100);
+    }
+  });
+
+  observer.observe(tbody, { childList: true });
+})();
 function urutkanTanggalServiceTerbaru() {
   const tbody = document.getElementById("tbodySvcHist");
   if (!tbody) return;
