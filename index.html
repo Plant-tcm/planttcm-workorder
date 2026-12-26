@@ -3078,56 +3078,66 @@ function formatGambarTTD(src, namaKey) {
     return s;
   }
 
-  function cetakWO(id) {
-    var w = ambilSemuaWO().find(function(item) { return item.id === id; });
-    if (!w) return;
-    var area = document.getElementById("areaPrint");
+function cetakWO(id) {
+  var w = ambilSemuaWO().find(function(item) { return item.id === id; });
+  if (!w) return;
+  var area = document.getElementById("areaPrint");
 
   var srcTTD1 = formatGambarTTD(w.ttd1, w.nama1);
   var srcTTD2 = formatGambarTTD(w.ttd2, w.nama2);
 
-    var ttd1Html = srcTTD1
-      ? '<img src="' + srcTTD1 + '" style="width:90px; height:90px; border:1px solid #000; display:block; margin:5px auto; object-fit:contain;">'
-      : '<div style="width:90px; height:90px; border:1px dashed #ccc; margin:5px auto;"></div>';
+  var ttd1Html = srcTTD1
+    ? '<img src="' + srcTTD1 + '" style="width:90px; height:90px; border:1px solid #000; display:block; margin:5px auto; object-fit:contain;">'
+    : '<div style="width:90px; height:90px; border:1px dashed #ccc; margin:5px auto;"></div>';
 
-    var ttd2Html = srcTTD2
-      ? '<img src="' + srcTTD2 + '" style="width:90px; height:90px; border:1px solid #000; display:block; margin:5px auto; object-fit:contain;">'
-      : '<div style="width:90px; height:90px; border:1px dashed #ccc; margin:5px auto;"></div>';
+  var ttd2Html = srcTTD2
+    ? '<img src="' + srcTTD2 + '" style="width:90px; height:90px; border:1px solid #000; display:block; margin:5px auto; object-fit:contain;">'
+    : '<div style="width:90px; height:90px; border:1px dashed #ccc; margin:5px auto;"></div>';
 
-    var lampiranFoto = "";
-    if (w.fotoList && w.fotoList.length) {
-      lampiranFoto = '<div style="margin-top:12px; border-top:1px solid #000; padding-top:8px;"><strong>Dokumentasi Foto Pekerjaan:</strong><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">';
-      w.fotoList.forEach(function(f) {
-        lampiranFoto += '<img src="' + f.dataUrl + '" style="width:130px; height:130px; object-fit:cover; border:1px solid #000;">';
-      });
-      lampiranFoto += '</div></div>';
-    }
+  var lampiranFoto = "";
+  if (w.fotoList && w.fotoList.length) {
+    lampiranFoto = '<div style="margin-top:10px; border-top:1px solid #000; padding-top:6px; page-break-inside:avoid;"><strong>Dokumentasi Foto Pekerjaan:</strong><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">';
+    w.fotoList.forEach(function(f) {
+      // Ambil f.url (dari Google Sheets) atau f.dataUrl (jika baru diupload offline)
+      var srcFoto = f.url || f.dataUrl || (typeof f === "string" ? f : "");
+      if (srcFoto) {
+        lampiranFoto += '<img src="' + srcFoto + '" style="width:125px; height:115px; object-fit:cover; border:1px solid #000;">';
+      }
+    });
+    lampiranFoto += '</div></div>';
+  }
 
-    area.innerHTML =
-      '<div style="border:2px solid #000; padding:16px; font-family:Arial,sans-serif; background:#fff; color:#000;">' +
-        '<h3 style="margin:0; text-align:center;">PT PRIMA JAYA PERSADA NUSANTARA</h3>' +
-        '<div style="text-align:center; font-size:11px; margin-bottom:12px;">WORK ORDER &nbsp;|&nbsp; Reg. No: PJPN/PLT/TCM/FR/2025/001</div>' +
-        '<table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:12px;">' +
-'<tr><td style="border:1px solid #000; padding:5px;"><strong>No. WO:</strong> ' + w.nomorWO + '</td><td style="border:1px solid #000; padding:5px;"><strong>Tanggal:</strong> ' + formatTglIndo(w.tanggal) + '</td><td style="border:1px solid #000; padding:5px;"><strong>Shift:</strong> ' + w.shift + '</td></tr>' +
-          '<tr><td style="border:1px solid #000; padding:5px;"><strong>Unit:</strong> ' + w.nomorUnit + '</td><td style="border:1px solid #000; padding:5px;"><strong>Lokasi:</strong> ' + w.lokasi + '</td><td style="border:1px solid #000; padding:5px;"><strong>HM:</strong> ' + w.hmUnit + '</td></tr>' +
-          '<tr><td style="border:1px solid #000; padding:5px;"><strong>Jam BD:</strong> ' + rapikanJamCetak(w.jamBD) + '</td><td style="border:1px solid #000; padding:5px;"><strong>Jam Start:</strong> ' + rapikanJamCetak(w.jamStart) + '</td><td style="border:1px solid #000; padding:5px;"><strong>Jam RFU:</strong> ' + rapikanJamCetak(w.jamRFU) + ' (' + w.statusUnit + ')</td></tr>' +
-        '</table>' +
-        '<div style="font-size:12px; margin-bottom:6px;"><strong>Component:</strong> ' + w.component + ' | <strong>Type:</strong> ' + w.typeBreakdown + ' (' + w.actionType + ')</div>' +
-        '<div style="font-size:12px; margin-bottom:6px;"><strong>Man Power:</strong> ' + (w.manPower || '-') + '</div>' +
-        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:6px;"><strong>Problem Unit:</strong><br>' + (w.problemUnit || '-') + '</div>' +
-        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:6px;"><strong>Detail Action:</strong><br>' + (w.detailAction || '-') + '</div>' +
-        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:6px;"><strong>Part Replacement:</strong><br>' + (w.partReplacement || '-') + '</div>' +
-        '<div style="border:1px solid #000; padding:6px; font-size:12px; margin-bottom:12px;"><strong>Plan Backlog:</strong><br>' + (w.planBacklog || '-') + '</div>' +
-        '<div style="display:flex; justify-content:space-around; text-align:center; font-size:12px; margin-top:14px;">' +
-          '<div><div>Dilakukan oleh,</div>' + ttd1Html + '<div><strong>' + w.nama1 + '</strong><br>' + w.jabatan1 + '</div></div>' +
-          '<div><div>Disetujui oleh (' + w.statusApproval + '),</div>' + ttd2Html + '<div><strong>' + (w.nama2 || '...................') + '</strong><br>' + (w.jabatan2 || 'Group Leader') + '</div></div>' +
-        '</div>' +
-        lampiranFoto +
-      '</div>';
+  // Suntikkan aturan @page Landscape agar dialog Print otomatis Landscape & penuh 1 halaman
+  var styleLandscape = '<style id="stylePrintLandscape">@media print { @page { size: A4 landscape; margin: 8mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } #areaPrint { width: 100% !important; max-width: 100% !important; } }</style>';
+  var oldStyle = document.getElementById("stylePrintLandscape");
+  if (oldStyle) oldStyle.remove();
+  document.head.insertAdjacentHTML("beforeend", styleLandscape);
+
+  area.innerHTML =
+    '<div style="border:2px solid #000; padding:12px 16px; font-family:Arial,sans-serif; background:#fff; color:#000; width:100%; box-sizing:border-box;">' +
+      '<h3 style="margin:0; text-align:center;">PT PRIMA JAYA PERSADA NUSANTARA</h3>' +
+      '<div style="text-align:center; font-size:11px; margin-bottom:10px;">WORK ORDER &nbsp;|&nbsp; Reg. No: PJPN/PLT/TCM/FR/2025/001</div>' +
+      '<table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:12px;">' +
+        '<tr><td style="border:1px solid #000; padding:4px 6px;"><strong>No. WO:</strong> ' + w.nomorWO + '</td><td style="border:1px solid #000; padding:4px 6px;"><strong>Tanggal:</strong> ' + formatTglIndo(w.tanggal) + '</td><td style="border:1px solid #000; padding:4px 6px;"><strong>Shift:</strong> ' + w.shift + '</td></tr>' +
+        '<tr><td style="border:1px solid #000; padding:4px 6px;"><strong>Unit:</strong> ' + w.nomorUnit + '</td><td style="border:1px solid #000; padding:4px 6px;"><strong>Lokasi:</strong> ' + w.lokasi + '</td><td style="border:1px solid #000; padding:4px 6px;"><strong>HM:</strong> ' + w.hmUnit + '</td></tr>' +
+        '<tr><td style="border:1px solid #000; padding:4px 6px;"><strong>Jam BD:</strong> ' + rapikanJamCetak(w.jamBD) + '</td><td style="border:1px solid #000; padding:4px 6px;"><strong>Jam Start:</strong> ' + rapikanJamCetak(w.jamStart) + '</td><td style="border:1px solid #000; padding:4px 6px;"><strong>Jam RFU:</strong> ' + rapikanJamCetak(w.jamRFU) + ' (' + w.statusUnit + ')</td></tr>' +
+      '</table>' +
+      '<div style="font-size:12px; margin-bottom:5px;"><strong>Component:</strong> ' + w.component + ' | <strong>Type:</strong> ' + w.typeBreakdown + ' (' + w.actionType + ')</div>' +
+      '<div style="font-size:12px; margin-bottom:5px;"><strong>Man Power:</strong> ' + (w.manPower || '-') + '</div>' +
+      '<div style="border:1px solid #000; padding:5px 6px; font-size:12px; margin-bottom:5px;"><strong>Problem Unit:</strong><br>' + (w.problemUnit || '-') + '</div>' +
+      '<div style="border:1px solid #000; padding:5px 6px; font-size:12px; margin-bottom:5px;"><strong>Detail Action:</strong><br>' + (w.detailAction || '-') + '</div>' +
+      '<div style="border:1px solid #000; padding:5px 6px; font-size:12px; margin-bottom:5px;"><strong>Part Replacement:</strong><br>' + (w.partReplacement || '-') + '</div>' +
+      '<div style="border:1px solid #000; padding:5px 6px; font-size:12px; margin-bottom:8px;"><strong>Plan Backlog:</strong><br>' + (w.planBacklog || '-') + '</div>' +
+      '<div style="display:flex; justify-content:space-around; text-align:center; font-size:12px; margin-top:10px;">' +
+        '<div><div>Dilakukan oleh,</div>' + ttd1Html + '<div><strong>' + w.nama1 + '</strong><br>' + w.jabatan1 + '</div></div>' +
+        '<div><div>Disetujui oleh (' + w.statusApproval + '),</div>' + ttd2Html + '<div><strong>' + (w.nama2 || '...................') + '</strong><br>' + (w.jabatan2 || 'Group Leader') + '</div></div>' +
+      '</div>' +
+      lampiranFoto +
+    '</div>';
 
   area.style.display = "block";
 
-  // Tunggu semua gambar (termasuk tanda tangan dari Google Drive) benar-benar selesai dimuat
+  // Tunggu semua gambar (termasuk foto & tanda tangan dari Google Drive) selesai dimuat
   var imgs = area.getElementsByTagName("img");
   var totalImg = imgs.length;
   var selesaiImg = 0;
@@ -3150,16 +3160,15 @@ function formatGambarTTD(src, namaKey) {
         imgs[i].onload = imgs[i].onerror = function() {
           selesaiImg++;
           if (selesaiImg >= totalImg) {
-            setTimeout(jalankanPrint, 300);
+            setTimeout(jalankanPrint, 400);
           }
         };
       }
     }
     if (selesaiImg >= totalImg) {
-      setTimeout(jalankanPrint, 300);
+      setTimeout(jalankanPrint, 400);
     } else {
-      // Batas waktu tunggu maksimal 3 detik jika jaringan sedang offline/lambat
-      setTimeout(jalankanPrint, 3000);
+      setTimeout(jalankanPrint, 4000);
     }
   }
 }
