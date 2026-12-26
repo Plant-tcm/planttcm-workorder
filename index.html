@@ -6433,12 +6433,60 @@ if (typeof muatDataBlOutstanding === "function") {
     }
   })();
 
-  function jalankanFilterSvcHist() {
-    if (typeof renderTabelSvcHist === "function") {
-      renderTabelSvcHist();
-    }
-    terapkanFilterTanggalSvcHist();
+function jalankanFilterSvcHist() {
+  if (typeof renderTabelSvcHist === "function") {
+    renderTabelSvcHist();
   }
+  urutkanTanggalServiceTerbaru();
+  terapkanFilterTanggalSvcHist();
+}
+
+function urutkanTanggalServiceTerbaru() {
+  const tbody = document.getElementById("tbodySvcHist");
+  if (!tbody) return;
+  const rows = Array.from(tbody.querySelectorAll("tr"));
+  if (rows.length <= 1) return;
+
+  const mapBln = {
+    jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5,
+    jul: 6, agu: 7, ags: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11
+  };
+
+  const parseTgl = (str) => {
+    const clean = (str || "").trim();
+    const parts = clean.split("-");
+    if (parts.length === 3) {
+      const d = parseInt(parts[0], 10);
+      const m = mapBln[parts[1].toLowerCase().slice(0, 3)];
+      let y = parseInt(parts[2], 10);
+      if (y < 100) y += 2000;
+      if (!isNaN(d) && m !== undefined && !isNaN(y)) {
+        return new Date(y, m, d).getTime();
+      }
+    }
+    return new Date(clean).getTime() || 0;
+  };
+
+  rows.sort((rowA, rowB) => {
+    const cellsA = rowA.querySelectorAll("td");
+    const cellsB = rowB.querySelectorAll("td");
+    if (cellsA.length < 15 || cellsB.length < 15) return 0;
+
+    // cells[14] adalah kolom ke-15 (Tanggal_Service)
+    const timeA = parseTgl(cellsA[14].innerText);
+    const timeB = parseTgl(cellsB[14].innerText);
+    return timeB - timeA; // Terbaru di paling atas
+  });
+
+  // Susun ulang baris & perbarui nomor urut di kolom pertama (NO.)
+  rows.forEach((row, index) => {
+    const firstCell = row.querySelector("td");
+    if (firstCell && row.querySelectorAll("td").length >= 15) {
+      firstCell.innerText = index + 1;
+    }
+    tbody.appendChild(row);
+  });
+}
 
   function terapkanFilterTanggalSvcHist() {
     const tgl = document.getElementById("filterTglSvcHist").value;
