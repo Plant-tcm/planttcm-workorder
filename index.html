@@ -3345,6 +3345,46 @@ function cetakWO(id) {
 
   area.innerHTML = buatHtmlSatuWOLandscape(w, false);
   area.style.display = "block";
+
+  var imgs = Array.from(area.getElementsByTagName("img"));
+  var totalImg = imgs.length;
+  var selesaiImg = 0;
+  var sudahPrint = false;
+
+  function jalankanPrintMassal() {
+    if (sudahPrint) return;
+    sudahPrint = true;
+    setTimeout(function() {
+      window.print();
+      area.style.display = "none";
+    }, 350);
+  }
+
+  if (totalImg === 0) {
+    jalankanPrintMassal();
+  } else {
+    imgs.forEach(function(img) {
+      // Paksa muat ulang jika gambar sempat gagal/tertunda
+      if (img.complete && img.naturalHeight !== 0) {
+        selesaiImg++;
+      } else {
+        img.onload = img.onerror = function() {
+          selesaiImg++;
+          if (selesaiImg >= totalImg) {
+            jalankanPrintMassal();
+          }
+        };
+      }
+    });
+
+    if (selesaiImg >= totalImg) {
+      jalankanPrintMassal();
+    } else {
+      // Beri waktu tunggu hingga 12 detik untuk cetak banyak WO sekaligus
+      setTimeout(jalankanPrintMassal, 12000);
+    }
+  }
+
   
   // Tunggu semua gambar (termasuk foto & tanda tangan dari Google Drive) selesai dimuat
   var imgs = area.getElementsByTagName("img");
