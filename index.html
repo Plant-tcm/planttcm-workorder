@@ -2470,14 +2470,15 @@ function formatLinkDrive(rawUrl) {
     }
     pending.forEach(function(w) {
     var fotoHtml = "-";
-    if (w.fotoList && w.fotoList.length) {
+    var fotosMurni = ambilFotoMurniWO(w);
+    if (fotosMurni.length > 0) {
       fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
-w.fotoList.forEach(function(f) {
-  var rawUrl = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
-  var urlGambar = formatLinkDrive(rawUrl);
-  if (!urlGambar) return;
-  fotoHtml += '<img src="' + urlGambar + '" referrerpolicy="no-referrer" loading="lazy" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; cursor:pointer;">';
-});
+      fotosMurni.forEach(function(f) {
+        var rawUrl = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
+        var urlGambar = formatLinkDrive(rawUrl);
+        if (!urlGambar) return;
+        fotoHtml += '<img src="' + urlGambar + '" referrerpolicy="no-referrer" loading="lazy" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px;">';
+      });
       fotoHtml += '</div>';
     }
 
@@ -2718,9 +2719,9 @@ function editWODariApproval(id) {
     });
   }
 
-  // Muat ulang foto lama jika ada
-  if (typeof daftarFotoWO !== "undefined" && Array.isArray(w.fotoList)) {
-    daftarFotoWO = w.fotoList.slice();
+  // Muat ulang foto lama jika ada (tanpa TTD1 & TTD2)
+  if (typeof daftarFotoWO !== "undefined") {
+    daftarFotoWO = ambilFotoMurniWO(w);
     if (typeof renderPreviewFoto === "function") renderPreviewFoto();
   }
 
@@ -2990,6 +2991,29 @@ function getDataHistoryTerfilter(abaikanSection) {
 function ubahKeLinkGambarDrive(url) {
   return rapikanUrlGambar(url);
 }
+function ambilIdDriveGambar(str) {
+  var m = String(str || "").match(/[-\w]{25,}/);
+  return m ? m[0] : "";
+}
+
+function ambilFotoMurniWO(w) {
+  var list = Array.isArray(w.fotoList) ? w.fotoList : [];
+  var idTTD1 = ambilIdDriveGambar(w.ttd1);
+  var idTTD2 = ambilIdDriveGambar(w.ttd2);
+
+  return list.filter(function(f) {
+    var u = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
+    var nm = (typeof f === "object" && f !== null) ? String(f.nama || f.name || "") : "";
+    if (!u) return false;
+    if (u === w.ttd1 || u === w.ttd2) return false;
+
+    var idFoto = ambilIdDriveGambar(u);
+    if (idFoto && (idFoto === idTTD1 || idFoto === idTTD2)) return false;
+    if (/TTD[12]_/i.test(u) || /TTD[12]_/i.test(nm)) return false;
+    return true;
+  });
+}
+
 function renderTabelHistory() {
   if (typeof halamanHistoryAktif === "undefined" || isNaN(halamanHistoryAktif)) window.halamanHistoryAktif = 1;
   if (typeof BATAS_BARIS_HISTORY === "undefined" || isNaN(BATAS_BARIS_HISTORY)) window.BATAS_BARIS_HISTORY = 10;
@@ -3077,10 +3101,11 @@ function renderTabelHistory() {
   listTampil.forEach(function(w) {
     var cls = w.statusApproval === "APPROVED" ? "st-approved" : (w.statusApproval === "REJECTED" ? "st-rejected" : "st-pending");
     var fotoHtml = "-";
-    if (w.fotoList && w.fotoList.length) {
+    var fotosMurni = ambilFotoMurniWO(w);
+    if (fotosMurni.length > 0) {
       var fotoUnik = [];
       var seenUrl = {};
-      w.fotoList.forEach(function(f) {
+      fotosMurni.forEach(function(f) {
         var rawUrl = (typeof f === "string") ? f : (f.url || f.dataUrl || "");
         var urlGambar = formatLinkDrive(rawUrl);
         if (urlGambar && !seenUrl[urlGambar]) {
@@ -3232,13 +3257,13 @@ function cetakWO(id) {
     : '<div style="width:90px; height:90px; border:1px dashed #ccc; margin:5px auto;"></div>';
 
   var lampiranFoto = "";
-  if (w.fotoList && w.fotoList.length) {
-    lampiranFoto = '<div style="margin-top:10px; border-top:1px solid #000; padding-top:6px; page-break-inside:avoid;"><strong>Dokumentasi Foto Pekerjaan:</strong><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">';
-    w.fotoList.forEach(function(f) {
-      // Ambil f.url (dari Google Sheets) atau f.dataUrl (jika baru diupload offline)
+  var fotosMurni = ambilFotoMurniWO(w);
+  if (fotosMurni.length > 0) {
+    lampiranFoto = '<div style="margin-top:6px; border-top:1px solid #000; padding-top:4px; page-break-inside:avoid;"><strong>Dokumentasi Foto Pekerjaan:</strong><div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:4px;">';
+    fotosMurni.forEach(function(f) {
       var srcFoto = f.url || f.dataUrl || (typeof f === "string" ? f : "");
       if (srcFoto) {
-        lampiranFoto += '<img src="' + srcFoto + '" style="width:125px; height:115px; object-fit:cover; border:1px solid #000;">';
+        lampiranFoto += '<img src="' + srcFoto + '" style="max-height:75px; width:auto; object-fit:cover; border:1px solid #000;">';
       }
     });
     lampiranFoto += '</div></div>';
@@ -3417,15 +3442,7 @@ function cetakWOTerpilih() {
       jab2Clean = "Group Leader";
     }
 
-    // Saring fotoList: buang item yang URL-nya sama dengan TTD1/TTD2 atau bernama TTD1_/TTD2_
-    var fotoMurni = (w.fotoList || []).filter(function(f) {
-      var u = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
-      var nama = (typeof f === "object" && f !== null) ? String(f.nama || f.name || "") : "";
-      if (!u) return false;
-      if (u === w.ttd1 || u === w.ttd2 || u === srcTTD1 || u === srcTTD2) return false;
-      if (/TTD[12]_/i.test(u) || /TTD[12]_/i.test(nama)) return false;
-      return true;
-    });
+    var fotoMurni = ambilFotoMurniWO(w);
 
     // Kecilkan tinggi foto otomatis jika jumlah foto lebih dari 6 (2 baris) agar tetap muat 2 WO per lembar A4
     var tinggiFoto = fotoMurni.length > 6 ? "48px" : "72px";
