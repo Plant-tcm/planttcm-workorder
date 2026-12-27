@@ -3331,6 +3331,7 @@ function cetakWO(id) {
   var w = list.find(function(item) { return String(item.id) === String(id); });
   if (!w) return alert("Data WO tidak ditemukan!");
   var area = document.getElementById("areaPrint");
+
   var styleLandscape = '<style id="stylePrintLandscape">' +
     '@media print { ' +
       '@page { size: A4 landscape; margin: 8mm; } ' +
@@ -3351,7 +3352,7 @@ function cetakWO(id) {
   var selesaiImg = 0;
   var sudahPrint = false;
 
-  function jalankanPrintMassal() {
+  function jalankanPrint() {
     if (sudahPrint) return;
     sudahPrint = true;
     setTimeout(function() {
@@ -3361,92 +3362,26 @@ function cetakWO(id) {
   }
 
   if (totalImg === 0) {
-    jalankanPrintMassal();
+    jalankanPrint();
   } else {
     imgs.forEach(function(img) {
-      // Paksa muat ulang jika gambar sempat gagal/tertunda
       if (img.complete && img.naturalHeight !== 0) {
         selesaiImg++;
       } else {
         img.onload = img.onerror = function() {
           selesaiImg++;
-          if (selesaiImg >= totalImg) {
-            jalankanPrintMassal();
-          }
+          if (selesaiImg >= totalImg) jalankanPrint();
         };
       }
     });
-
     if (selesaiImg >= totalImg) {
-      jalankanPrintMassal();
+      jalankanPrint();
     } else {
-      // Beri waktu tunggu hingga 12 detik untuk cetak banyak WO sekaligus
-      setTimeout(jalankanPrintMassal, 12000);
+      setTimeout(jalankanPrint, 8000);
     }
   }
-
-  
-  // Tunggu semua gambar (termasuk foto & tanda tangan dari Google Drive) selesai dimuat
-  var imgs = area.getElementsByTagName("img");
-  var totalImg = imgs.length;
-  var selesaiImg = 0;
-  var sudahPrint = false;
-
-  function jalankanPrint() {
-    if (sudahPrint) return;
-    sudahPrint = true;
-    window.print();
-    area.style.display = "none";
-  }
-
-  if (totalImg === 0) {
-    setTimeout(jalankanPrint, 300);
-  } else {
-    for (var i = 0; i < totalImg; i++) {
-      if (imgs[i].complete && imgs[i].naturalHeight !== 0) {
-        selesaiImg++;
-      } else {
-        imgs[i].onload = imgs[i].onerror = function() {
-          selesaiImg++;
-          if (selesaiImg >= totalImg) {
-            setTimeout(jalankanPrint, 400);
-          }
-        };
-      }
-    }
-    if (selesaiImg >= totalImg) {
-      setTimeout(jalankanPrint, 400);
-    } else {
-      setTimeout(jalankanPrint, 4000);
-    }
-  }
-function togglePilihSemuaHistory(sumber) {
-  var semuaChk = document.querySelectorAll(".chk-wo-history");
-  for (var i = 0; i < semuaChk.length; i++) {
-    semuaChk[i].checked = sumber.checked;
-  }
-  updateLabelTombolPDF();
 }
 
-function cekStatusPilihSemuaHistory() {
-  var semuaChk = document.querySelectorAll(".chk-wo-history");
-  var chkAll = document.getElementById("chkPilihSemuaHistory");
-  if (!chkAll || !semuaChk.length) return;
-  var tercentang = 0;
-  for (var i = 0; i < semuaChk.length; i++) {
-    if (semuaChk[i].checked) tercentang++;
-  }
-  chkAll.checked = (tercentang === semuaChk.length);
-  updateLabelTombolPDF();
-}
-
-function updateLabelTombolPDF() {
-  var jml = document.querySelectorAll(".chk-wo-history:checked").length;
-  var btn = document.querySelector('button[onclick="cetakWOTerpilih()"]');
-  if (btn) {
-    btn.innerHTML = jml > 0 ? ("📄 Download PDF (" + jml + ")") : "📄 Download PDF";
-  }
-}
 function togglePilihSemuaHistory(sumber) {
   var semuaChk = document.querySelectorAll(".chk-wo-history");
   for (var i = 0; i < semuaChk.length; i++) {
@@ -3490,7 +3425,6 @@ function cetakWOTerpilih() {
     return;
   }
 
-  // Atur @page A4 Portrait margin 5mm, dan bagi rata tepat 2 kartu WO mengisi 100% tinggi kertas A4 (138mm per WO)
   var styleLandscape = '<style id="stylePrintLandscape">' +
     '@media print { ' +
       '@page { size: A4 landscape; margin: 8mm; } ' +
@@ -3511,7 +3445,7 @@ function cetakWOTerpilih() {
   area.innerHTML = gabunganHtml;
   area.style.display = "block";
 
-  var imgs = area.getElementsByTagName("img");
+  var imgs = Array.from(area.getElementsByTagName("img"));
   var totalImg = imgs.length;
   var selesaiImg = 0;
   var sudahPrint = false;
@@ -3519,32 +3453,31 @@ function cetakWOTerpilih() {
   function jalankanPrintMassal() {
     if (sudahPrint) return;
     sudahPrint = true;
-    window.print();
-    area.style.display = "none";
+    setTimeout(function() {
+      window.print();
+      area.style.display = "none";
+    }, 350);
   }
 
   if (totalImg === 0) {
-    setTimeout(jalankanPrintMassal, 300);
+    jalankanPrintMassal();
   } else {
-    for (var j = 0; j < totalImg; j++) {
-      if (imgs[j].complete && imgs[j].naturalHeight !== 0) {
+    imgs.forEach(function(img) {
+      if (img.complete && img.naturalHeight !== 0) {
         selesaiImg++;
       } else {
-        imgs[j].onload = imgs[j].onerror = function() {
+        img.onload = img.onerror = function() {
           selesaiImg++;
-          if (selesaiImg >= totalImg) {
-            setTimeout(jalankanPrintMassal, 300);
-          }
+          if (selesaiImg >= totalImg) jalankanPrintMassal();
         };
       }
-    }
+    });
     if (selesaiImg >= totalImg) {
-      setTimeout(jalankanPrintMassal, 300);
+      jalankanPrintMassal();
     } else {
-      setTimeout(jalankanPrintMassal, 3000);
+      setTimeout(jalankanPrintMassal, 12000);
     }
   }
-}
 }
 function exportSemuaCSV() {
   var list = ambilSemuaWO();
