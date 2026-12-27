@@ -2512,79 +2512,102 @@ var isRoleAll = (roleUser !== "USER" && roleUser !== "");
     '</tr>';
   });
 }
-function lihatFotoBesar(src) {
+var daftarFotoWOAktif = [];
+var indexFotoWOAktif = 0;
+
+function lihatFotoBesar(src, elImg) {
   if (!src) return;
+
+  // Ambil daftar semua foto milik baris WO yang sama saja
+  daftarFotoWOAktif = [src];
+  indexFotoWOAktif = 0;
+
+  var imgTarget = elImg || (typeof event !== "undefined" ? event.target : null);
+  if (imgTarget && imgTarget.closest) {
+    var barisWO = imgTarget.closest("tr");
+    if (barisWO) {
+      var semuaImg = Array.from(barisWO.querySelectorAll("td img"));
+      if (semuaImg.length > 0) {
+        daftarFotoWOAktif = semuaImg.map(function(im) { return im.src; });
+        var idx = semuaImg.indexOf(imgTarget);
+        indexFotoWOAktif = idx >= 0 ? idx : 0;
+      }
+    }
+  }
+
   var overlay = document.getElementById("modalFotoBesarOverlay");
   if (!overlay) {
     overlay = document.createElement("div");
     overlay.id = "modalFotoBesarOverlay";
-    overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px; cursor:zoom-out;";
-    overlay.innerHTML = '<div style="position:relative; max-width:95vw; max-height:95vh;">' +
-      '<button type="button" style="position:absolute; top:-14px; right:-14px; background:#dc3545; color:#fff; border:2px solid #fff; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer; font-size:16px; line-height:1;">&times;</button>' +
-      '<img id="imgFotoBesarPreview" style="max-width:95vw; max-height:90vh; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); display:block;">' +
-    '</div>';
-    overlay.onclick = function() {
-      overlay.style.display = "none";
+    overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:99999; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:16px; user-select:none;";
+    overlay.innerHTML =
+      '<div style="position:relative; display:flex; align-items:center; justify-content:center; max-width:94vw; max-height:86vh;">' +
+        '<button type="button" id="btnCloseFotoWO" title="Tutup (Esc)" style="position:absolute; top:-14px; right:-14px; background:#dc3545; color:#fff; border:2px solid #fff; border-radius:50%; width:34px; height:34px; font-weight:bold; cursor:pointer; font-size:18px; line-height:1; z-index:10;">&times;</button>' +
+        '<button type="button" id="btnPrevFotoWO" title="Foto Sebelumnya (← / ↑)" style="position:fixed; left:18px; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.22); color:#fff; border:1px solid rgba(255,255,255,0.45); border-radius:50%; width:44px; height:44px; font-size:22px; font-weight:bold; cursor:pointer; z-index:10;">&#10094;</button>' +
+        '<img id="imgFotoBesarPreview" style="max-width:90vw; max-height:84vh; object-fit:contain; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.6); display:block; background:#111;">' +
+        '<button type="button" id="btnNextFotoWO" title="Foto Berikutnya (→ / ↓)" style="position:fixed; right:18px; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.22); color:#fff; border:1px solid rgba(255,255,255,0.45); border-radius:50%; width:44px; height:44px; font-size:22px; font-weight:bold; cursor:pointer; z-index:10;">&#10095;</button>' +
+      '</div>' +
+      '<div id="infoFotoBesarWO" style="color:#fff; margin-top:10px; font-size:13px; background:rgba(0,0,0,0.6); padding:4px 14px; border-radius:12px;"></div>';
+
+    overlay.onclick = function(e) {
+      if (e.target === overlay) overlay.style.display = "none";
     };
     document.body.appendChild(overlay);
+
+    document.getElementById("btnCloseFotoWO").onclick = function() {
+      overlay.style.display = "none";
+    };
+    document.getElementById("btnPrevFotoWO").onclick = function(e) {
+      e.stopPropagation();
+      geserFotoBesarWO(-1);
+    };
+    document.getElementById("btnNextFotoWO").onclick = function(e) {
+      e.stopPropagation();
+      geserFotoBesarWO(1);
+    };
   }
-  document.getElementById("imgFotoBesarPreview").src = src;
+
   overlay.style.display = "flex";
+  updateTampilanFotoBesarWO();
 }
 
-var ID_WO_SEDANG_EDIT = null;
+function geserFotoBesarWO(arah) {
+  if (daftarFotoWOAktif.length <= 1) return;
+  indexFotoWOAktif = (indexFotoWOAktif + arah + daftarFotoWOAktif.length) % daftarFotoWOAktif.length;
+  updateTampilanFotoBesarWO();
+}
 
-function editWODariApproval(id) {
-  var list = ambilSemuaWO();
-  var w = list.find(function(item) { return String(item.id) === String(id); });
-  if (!w) return alert("Data Work Order tidak ditemukan!");
+function updateTampilanFotoBesarWO() {
+  var img = document.getElementById("imgFotoBesarPreview");
+  var info = document.getElementById("infoFotoBesarWO");
+  var btnPrev = document.getElementById("btnPrevFotoWO");
+  var btnNext = document.getElementById("btnNextFotoWO");
 
-  ID_WO_SEDANG_EDIT = w.id;
-  bukaFormReport();
-
-  if (document.getElementById("nomorWO")) document.getElementById("nomorWO").value = w.nomorWO || "";
-  if (document.getElementById("tanggal")) document.getElementById("tanggal").value = w.tanggal || "";
-  if (document.getElementById("lokasi")) document.getElementById("lokasi").value = w.lokasi || "";
-  if (document.getElementById("nomorUnit")) document.getElementById("nomorUnit").value = w.nomorUnit || "";
-  if (document.getElementById("hmUnit")) document.getElementById("hmUnit").value = w.hmUnit || "";
-  if (document.getElementById("statusUnit")) document.getElementById("statusUnit").value = w.statusUnit || "";
-  var jBD = rapikanJamCetak(w.jamBD);
-  var jStart = rapikanJamCetak(w.jamStart);
-  var jRFU = rapikanJamCetak(w.jamRFU);
-
-  if (document.getElementById("jamBD")) document.getElementById("jamBD").value = (jBD === "-") ? "" : jBD;
-  if (document.getElementById("jamStart")) document.getElementById("jamStart").value = (jStart === "-") ? "" : jStart;
-  if (document.getElementById("jamRFU")) document.getElementById("jamRFU").value = (jRFU === "-") ? "" : jRFU;
-  if (document.getElementById("typeBreakdown")) document.getElementById("typeBreakdown").value = w.typeBreakdown || "";
-  if (document.getElementById("actionType")) document.getElementById("actionType").value = w.actionType || "";
-  if (document.getElementById("problemUnit")) document.getElementById("problemUnit").value = w.problemUnit || "";
-  if (document.getElementById("detailAction")) document.getElementById("detailAction").value = w.detailAction || "";
-  if (document.getElementById("partReplacement")) document.getElementById("partReplacement").value = w.partReplacement || "";
-  if (document.getElementById("planBacklog")) document.getElementById("planBacklog").value = w.planBacklog || "";
-  if (document.getElementById("nama1")) document.getElementById("nama1").value = w.nama1 || "";
-  if (document.getElementById("jabatan1")) document.getElementById("jabatan1").value = w.jabatan1 || "";
-
-  // Isi ulang radio Component
-  var radiosComp = document.querySelectorAll('#compList input[name="component"]');
-  radiosComp.forEach(function(r) { r.checked = (r.value === w.component); });
-
-  // Isi ulang radio Shift jika ada
-  var radiosShift = document.querySelectorAll('input[name="shift"]');
-  radiosShift.forEach(function(r) { r.checked = (r.value === w.shift); });
-
-  // Isi ulang Man Power (mp1 - mp5)
-  for (var i = 1; i <= 5; i++) {
-    if (document.getElementById("mp" + i)) document.getElementById("mp" + i).value = "";
+  if (img) img.src = daftarFotoWOAktif[indexFotoWOAktif];
+  if (info) {
+    info.innerText = "Foto " + (indexFotoWOAktif + 1) + " dari " + daftarFotoWOAktif.length +
+      (daftarFotoWOAktif.length > 1 ? "  |  Panah ← → ↑ ↓ untuk geser, Esc untuk tutup" : "  |  Tekan Esc untuk tutup");
   }
-  if (w.manPower) {
-    w.manPower.split(/[\n;]+/).forEach(function(item) {
-      var teks = item.trim();
-      if (!teks) return;
-      var nomor = teks.match(/^(\d+)\.\s*(.*)/);
-      if (nomor && document.getElementById("mp" + nomor[1])) {
-        document.getElementById("mp" + nomor[1]).value = nomor[2].trim();
-      }
-    });
+  var showNav = daftarFotoWOAktif.length > 1 ? "block" : "none";
+  if (btnPrev) btnPrev.style.display = showNav;
+  if (btnNext) btnNext.style.display = showNav;
+}
+
+document.addEventListener("keydown", function(e) {
+  var overlay = document.getElementById("modalFotoBesarOverlay");
+  if (!overlay || overlay.style.display !== "flex") return;
+
+  if (e.key === "Escape" || e.keyCode === 27) {
+    e.preventDefault();
+    overlay.style.display = "none";
+  } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+    e.preventDefault();
+    geserFotoBesarWO(1);
+  } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+    e.preventDefault();
+    geserFotoBesarWO(-1);
+  }
+});
   }
   // Muat ulang foto lama jika ada
   if (typeof daftarFotoWO !== "undefined" && Array.isArray(w.fotoList)) {
