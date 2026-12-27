@@ -3395,10 +3395,9 @@ function cetakWOTerpilih() {
   if (oldStyle) oldStyle.remove();
   document.head.insertAdjacentHTML("beforeend", stylePortrait);
 
-  var logoUrl = "https://github.io"; // Sesuaikan dengan URL logo Anda
+  var logoUrl = "logo.jpg";
   var area = document.getElementById("areaPrint");
   var gabunganHtml = "";
-
   woDipilih.forEach(function(w, idx) {
     var srcTTD1 = formatGambarTTD(w.ttd1, w.nama1);
     var srcTTD2 = formatGambarTTD(w.ttd2, w.nama2);
