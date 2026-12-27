@@ -2662,7 +2662,62 @@ document.addEventListener("keydown", function(e) {
     geserFotoBesarWO(-1);
   }
 });
+
+var ID_WO_SEDANG_EDIT = null;
+
+function editWODariApproval(id) {
+  var list = ambilSemuaWO();
+  var w = list.find(function(item) { return String(item.id) === String(id); });
+  if (!w) return alert("Data Work Order tidak ditemukan!");
+
+  ID_WO_SEDANG_EDIT = w.id;
+  bukaFormReport();
+
+  if (document.getElementById("nomorWO")) document.getElementById("nomorWO").value = w.nomorWO || "";
+  if (document.getElementById("tanggal")) document.getElementById("tanggal").value = w.tanggal || "";
+  if (document.getElementById("lokasi")) document.getElementById("lokasi").value = w.lokasi || "";
+  if (document.getElementById("nomorUnit")) document.getElementById("nomorUnit").value = w.nomorUnit || "";
+  if (document.getElementById("hmUnit")) document.getElementById("hmUnit").value = w.hmUnit || "";
+  if (document.getElementById("statusUnit")) document.getElementById("statusUnit").value = w.statusUnit || "";
+  var jBD = rapikanJamCetak(w.jamBD);
+  var jStart = rapikanJamCetak(w.jamStart);
+  var jRFU = rapikanJamCetak(w.jamRFU);
+
+  if (document.getElementById("jamBD")) document.getElementById("jamBD").value = (jBD === "-") ? "" : jBD;
+  if (document.getElementById("jamStart")) document.getElementById("jamStart").value = (jStart === "-") ? "" : jStart;
+  if (document.getElementById("jamRFU")) document.getElementById("jamRFU").value = (jRFU === "-") ? "" : jRFU;
+  if (document.getElementById("typeBreakdown")) document.getElementById("typeBreakdown").value = w.typeBreakdown || "";
+  if (document.getElementById("actionType")) document.getElementById("actionType").value = w.actionType || "";
+  if (document.getElementById("problemUnit")) document.getElementById("problemUnit").value = w.problemUnit || "";
+  if (document.getElementById("detailAction")) document.getElementById("detailAction").value = w.detailAction || "";
+  if (document.getElementById("partReplacement")) document.getElementById("partReplacement").value = w.partReplacement || "";
+  if (document.getElementById("planBacklog")) document.getElementById("planBacklog").value = w.planBacklog || "";
+  if (document.getElementById("nama1")) document.getElementById("nama1").value = w.nama1 || "";
+  if (document.getElementById("jabatan1")) document.getElementById("jabatan1").value = w.jabatan1 || "";
+
+  // Isi ulang radio Component
+  var radiosComp = document.querySelectorAll('#compList input[name="component"]');
+  radiosComp.forEach(function(r) { r.checked = (r.value === w.component); });
+
+  // Isi ulang radio Shift jika ada
+  var radiosShift = document.querySelectorAll('input[name="shift"]');
+  radiosShift.forEach(function(r) { r.checked = (r.value === w.shift); });
+
+  // Isi ulang Man Power (mp1 - mp5)
+  for (var i = 1; i <= 5; i++) {
+    if (document.getElementById("mp" + i)) document.getElementById("mp" + i).value = "";
   }
+  if (w.manPower) {
+    w.manPower.split(/[\n;]+/).forEach(function(item) {
+      var teks = item.trim();
+      if (!teks) return;
+      var nomor = teks.match(/^(\d+)\.\s*(.*)/);
+      if (nomor && document.getElementById("mp" + nomor[1])) {
+        document.getElementById("mp" + nomor[1]).value = nomor[2].trim();
+      }
+    });
+  }
+
   // Muat ulang foto lama jika ada
   if (typeof daftarFotoWO !== "undefined" && Array.isArray(w.fotoList)) {
     daftarFotoWO = w.fotoList.slice();
