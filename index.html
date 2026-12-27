@@ -3447,6 +3447,33 @@ function updateLabelTombolPDF() {
     btn.innerHTML = jml > 0 ? ("📄 Download PDF (" + jml + ")") : "📄 Download PDF";
   }
 }
+function togglePilihSemuaHistory(sumber) {
+  var semuaChk = document.querySelectorAll(".chk-wo-history");
+  for (var i = 0; i < semuaChk.length; i++) {
+    semuaChk[i].checked = sumber.checked;
+  }
+  updateLabelTombolPDF();
+}
+
+function cekStatusPilihSemuaHistory() {
+  var semuaChk = document.querySelectorAll(".chk-wo-history");
+  var chkAll = document.getElementById("chkPilihSemuaHistory");
+  if (!chkAll || !semuaChk.length) return;
+  var tercentang = 0;
+  for (var i = 0; i < semuaChk.length; i++) {
+    if (semuaChk[i].checked) tercentang++;
+  }
+  chkAll.checked = (tercentang === semuaChk.length);
+  updateLabelTombolPDF();
+}
+
+function updateLabelTombolPDF() {
+  var jml = document.querySelectorAll(".chk-wo-history:checked").length;
+  var btn = document.querySelector('button[onclick="cetakWOTerpilih()"]');
+  if (btn) {
+    btn.innerHTML = jml > 0 ? ("📄 Download PDF (" + jml + ")") : "📄 Download PDF";
+  }
+}
 
 function cetakWOTerpilih() {
   var tercentang = document.querySelectorAll(".chk-wo-history:checked");
