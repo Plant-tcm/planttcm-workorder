@@ -3326,7 +3326,11 @@ function buatHtmlSatuWOLandscape(w, tambahPageBreak) {
     '</div>' +
   '</div>';
 }
-
+function cetakWO(id) {
+  var list = ambilSemuaWO();
+  var w = list.find(function(item) { return String(item.id) === String(id); });
+  if (!w) return alert("Data WO tidak ditemukan!");
+  var area = document.getElementById("areaPrint");
   var styleLandscape = '<style id="stylePrintLandscape">' +
     '@media print { ' +
       '@page { size: A4 landscape; margin: 8mm; } ' +
