@@ -3135,13 +3135,9 @@ function cetakWO(id) {
         '<tr><td style="border:1px solid #000; padding:4px 6px;"><strong>Jam BD:</strong> ' + rapikanJamCetak(w.jamBD) + '</td><td style="border:1px solid #000; padding:4px 6px;"><strong>Jam Start:</strong> ' + rapikanJamCetak(w.jamStart) + '</td><td style="border:1px solid #000; padding:4px 6px;"><strong>Jam RFU:</strong> ' + rapikanJamCetak(w.jamRFU) + ' (' + w.statusUnit + ')</td></tr>' +
       '</table>' +
       '<table style="width:100%; border-collapse:collapse; margin-bottom:5px; font-size:12px;">' +
-        '<tr>' +
-          '<td style="width:50%; border:1px solid #000; padding:4px 6px;"><strong>Component:</strong> ' + (w.component || '-') + '</td>' +
-          '<td style="width:50%; border:1px solid #000; padding:4px 6px;"><strong>Type:</strong> ' + (w.typeBreakdown || '-') + ' (' + (w.actionType || '-') + ')</td>' +
-        '</tr>' +
-        '<tr>' +
-          '<td colspan="2" style="border:1px solid #000; padding:4px 6px;"><strong>Man Power:</strong> ' + (w.manPower || '-') + '</td>' +
-        '</tr>' +
+        '<tr><td style="border:1px solid #000; padding:4px 6px;"><strong>Component:</strong> ' + (w.component || '-') + '</td></tr>' +
+        '<tr><td style="border:1px solid #000; padding:4px 6px;"><strong>Type:</strong> ' + (w.typeBreakdown || '-') + ' (' + (w.actionType || '-') + ')</td></tr>' +
+        '<tr><td style="border:1px solid #000; padding:4px 6px;"><strong>Man Power:</strong> ' + (w.manPower || '-') + '</td></tr>' +
       '</table>' +
       '<div style="border:1px solid #000; padding:5px 6px; font-size:12px; margin-bottom:5px;"><strong>Problem Unit:</strong><br>' + (w.problemUnit || '-') + '</div>' +
       '<div style="border:1px solid #000; padding:5px 6px; font-size:12px; margin-bottom:5px;"><strong>Detail Action:</strong><br>' + (w.detailAction || '-') + '</div>' +
@@ -3153,7 +3149,6 @@ function cetakWO(id) {
       '</div>' +
       lampiranFoto +
     '</div>';
-
   area.style.display = "block";
 
   // Tunggu semua gambar (termasuk foto & tanda tangan dari Google Drive) selesai dimuat
