@@ -3502,8 +3502,10 @@ function cetakWOTerpilih() {
       '</div>';
   });
 
-  area.innerHTML = gabunganHtml;
-  area.style.display = "block";
+    area.innerHTML = gabunganHtml;
+    area.style.display = "block";
+    // ... kode tunggu gambar & window.print() ...
+  } // <-- Pastikan hanya ada 1 kurung kurawal tutup fungsi cetakWOTerpilih di sini (hapus jika ada '}' kedua di bawahnya)
 
   var imgs = area.getElementsByTagName("img");
   var totalImg = imgs.length;
