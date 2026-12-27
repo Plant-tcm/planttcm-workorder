@@ -3371,21 +3371,31 @@ function cetakWOTerpilih() {
     alert("Tidak ada data Work Order sesuai filter Bulan & Tanggal yang aktif.");
     return;
   }
-  // Atur @page menjadi Portrait setengah halaman atas, hapus kotak tanda tangan, dan tampilkan lampiran foto
+  // Atur @page A4 Portrait margin 5mm, dan bagi rata tepat 2 kartu WO mengisi 100% tinggi kertas A4 (140mm per WO)
   var stylePortrait = '<style id="stylePrintLandscape">' +
     '@media print { ' +
-      '@page { size: A4 portrait; margin: 6mm; } ' +
-      'body { -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; padding: 0; } ' +
+      '@page { size: A4 portrait; margin: 5mm; } ' +
+      'html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0 !important; padding: 0 !important; } ' +
       '#areaPrint { width: 100% !important; max-width: 100% !important; box-sizing: border-box; } ' +
-      '#areaPrint .ttd-box img { border: none !important; outline: none !important; box-shadow: none !important; max-height: 45px !important; } ' +
-      '#areaPrint .foto-box img { max-height: 75px !important; width: auto !important; object-fit: cover; } ' +
+      '.kartu-wo-a4 { ' +
+        'height: 138mm !important; ' +
+        'min-height: 138mm !important; ' +
+        'max-height: 138mm !important; ' +
+        'display: flex !important; ' +
+        'flex-direction: column !important; ' +
+        'justify-content: space-between !important; ' +
+        'overflow: hidden !important; ' +
+        'box-sizing: border-box !important; ' +
+      '} ' +
+      '#areaPrint .ttd-box img { border: none !important; outline: none !important; box-shadow: none !important; max-height: 46px !important; } ' +
+      '#areaPrint .foto-box img { max-height: 78px !important; width: auto !important; object-fit: cover; } ' +
     '}' +
   '</style>';
   var oldStyle = document.getElementById("stylePrintLandscape");
   if (oldStyle) oldStyle.remove();
   document.head.insertAdjacentHTML("beforeend", stylePortrait);
 
-  var logoUrl = "logo.jpg"; // Sesuaikan jika nama file logo Anda berbeda (misal logo.jpg)
+  var logoUrl = "https://github.io"; // Sesuaikan dengan URL logo Anda
   var area = document.getElementById("areaPrint");
   var gabunganHtml = "";
 
@@ -3394,12 +3404,12 @@ function cetakWOTerpilih() {
     var srcTTD2 = formatGambarTTD(w.ttd2, w.nama2);
 
     var ttd1Clean = srcTTD1
-      ? '<img src="' + srcTTD1 + '" style="max-height:45px; max-width:110px; border:none !important; display:block; margin:2px auto; object-fit:contain;">'
-      : '<div style="height:45px; margin:2px auto;"></div>';
+      ? '<img src="' + srcTTD1 + '" style="max-height:46px; max-width:110px; border:none !important; display:block; margin:2px auto; object-fit:contain;">'
+      : '<div style="height:46px; margin:2px auto;"></div>';
 
     var ttd2Clean = srcTTD2
-      ? '<img src="' + srcTTD2 + '" style="max-height:45px; max-width:110px; border:none !important; display:block; margin:2px auto; object-fit:contain;">'
-      : '<div style="height:45px; margin:2px auto;"></div>';
+      ? '<img src="' + srcTTD2 + '" style="max-height:46px; max-width:110px; border:none !important; display:block; margin:2px auto; object-fit:contain;">'
+      : '<div style="height:46px; margin:2px auto;"></div>';
 
     var lampiranFoto = "";
     if (w.fotoList && w.fotoList.length) {
@@ -3407,10 +3417,53 @@ function cetakWOTerpilih() {
       w.fotoList.forEach(function(f) {
         var urlGambar = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
         if (urlGambar) {
-          lampiranFoto += '<img src="' + urlGambar + '" style="max-height:75px; width:auto; object-fit:cover; border:1px solid #000;">';
+          lampiranFoto += '<img src="' + urlGambar + '" style="max-height:78px; width:auto; object-fit:cover; border:1px solid #000;">';
         }
       });
       lampiranFoto += '</div></div>';
+    } else {
+      lampiranFoto = '<div style="height:10px;"></div>';
+    }
+
+    // Kartu ke-1 di atas (margin-bottom: 6mm), Kartu ke-2 di bawah (page-break-after: always)
+    var posisiKartu = (idx < woDipilih.length - 1 && idx % 2 === 1)
+      ? "page-break-after: always; margin-bottom: 0;"
+      : (idx < woDipilih.length - 1 ? "margin-bottom: 6mm;" : "margin-bottom: 0;");
+
+    gabunganHtml +=
+      '<div class="kartu-wo-a4" style="border:2px solid #000; padding:7px 10px; font-family:Arial,sans-serif; background:#fff; color:#000; width:100%; box-sizing:border-box; page-break-inside:avoid; break-inside:avoid; ' + posisiKartu + '">' +
+        '<div>' +
+          '<div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:5px; border:none !important;">' +
+            '<img src="' + logoUrl + '" alt="Logo PJPN" style="max-height:36px; max-width:55px; object-fit:contain; display:block; border:none !important;">' +
+            '<div style="text-align:center;">' +
+              '<h3 style="margin:0; font-size:13px;">PT PRIMA JAYA PERSADA NUSANTARA</h3>' +
+              '<div style="font-size:9.5px; margin-top:1px;">WORK ORDER &nbsp;|&nbsp; Reg. No: PJPN/PLT/TCM/FR/2025/001</div>' +
+            '</div>' +
+          '</div>' +
+          '<table style="width:100%; border-collapse:collapse; margin-bottom:3px; font-size:10px;">' +
+            '<tr><td style="border:1px solid #000; padding:2.5px 5px;"><strong>No. WO:</strong> ' + w.nomorWO + '</td><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Tanggal:</strong> ' + formatTglIndo(w.tanggal) + '</td><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Shift:</strong> ' + w.shift + '</td></tr>' +
+            '<tr><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Unit:</strong> ' + w.nomorUnit + '</td><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Lokasi:</strong> ' + w.lokasi + '</td><td style="border:1px solid #000; padding:2.5px 5px;"><strong>HM:</strong> ' + w.hmUnit + '</td></tr>' +
+            '<tr><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Jam BD:</strong> ' + rapikanJamCetak(w.jamBD) + '</td><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Jam Start:</strong> ' + rapikanJamCetak(w.jamStart) + '</td><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Jam RFU:</strong> ' + rapikanJamCetak(w.jamRFU) + ' (' + w.statusUnit + ')</td></tr>' +
+          '</table>' +
+          '<table style="width:100%; border-collapse:collapse; margin-bottom:3px; font-size:10px;">' +
+            '<tr><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Component:</strong> ' + (w.component || '-') + '</td></tr>' +
+            '<tr><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Type:</strong> ' + (w.typeBreakdown || '-') + ' (' + (w.actionType || '-') + ')</td></tr>' +
+            '<tr><td style="border:1px solid #000; padding:2.5px 5px;"><strong>Man Power:</strong> ' + (w.manPower || '-') + '</td></tr>' +
+          '</table>' +
+          '<div style="border:1px solid #000; padding:3px 5px; font-size:10px; margin-bottom:3px;"><strong>Problem Unit:</strong> ' + (w.problemUnit || '-') + '</div>' +
+          '<div style="border:1px solid #000; padding:3px 5px; font-size:10px; margin-bottom:3px;"><strong>Detail Action:</strong> ' + (w.detailAction || '-') + '</div>' +
+          '<div style="border:1px solid #000; padding:3px 5px; font-size:10px; margin-bottom:3px;"><strong>Part Replacement:</strong> ' + (w.partReplacement || '-') + '</div>' +
+          '<div style="border:1px solid #000; padding:3px 5px; font-size:10px;"><strong>Plan Backlog:</strong> ' + (w.planBacklog || '-') + '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div style="display:flex; justify-content:space-around; text-align:center; font-size:10px; margin-top:3px;">' +
+            '<div class="ttd-box"><div>Dilakukan oleh,</div>' + ttd1Clean + '<div><strong>' + w.nama1 + '</strong><br>' + w.jabatan1 + '</div></div>' +
+            '<div class="ttd-box"><div>Disetujui oleh (' + w.statusApproval + '),</div>' + ttd2Clean + '<div><strong>' + (w.nama2 || '...................') + '</strong><br>' + (w.jabatan2 || 'Group Leader') + '</div></div>' +
+          '</div>' +
+          lampiranFoto +
+        '</div>' +
+      '</div>';
+  });
     }
 
     // Beri jeda halaman setelah setiap 2 WO (agar 2 WO pas dalam 1 kertas A4 Portrait)
