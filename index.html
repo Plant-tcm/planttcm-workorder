@@ -2514,18 +2514,25 @@ var isRoleAll = (roleUser !== "USER" && roleUser !== "");
 }
 var daftarFotoWOAktif = [];
 var indexFotoWOAktif = 0;
+var nomorWOFotoAktif = "WO";
 
 function lihatFotoBesar(src, elImg) {
   if (!src) return;
 
-  // Ambil daftar semua foto milik baris WO yang sama saja
   daftarFotoWOAktif = [src];
   indexFotoWOAktif = 0;
+  nomorWOFotoAktif = "WO";
 
   var imgTarget = elImg || (typeof event !== "undefined" ? event.target : null);
   if (imgTarget && imgTarget.closest) {
     var barisWO = imgTarget.closest("tr");
     if (barisWO) {
+      // Ambil Nomor WO dari baris tabel sebagai nama file download
+      var teksWO = barisWO.querySelector("td strong") ? barisWO.querySelector("td strong").innerText : "";
+      if (teksWO && teksWO.indexOf("WO") !== -1) {
+        nomorWOFotoAktif = teksWO.trim().replace(/[\/\\:*?"<>|]/g, "_");
+      }
+
       var semuaImg = Array.from(barisWO.querySelectorAll("td img"));
       if (semuaImg.length > 0) {
         daftarFotoWOAktif = semuaImg.map(function(im) { return im.src; });
@@ -2541,13 +2548,16 @@ function lihatFotoBesar(src, elImg) {
     overlay.id = "modalFotoBesarOverlay";
     overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:99999; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:16px; user-select:none;";
     overlay.innerHTML =
-      '<div style="position:relative; display:flex; align-items:center; justify-content:center; max-width:94vw; max-height:86vh;">' +
+      '<div style="position:relative; display:flex; align-items:center; justify-content:center; max-width:94vw; max-height:82vh;">' +
         '<button type="button" id="btnCloseFotoWO" title="Tutup (Esc)" style="position:absolute; top:-14px; right:-14px; background:#dc3545; color:#fff; border:2px solid #fff; border-radius:50%; width:34px; height:34px; font-weight:bold; cursor:pointer; font-size:18px; line-height:1; z-index:10;">&times;</button>' +
         '<button type="button" id="btnPrevFotoWO" title="Foto Sebelumnya (← / ↑)" style="position:fixed; left:18px; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.22); color:#fff; border:1px solid rgba(255,255,255,0.45); border-radius:50%; width:44px; height:44px; font-size:22px; font-weight:bold; cursor:pointer; z-index:10;">&#10094;</button>' +
-        '<img id="imgFotoBesarPreview" style="max-width:90vw; max-height:84vh; object-fit:contain; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.6); display:block; background:#111;">' +
+        '<img id="imgFotoBesarPreview" style="max-width:90vw; max-height:80vh; object-fit:contain; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.6); display:block; background:#111;">' +
         '<button type="button" id="btnNextFotoWO" title="Foto Berikutnya (→ / ↓)" style="position:fixed; right:18px; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.22); color:#fff; border:1px solid rgba(255,255,255,0.45); border-radius:50%; width:44px; height:44px; font-size:22px; font-weight:bold; cursor:pointer; z-index:10;">&#10095;</button>' +
       '</div>' +
-      '<div id="infoFotoBesarWO" style="color:#fff; margin-top:10px; font-size:13px; background:rgba(0,0,0,0.6); padding:4px 14px; border-radius:12px;"></div>';
+      '<div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:12px;">' +
+        '<div id="infoFotoBesarWO" style="color:#fff; font-size:13px; background:rgba(0,0,0,0.65); padding:6px 14px; border-radius:16px;"></div>' +
+        '<button type="button" id="btnDownloadFotoWO" style="background:#16a34a; color:#fff; border:none; border-radius:16px; padding:6px 16px; font-size:13px; font-weight:bold; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.4);">⬇️ Download Foto</button>' +
+      '</div>';
 
     overlay.onclick = function(e) {
       if (e.target === overlay) overlay.style.display = "none";
@@ -2564,6 +2574,10 @@ function lihatFotoBesar(src, elImg) {
     document.getElementById("btnNextFotoWO").onclick = function(e) {
       e.stopPropagation();
       geserFotoBesarWO(1);
+    };
+    document.getElementById("btnDownloadFotoWO").onclick = function(e) {
+      e.stopPropagation();
+      downloadFotoWOAktif();
     };
   }
 
@@ -2586,11 +2600,51 @@ function updateTampilanFotoBesarWO() {
   if (img) img.src = daftarFotoWOAktif[indexFotoWOAktif];
   if (info) {
     info.innerText = "Foto " + (indexFotoWOAktif + 1) + " dari " + daftarFotoWOAktif.length +
-      (daftarFotoWOAktif.length > 1 ? "  |  Panah ← → ↑ ↓ untuk geser, Esc untuk tutup" : "  |  Tekan Esc untuk tutup");
+      (daftarFotoWOAktif.length > 1 ? "  |  Panah ← → ↑ ↓ geser, Esc tutup" : "  |  Tekan Esc untuk tutup");
   }
   var showNav = daftarFotoWOAktif.length > 1 ? "block" : "none";
   if (btnPrev) btnPrev.style.display = showNav;
   if (btnNext) btnNext.style.display = showNav;
+}
+
+function downloadFotoWOAktif() {
+  var src = daftarFotoWOAktif[indexFotoWOAktif];
+  if (!src) return;
+  var namaFile = "Foto_" + (indexFotoWOAktif + 1) + "_" + nomorWOFotoAktif + ".jpg";
+
+  // Jika foto masih berbentuk data offline (base64), langsung download
+  if (src.indexOf("data:image") === 0) {
+    var a = document.createElement("a");
+    a.href = src;
+    a.download = namaFile;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return;
+  }
+
+  // Jika foto berasal dari Google Drive, arahkan ke link direct download resolusi penuh
+  var matchId = src.match(/[-\w]{25,}/);
+  if (matchId && (src.indexOf("google.com") !== -1 || src.indexOf("googleusercontent.com") !== -1)) {
+    var hostDrive = ["drive", "google", "com"].join(".");
+    var dlUrl = "https://" + hostDrive + "/uc?export=download&id=" + encodeURIComponent(matchId[0]);
+    var link = document.createElement("a");
+    link.href = dlUrl;
+    link.setAttribute("download", namaFile);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return;
+  }
+
+  // Cadangan untuk sumber URL lainnya
+  var linkUmum = document.createElement("a");
+  linkUmum.href = src;
+  linkUmum.download = namaFile;
+  linkUmum.target = "_blank";
+  document.body.appendChild(linkUmum);
+  linkUmum.click();
+  document.body.removeChild(linkUmum);
 }
 
 document.addEventListener("keydown", function(e) {
