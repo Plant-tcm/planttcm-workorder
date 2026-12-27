@@ -6942,36 +6942,47 @@ function renderTabelSvcPap() {
   }
   var list = (cacheDataServiceTCM && cacheDataServiceTCM.pap) ? cacheDataServiceTCM.pap : [];
 
-  // 1. Isi otomatis dropdown Section dari data PAP
+  // 1. Ambil Filter Severity & Filter Status lebih dulu sebelum menghitung Section
+  var sevFilter = document.getElementById("filterPapSeverity") ? document.getElementById("filterPapSeverity").value : "ALL";
+  var statusFilter = document.getElementById("filterPapStatus") ? document.getElementById("filterPapStatus").value : "Open";
+  var q = (document.getElementById("cariSvcPap") ? document.getElementById("cariSvcPap").value : "").trim().toLowerCase();
+
+  var listSesuaiStatus = list.filter(function(item) {
+    if (sevFilter !== "ALL" && String(item.severity || "").toLowerCase() !== sevFilter.toLowerCase()) return false;
+    if (statusFilter !== "ALL" && String(item.status || "Open").toLowerCase() !== statusFilter.toLowerCase()) return false;
+    return true;
+  });
+
+  // 2. Isi otomatis dropdown Section dengan hitungan yang sesuai Status & Severity aktif
   var selSec = document.getElementById("filterPapSection");
   var secFilter = selSec ? selSec.value : "ALL";
   if (selSec) {
     var hitungSec = {};
     var daftarSec = [];
+
     list.forEach(function(item) {
+      var sAll = String(item.section || "LAINNYA").trim().toUpperCase();
+      if (daftarSec.indexOf(sAll) === -1) daftarSec.push(sAll);
+    });
+
+    listSesuaiStatus.forEach(function(item) {
       var s = String(item.section || "LAINNYA").trim().toUpperCase();
-      if (daftarSec.indexOf(s) === -1) daftarSec.push(s);
       hitungSec[s] = (hitungSec[s] || 0) + 1;
     });
+
     daftarSec.sort();
-    var optSec = '<option value="ALL">-- Semua Section (' + list.length + ') --</option>';
+    var optSec = '<option value="ALL">-- Semua Section (' + listSesuaiStatus.length + ') --</option>';
     daftarSec.forEach(function(s) {
       var selectedAttr = (s === secFilter) ? " selected" : "";
-      optSec += '<option value="' + s + '"' + selectedAttr + '>' + s + ' (' + hitungSec[s] + ')</option>';
+      optSec += '<option value="' + s + '"' + selectedAttr + '>' + s + ' (' + (hitungSec[s] || 0) + ')</option>';
     });
     selSec.innerHTML = optSec;
   }
 
-  var sevFilter = document.getElementById("filterPapSeverity") ? document.getElementById("filterPapSeverity").value : "ALL";
-  var statusFilter = document.getElementById("filterPapStatus") ? document.getElementById("filterPapStatus").value : "Open";
-  var q = (document.getElementById("cariSvcPap") ? document.getElementById("cariSvcPap").value : "").trim().toLowerCase();
-
-  // 2. Filter berdasarkan Section, Severity, Status, dan Kata Kunci
-  var filtered = list.filter(function(p) {
+  // 3. Filter akhir untuk isi tabel berdasarkan Section & Kata Kunci
+  var filtered = listSesuaiStatus.filter(function(p) {
     var secItem = String(p.section || "LAINNYA").trim().toUpperCase();
     if (secFilter !== "ALL" && secItem !== secFilter) return false;
-    if (sevFilter !== "ALL" && String(p.severity || "").toLowerCase() !== sevFilter.toLowerCase()) return false;
-    if (statusFilter !== "ALL" && String(p.status || "Open").toLowerCase() !== statusFilter.toLowerCase()) return false;
     if (!q) return true;
     var gab = [p.noLab, secItem, p.kodeUnit1, p.kodeUnit2, p.modelUnit, p.komponen, p.problem, p.rekomendasi].join(" ").toLowerCase();
     return gab.indexOf(q) > -1;
