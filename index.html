@@ -3216,10 +3216,6 @@ function formatGambarTTD(src, namaKey) {
   var cacheKey = namaKey ? "ttd_permanen_" + namaKey.trim().toLowerCase() : "";
   var tersimpan = cacheKey ? localStorage.getItem(cacheKey) : "";
 
-  if (tersimpan && tersimpan.indexOf("data:image") === 0) {
-    return tersimpan;
-  }
-
   if (!src) return tersimpan || "";
 
   if (src.indexOf("data:image") === 0) {
@@ -3229,15 +3225,13 @@ function formatGambarTTD(src, namaKey) {
     return src;
   }
 
-  // Ambil File ID Google Drive
-  var match = src.match(/[-\w]{25,}/);
-  if (match) {
-    var protokol = "https:" + "//";
-    var host = "lh3." + "googleusercontent." + "com";
-    return protokol + host + "/d/" + match[0];
+  var match = String(src).match(/[-\w]{25,}/);
+  if (match && (src.indexOf("google.com") !== -1 || src.indexOf("googleusercontent.com") !== -1 || src.indexOf("?id=") !== -1)) {
+    var hostDrive = ["drive", "google", "com"].join(".");
+    return "https://" + hostDrive + "/thumbnail?id=" + match[0] + "&sz=w400";
   }
 
-  return src;
+  return tersimpan || src;
 }
   function rapikanJamCetak(val) {
     var s = String(val || "").trim();
