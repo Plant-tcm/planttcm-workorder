@@ -1482,14 +1482,18 @@ function sinkronDataDariSheet(manual) {
         if (!noWO) continue;
 
         var adaLokal = lokalWO.find(function(item) { return (item.nomorWO || item.noWO) === noWO; });
-        var ttd2Sheet = "";
-        for (var c2 = 22; c2 <= 29; c2++) {
-          var val2 = String(row[c2] || "");
+        var semuaLinkTTD = [];
+        for (var c2 = 21; c2 <= 28; c2++) {
+          var val2 = String(row[c2] || "").trim();
           if (val2.startsWith("data:image") || val2.indexOf("http") === 0) {
-            ttd2Sheet = val2;
-            break;
+            semuaLinkTTD.push(val2);
           }
         }
+        var ttd1Sheet = semuaLinkTTD[0] || "";
+        var ttd2Sheet = semuaLinkTTD[1] || "";
+        var jab2Raw = String(row[27] || "").trim();
+        var jab2Clean = (jab2Raw && jab2Raw.indexOf("http") === -1) ? jab2Raw : "Group Leader";
+
 
         updateMap[noWO] = {
           id: adaLokal ? adaLokal.id : (100000 + k),
@@ -1513,10 +1517,10 @@ function sinkronDataDariSheet(manual) {
           planBacklog: String(row[18] || ""),
           nama1: String(row[19] || ""),
           jabatan1: String(row[20] || ""),
-          ttd1: (adaLokal && adaLokal.ttd1 && adaLokal.ttd1.startsWith("data:")) ? adaLokal.ttd1 : String(row[21] || ""),
+          ttd1: (adaLokal && adaLokal.ttd1 && adaLokal.ttd1.startsWith("data:")) ? adaLokal.ttd1 : ttd1Sheet,
           statusApproval: String(row[25] || "PENDING").trim().toUpperCase(),
           nama2: String(row[26] || ""),
-          jabatan2: String(row[27] || ""),
+          jabatan2: jab2Clean,
           ttd2: (adaLokal && adaLokal.ttd2 && adaLokal.ttd2.startsWith("data:")) ? adaLokal.ttd2 : ttd2Sheet,
           sudahSyncGS: true,
           fotoList: (function() {
