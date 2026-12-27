@@ -2477,7 +2477,7 @@ function formatLinkDrive(rawUrl) {
         var rawUrl = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
         var urlGambar = formatLinkDrive(rawUrl);
         if (!urlGambar) return;
-        fotoHtml += '<img src="' + urlGambar + '" referrerpolicy="no-referrer" loading="lazy" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px;">';
+fotoHtml += '<img src="' + urlGambar + '" crossorigin="anonymous" onload="cekDanSembunyikanJikaTTD(this)" referrerpolicy="no-referrer" loading="lazy" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px;">';
       });
       fotoHtml += '</div>';
     }
@@ -3013,6 +3013,30 @@ function ambilFotoMurniWO(w) {
     return true;
   });
 }
+function cekDanSembunyikanJikaTTD(imgEl) {
+  try {
+    var c = document.createElement("canvas");
+    c.width = 40;
+    c.height = 40;
+    var ctx = c.getContext("2d");
+    ctx.drawImage(imgEl, 0, 0, 40, 40);
+    var data = ctx.getImageData(0, 0, 40, 40).data;
+
+    var pixelPutih = 0;
+    var totalPixel = 40 * 40;
+    for (var i = 0; i < data.length; i += 4) {
+      // Hitung piksel latar putih bersih khas kanvas tanda tangan (R>242, G>242, B>242) atau transparan
+      if (data[i + 3] < 30 || (data[i] > 242 && data[i + 1] > 242 && data[i + 2] > 242)) {
+        pixelPutih++;
+      }
+    }
+    // Jika lebih dari 78% area gambar adalah putih polos khas kanvas TTD, otomatis sembunyikan
+    if ((pixelPutih / totalPixel) > 0.78) {
+      imgEl.style.display = "none";
+      imgEl.setAttribute("data-is-ttd", "1");
+    }
+  } catch (e) {}
+}
 
 function renderTabelHistory() {
   if (typeof halamanHistoryAktif === "undefined" || isNaN(halamanHistoryAktif)) window.halamanHistoryAktif = 1;
@@ -3117,7 +3141,7 @@ function renderTabelHistory() {
       if (fotoUnik.length) {
         fotoHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">';
         fotoUnik.forEach(function(urlGambar) {
-          fotoHtml += '<img src="' + urlGambar + '" referrerpolicy="no-referrer" loading="lazy" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px; height:48px; object-fit:cover; border-radius:4px; border:1px solid #ccc; cursor:pointer;">';
+fotoHtml += '<img src="' + urlGambar + '" crossorigin="anonymous" onload="cekDanSembunyikanJikaTTD(this)" referrerpolicy="no-referrer" loading="lazy" onclick="lihatFotoBesar(this.src)" title="Klik untuk perbesar" style="width:48px;">';
         });
         fotoHtml += '</div>';
       }
@@ -3263,7 +3287,7 @@ function cetakWO(id) {
     fotosMurni.forEach(function(f) {
       var srcFoto = f.url || f.dataUrl || (typeof f === "string" ? f : "");
       if (srcFoto) {
-        lampiranFoto += '<img src="' + srcFoto + '" style="max-height:75px; width:auto; object-fit:cover; border:1px solid #000;">';
+lampiranFoto += '<img src="' + srcFoto + '" crossorigin="anonymous" onload="cekDanSembunyikanJikaTTD(this)" style="max-height:75px; width:auto; object-fit:cover; border:1px solid #000;">';
       }
     });
     lampiranFoto += '</div></div>';
@@ -3453,7 +3477,8 @@ function cetakWOTerpilih() {
       fotoMurni.forEach(function(f) {
         var urlGambar = (typeof f === "string") ? f : (f.dataUrl || f.url || "");
         if (urlGambar) {
-          lampiranFoto += '<img src="' + urlGambar + '" style="height:' + tinggiFoto + ' !important; max-height:' + tinggiFoto + ' !important; width:auto !important; object-fit:cover; border:1px solid #000;">';
+lampiranFoto += '<img src="' + urlGambar + '" crossorigin="anonymous" onload="cekDanSembunyikanJikaTTD(this)" style="height:' + tinggiFoto + ' !important; max-height:' + tinggiFoto + ' !important; width:auto !important; object-fit:cover; border:1px solid #000;">';
+
         }
       });
       lampiranFoto += '</div></div>';
