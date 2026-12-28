@@ -134,6 +134,75 @@
   font-size: 11px;
   margin-right: 3px;
 }
+/* =========================================================
+   PERBAIKAN RESPONSIF TAMPILAN HP (LAYAR <= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    padding: 6px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 1. Pastikan kotak utama (.box) & navigasi atas penuh 100% lebar HP */
+  .box,
+  #navAtas,
+  #pageReport.box,
+  #pageApproval.box,
+  #pageHistory.box,
+  #pageServiceTCM.box,
+  #pagePrfA2B.box,
+  #pageCekBL.box {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 8px 0 !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. Izinkan bar filter Historical A2B & Transport turun baris di HP */
+  #panelSvcHist > div:first-child,
+  #boxSvcHistTrans > div:first-child,
+  #panelSvcDpps > div:first-child,
+  #boxSvcDppsTrans > div:first-child {
+    flex-wrap: wrap !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  /* 3. Buat kolom pencarian, dropdown tanggal/bulan/tahun, dan tombol melebar penuh di HP */
+  #panelSvcHist > div:first-child input,
+  #panelSvcHist > div:first-child select,
+  #panelSvcHist > div:first-child button,
+  #boxSvcHistTrans > div:first-child input,
+  #boxSvcHistTrans > div:first-child select,
+  #boxSvcHistTrans > div:first-child button,
+  #panelSvcDpps > div:first-child > div,
+  #panelSvcDpps > div:first-child input,
+  #panelSvcDpps > div:first-child select,
+  #panelSvcDpps > div:first-child button {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 4. Kunci lebar pembungkus tabel agar hanya tabelnya yang bisa di-scroll ke samping */
+  .table-wrap,
+  #boxSvcPlanTrans > div:nth-child(2),
+  #boxSvcHistTrans > div:nth-child(2),
+  #areaPrintDppsTrans,
+  #boxSvcPap > div:nth-child(2) {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    display: block !important;
+    box-sizing: border-box !important;
+  }
+}
   </style>
 </head>
 <body>
