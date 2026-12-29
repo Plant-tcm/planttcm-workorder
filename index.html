@@ -7662,16 +7662,25 @@ function hitungJamDowntimeWO(jamBD, jamRFU) {
   if (diffMenit < 0) diffMenit += 24 * 60;
   return diffMenit / 60;
 }
+var sectionAktifDashboard = "ALL";
+
+function pilihSectionDashboard(sec) {
+  sectionAktifDashboard = sec;
+  renderDashboardKPI();
+}
 
 function renderDashboardKPI() {
   var bln = document.getElementById("dashBulan").value;
   var thn = document.getElementById("dashTahun").value;
   var periode = document.getElementById("dashPeriode").value;
-  var secFilter = document.getElementById("dashSection").value;
+  var secFilter = sectionAktifDashboard || "ALL";
 
   var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
   var unitMap = {};
   var compMap = {};
+
+  var hitungSec = { ALL: 0, WHEEL: 0, TRACK: 0, SUPPORT: 0, TRANSPORT: 0 };
+  var daftarSec = ["ALL", "WHEEL", "TRACK", "SUPPORT", "TRANSPORT"];
 
   semuaWO.forEach(function(w) {
     if (String(w.statusApproval || "").toUpperCase() === "REJECTED") return;
@@ -7680,6 +7689,11 @@ function renderDashboardKPI() {
 
     var unit = String(w.nomorUnit || "Unknown").trim().toUpperCase();
     var sec = (typeof getSectionDariUnit === "function") ? getSectionDariUnit(unit) : "OTHER";
+
+    if (daftarSec.indexOf(sec) === -1) daftarSec.push(sec);
+    hitungSec.ALL += 1;
+    hitungSec[sec] = (hitungSec[sec] || 0) + 1;
+
     if (secFilter !== "ALL" && sec !== secFilter) return;
 
     var comp = String(w.component || "Lainnya").trim();
@@ -7693,6 +7707,19 @@ function renderDashboardKPI() {
     compMap[comp].jam += durasi;
     compMap[comp].freq += 1;
   });
+
+  // Render Tombol Pil Filter Section di Atas
+  var tabBox = document.getElementById("tabSectionDashboard");
+  if (tabBox) {
+    tabBox.innerHTML = daftarSec.map(function(sec) {
+      var aktif = (secFilter === sec);
+      var label = (sec === "ALL") ? "SEMUA SECTION" : sec;
+      var styleBtn = aktif
+        ? "background:#001f5b; color:#fff; border:1px solid #001f5b;"
+        : "background:#fff; color:#334155; border:1px solid #cbd5e1;";
+      return '<button type="button" onclick="pilihSectionDashboard(\'' + sec + '\')" style="' + styleBtn + ' padding:7px 14px; border-radius:20px; font-size:12px; font-weight:bold; cursor:pointer;">' + label + ' (' + (hitungSec[sec] || 0) + ')</button>';
+    }).join("");
+  }
 
   // 1. Render Downtime Per Unit
   var tbodyUnit = document.getElementById("tbodyDashUnit");
@@ -7719,7 +7746,7 @@ function renderDashboardKPI() {
     '</tr>';
   }).join("") : '<tr><td colspan="4" style="text-align:center; padding:14px; color:#64748b;">Tidak ada data component pada periode ini.</td></tr>';
 
-  // 4. Render PS Compliance Per Section (dari Historical A2B & Transport)
+  // 4. Render PS Compliance Per Section
   var cacheSvc = {};
   try { cacheSvc = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || "{}"); } catch (e) {}
   var histA2B = Array.isArray(cacheSvc.historical) ? cacheSvc.historical : [];
@@ -7727,7 +7754,6 @@ function renderDashboardKPI() {
 
   var psMap = {};
 
-  // Data Historical A2B: r[1]=Section, r[12]=Status PS, r[14]=Tanggal_Service, r[17]=PS_Complience
   histA2B.forEach(function(r) {
     if (String(r[12] || "").trim().toLowerCase() !== "close") return;
     var dt = parseTanggalFlexible(r[14] || r[2]);
@@ -7744,7 +7770,6 @@ function renderDashboardKPI() {
     else psMap[sec].notComply += 1;
   });
 
-  // Data Historical Transport: r[7]=DATE2, r[10]=Status, r[11]=Accuracy
   histTrans.forEach(function(r) {
     if (String(r[10] || "").trim().toLowerCase() !== "close") return;
     var dt = parseTanggalFlexible(r[7] || r[0]);
