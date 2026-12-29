@@ -8479,37 +8479,29 @@ async function exportDashboardKPIExcel() {
   var selPer = document.getElementById("dashPeriode");
   var namaPer = selPer ? selPer.options[selPer.selectedIndex].text : "Monthly";
   var secAktif = (typeof sectionAktifDashboard !== "undefined" && sectionAktifDashboard) ? sectionAktifDashboard : "ALL";
-
   var btnExp = document.querySelector('button[onclick="exportDashboardKPIExcel()"]');
   var teksAsli = btnExp ? btnExp.innerHTML : "📥 Export Excel (5 Sheet)";
   if (btnExp) { btnExp.disabled = true; btnExp.innerHTML = "⏳ Membuat Excel..."; }
-
   try {
     var svgList = document.querySelectorAll("#chartDashComp svg");
     var imgHrs = svgList[0] ? await svgToPngBytesKPI(svgList[0]) : null;
     var imgFrq = svgList[1] ? await svgToPngBytesKPI(svgList[1]) : null;
-
-    var rowsPS       = ambilBarisTabelKPI(document.querySelector("#cardKPIPS table"), "PS");
-    var rowsUnit     = ambilBarisTabelKPI(document.querySelector("#cardKPIUnit table"), "UNIT");
-    var rowsComp     = ambilBarisTabelKPI(document.querySelector("#cardKPIComp table"), "");
-    var rowsMatrix   = ambilBarisTabelKPI(document.getElementById("tabelParetoMatrix"), "");
-    var rowsTimeline = ambilBarisTabelKPI(document.getElementById("tabelTimelineUnit"), "");
-
-    var files = siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimeline, imgHrs, imgFrq);
-    var xlsxBlob = kemasFilesKeXlsxBlob(files);
-
-    var namaFile = ("Dashboard_KPI_Plant_" + secAktif + "_" + namaBln + "_" + thn + "_" + namaPer)
-      .replace(/\s+/g, "_")
-      .replace(/[\/\\:*?"<>|]/g, "-") + ".xlsx";
-
-    var url = URL.createObjectURL(xlsxBlob);
+    var rPS = ambilBarisTabelKPI(document.querySelector("#cardKPIPS table"), "PS");
+    var rUnit = ambilBarisTabelKPI(document.querySelector("#cardKPIUnit table"), "UNIT");
+    var rComp = ambilBarisTabelKPI(document.querySelector("#cardKPIComp table"), "");
+    var rMat = ambilBarisTabelKPI(document.getElementById("tabelParetoMatrix"), "");
+    var rTime = ambilBarisTabelKPI(document.getElementById("tabelTimelineUnit"), "");
+    var files = siapkanPaketXmlXlsx(rPS, rUnit, rComp, rMat, rTime, imgHrs, imgFrq);
+    var blob = kemasFilesKeXlsxBlob(files);
+    var namaFile = ("Dashboard_KPI_" + secAktif + "_" + namaBln + "_" + thn + "_" + namaPer).replace(/\s+/g, "_").replace(/[\/\\:*?"<>|]/g, "-") + ".xlsx";
+    var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
-    a.href = url;
-    a.download = namaFile;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
+    a.href = url; a.download = namaFile; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } finally {
+    if (btnExp) { btnExp.disabled = false; btnExp.innerHTML = teksAsli; }
+  }
+}
 </script>
 </body>
 </html>
