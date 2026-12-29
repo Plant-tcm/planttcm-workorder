@@ -7807,34 +7807,8 @@ function renderDashboardKPI() {
   var sortedComps = Object.entries(compMap).sort(function(a, b) { return b[1].jam - a[1].jam; });
 
   if (chartComp) {
-    var topComps = sortedComps.slice(0, 10);
-    if (!topComps.length) {
-      chartComp.innerHTML = '<div style="text-align:center; color:#64748b; font-size:12px; padding:10px;">Tidak ada data grafik component.</div>';
-    } else {
-      var maxJamComp = Math.max.apply(null, topComps.map(function(c) { return c[1].jam; })) || 1;
-      var maxFreqComp = Math.max.apply(null, topComps.map(function(c) { return c[1].freq; })) || 1;
-      chartComp.innerHTML =
-        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:11px;">' +
-          '<span style="font-weight:bold; color:#001f5b;">📊 Top 10 Component (Downtime & Frequensi)</span>' +
-          '<span><span style="display:inline-block; width:9px; height:9px; background:#dc2626; border-radius:2px;"></span> Jam BD &nbsp; <span style="display:inline-block; width:9px; height:9px; background:#0284c7; border-radius:2px;"></span> Freq</span>' +
-        '</div>' +
-        topComps.map(function(c) {
-          var pctJam = Math.max(2, (c[1].jam / maxJamComp) * 100).toFixed(1);
-          var pctFreq = Math.max(2, (c[1].freq / maxFreqComp) * 100).toFixed(1);
-          return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:7px; font-size:11px;">' +
-            '<div style="width:115px; font-weight:bold; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="' + c[0] + '">' + c[0] + '</div>' +
-            '<div style="flex:1; display:flex; flex-direction:column; gap:2px;">' +
-              '<div style="background:#fee2e2; border-radius:3px; height:7px; overflow:hidden;"><div style="width:' + pctJam + '%; background:#dc2626; height:100%;"></div></div>' +
-              '<div style="background:#e0f2fe; border-radius:3px; height:7px; overflow:hidden;"><div style="width:' + pctFreq + '%; background:#0284c7; height:100%;"></div></div>' +
-            '</div>' +
-            '<div style="width:92px; text-align:right; font-size:10.5px; line-height:1.2; white-space:nowrap;">' +
-              '<span style="color:#dc2626; font-weight:bold;">' + c[1].jam.toFixed(1) + 'j</span> | <span style="color:#0284c7; font-weight:bold;">' + c[1].freq + 'x</span>' +
-            '</div>' +
-          '</div>';
-        }).join("");
-    }
+    renderParetoComponentCharts(chartComp, compMap);
   }
-
   tbodyComp.innerHTML = sortedComps.length ? sortedComps.map(function(entry, idx) {
     return '<tr>' +
       '<td style="text-align:center;">' + (idx + 1) + '</td>' +
@@ -8072,6 +8046,111 @@ function renderTimelineUnitDashboard(semuaWO, targetBulan, targetTahun, secFilte
     rowHTML += '</tr>';
     return rowHTML;
   }).join("");
+}
+function renderParetoComponentCharts(container, compMap) {
+  var entries = Object.entries(compMap);
+  if (!entries.length) {
+    container.innerHTML = '<div style="text-align:center; color:#64748b; font-size:12px; padding:10px;">Tidak ada data grafik Pareto component.</div>';
+    return;
+  }
+
+  // Urutkan berdasarkan Jam BD (Hrs) dan Frekuensi (Frq)
+  var byHrs = entries.slice().sort(function(a, b) { return b[1].jam - a[1].jam; });
+  var byFrq = entries.slice().sort(function(a, b) { return b[1].freq - a[1].freq; });
+
+  function buatSVGChart(judul, dataList, fieldKey, barColor, unitSuffix) {
+    var totalAll = dataList.reduce(function(sum, item) { return sum + item[1][fieldKey]; }, 0) || 1;
+    var maxVal = Math.max.apply(null, dataList.map(function(item) { return item[1][fieldKey]; })) || 1;
+    // Bulatkan skala atas sumbu Y agar rapi
+    var yMax = Math.ceil(maxVal * 1.15) || 10;
+
+    var barSlot = 54;
+    var padLeft = 42;
+    var padRight = 42;
+    var padTop = 36;
+    var padBottom = 105;
+    var plotH = 165;
+    var plotW = Math.max(420, dataList.length * barSlot);
+    var svgW = padLeft + plotW + padRight;
+    var svgH = padTop + plotH + padBottom;
+
+    var svg = '<div style="background:#1e293b; border-radius:8px; padding:10px; margin-bottom:10px; overflow-x:auto;">' +
+      '<svg width="' + svgW + '" height="' + svgH + '" viewBox="0 0 ' + svgW + ' ' + svgH + '" style="display:block; font-family:sans-serif;">';
+
+    // Judul Grafik
+    svg += '<text x="' + (svgW / 2) + '" y="20" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">' + judul + '</text>';
+
+    // Garis Grid Horizontal & Sumbu Y Kiri (Nilai) + Kanan (0% - 100%)
+    for (var g = 0; g <= 5; g++) {
+      var ratio = g / 5;
+      var yPos = padTop + plotH - (ratio * plotH);
+      var leftLabel = Math.round(ratio * yMax);
+      var rightLabel = Math.round(ratio * 100) + '%';
+
+      svg += '<line x1="' + padLeft + '" y1="' + yPos + '" x2="' + (padLeft + plotW) + '" y2="' + yPos + '" stroke="#334155" stroke-width="1"/>';
+      svg += '<text x="' + (padLeft - 6) + '" y="' + (yPos + 3) + '" text-anchor="end" fill="#94a3b8" font-size="9.5">' + leftLabel + '</text>';
+      svg += '<text x="' + (padLeft + plotW + 6) + '" y="' + (yPos + 3) + '" text-anchor="start" fill="#94a3b8" font-size="9.5">' + rightLabel + '</text>';
+    }
+
+    var kumulatif = 0;
+    var linePoints = [];
+    var pctLabels = [];
+
+    dataList.forEach(function(item, idx) {
+      var nama = item[0];
+      var val = item[1][fieldKey];
+      kumulatif += val;
+      var cumPct = Math.min(100, (kumulatif / totalAll) * 100);
+
+      var slotW = plotW / dataList.length;
+      var centerX = padLeft + idx * slotW + (slotW / 2);
+      var barW = Math.min(24, slotW * 0.52);
+      var barH = (val / yMax) * plotH;
+      var barX = centerX - (barW / 2);
+      var barY = padTop + plotH - barH;
+
+      // Batang Vertikal
+      svg += '<rect x="' + barX.toFixed(1) + '" y="' + barY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(1, barH).toFixed(1) + '" fill="' + barColor + '" rx="2"/>';
+
+      // Angka Nilai di Atas Batang
+      var valText = (fieldKey === "jam") ? Math.round(val) : val;
+      svg += '<text x="' + centerX.toFixed(1) + '" y="' + (barY - 5).toFixed(1) + '" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="bold">' + valText + '</text>';
+
+      // Titik Kurva Pareto Kumulatif
+      var lineY = padTop + plotH - ((cumPct / 100) * plotH);
+      linePoints.push(centerX.toFixed(1) + ',' + lineY.toFixed(1));
+      pctLabels.push({ x: centerX, y: lineY, pct: Math.round(cumPct) + '%' });
+
+      // Label Nama Component Miring 45 Derajat di Bawah
+      var labelShort = nama.length > 22 ? nama.slice(0, 20) + '..' : nama;
+      var lblX = centerX;
+      var lblY = padTop + plotH + 10;
+      svg += '<text x="' + lblX.toFixed(1) + '" y="' + lblY + '" text-anchor="end" fill="#cbd5e1" font-size="9" transform="rotate(-42 ' + lblX.toFixed(1) + ' ' + lblY + ')">' + labelShort + '</text>';
+    });
+
+    // Garis Merah Pareto Kumulatif
+    svg += '<polyline fill="none" stroke="#ef4444" stroke-width="2.5" points="' + linePoints.join(' ') + '"/>';
+
+    // Titik & Persentase Kumulatif di Atas Garis Merah
+    pctLabels.forEach(function(pt) {
+      svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="3" fill="#ef4444"/>';
+      svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y - 7).toFixed(1) + '" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="bold">' + pt.pct + '</text>';
+    });
+
+    // Legenda Bawah
+    var legY = svgH - 8;
+    svg += '<rect x="' + (svgW / 2 - 75) + '" y="' + (legY - 8) + '" width="12" height="8" fill="' + barColor + '" rx="1"/>';
+    svg += '<text x="' + (svgW / 2 - 59) + '" y="' + legY + '" fill="#cbd5e1" font-size="10">TOTAL (' + unitSuffix + ')</text>';
+    svg += '<line x1="' + (svgW / 2 + 15) + '" y1="' + (legY - 4) + '" x2="' + (svgW / 2 + 30) + '" y2="' + (legY - 4) + '" stroke="#ef4444" stroke-width="2.5"/>';
+    svg += '<text x="' + (svgW / 2 + 34) + '" y="' + legY + '" fill="#cbd5e1" font-size="10">Pareto %</text>';
+
+    svg += '</svg></div>';
+    return svg;
+  }
+
+  container.innerHTML =
+    buatSVGChart("Pareto Component (Hrs)", byHrs, "jam", "#3b82f6", "Jam") +
+    buatSVGChart("Pareto Component (Frq)", byFrq, "freq", "#10b981", "Kali");
 }
 
 </script>
