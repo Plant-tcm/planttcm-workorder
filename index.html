@@ -8361,13 +8361,14 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
     return s;
   };
 
-  var hXml = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + '>';
-  var nsMain = "http://openxmlformats.org";
-  var nsRel  = "http://openxmlformats.org";
-  var nsPkg  = "http://openxmlformats.org";
-  var nsTyp  = "http://openxmlformats.org";
-  var nsDrw  = "http://openxmlformats.org";
-  var nsA    = "http://openxmlformats.org";
+  var hXml   = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + '>';
+  var host   = "schemas.openxmlformats.org";
+  var nsMain = "http://" + host + "/spreadsheetml/2006/main";
+  var nsRel  = "http://" + host + "/officeDocument/2006/relationships";
+  var nsPkg  = "http://" + host + "/package/2006/relationships";
+  var nsTyp  = "http://" + host + "/package/2006/content-types";
+  var nsDrw  = "http://" + host + "/drawingml/2006/spreadsheetDrawing";
+  var nsA    = "http://" + host + "/drawingml/2006/main";
 
   function buatSheet(rows, hasDraw) {
     var out = [hXml, '<worksheet xmlns="', nsMain, '" xmlns:r="', nsRel, '"><sheetData>'];
