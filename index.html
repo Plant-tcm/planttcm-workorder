@@ -1193,85 +1193,22 @@
      ========================================================================= -->
 <div id="pageDashboardKPI" class="box" style="display:none; max-width:98%; margin:20px auto; padding:24px;">
   <style>
-    .grid-kpi-2kolom {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      align-items: start;
-    }
-    @media (max-width: 768px) {
-      .grid-kpi-2kolom {
-        grid-template-columns: 1fr !important;
-      }
-    }
-  </style>
-
-  <div style="text-align:center; margin-bottom:16px;">
-    <h2 style="margin:0 0 4px 0; color:#001f5b;">📊 DASHBOARD KPI PLANT (OFFLINE)</h2>
-    <div class="sub" style="color:#64748b; font-size:13px;">Analisis Downtime Unit, Component & PS Compliance per Section</div>
-  </div>
-
-  <!-- Baris Tombol Filter Section di Atas -->
-  <div id="tabSectionDashboard" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
-
-  <!-- Filter Bulan, Tahun & Periode Mingguan -->
-  <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
-    <div style="flex:1; min-width:140px;">
-      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Bulan:</label>
-      <select id="dashBulan" onchange="renderDashboardKPI()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
-        <option value="0">Januari</option>
-        <option value="1">Februari</option>
-        <option value="2">Maret</option>
-        <option value="3">April</option>
-        <option value="4">Mei</option>
-        <option value="5">Juni</option>
-        <option value="6">Juli</option>
-        <option value="7">Agustus</option>
-        <option value="8">September</option>
-        <option value="9">Oktober</option>
-        <option value="10">November</option>
-        <option value="11">Desember</option>
-      </select>
-    </div>
-
-    <div style="flex:1; min-width:110px;">
-      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Tahun:</label>
-      <select id="dashTahun" onchange="renderDashboardKPI()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
-        <option value="2025">2025</option>
-        <option value="2026" selected>2026</option>
-        <option value="2027">2027</option>
-      </select>
-    </div>
-
-    <div style="flex:1.5; min-width:200px;">
-      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Periode Waktu:</label>
-      <select id="dashPeriode" onchange="renderDashboardKPI()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
-        <option value="ALL">Monthly</option>
-        <option value="W1">Week 1</option>
-        <option value="W2">Week 2</option>
-        <option value="W3">Week 3</option>
-        <option value="W4">Week 4</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- GRID 2 KOLOM DI LAPTOP (KIRI-KANAN), 1 KOLOM DI HP (ATAS-BAWAH) -->
-  <div class="grid-kpi-2kolom">
+  <!-- BARIS 1: KIRI = DOWNTIME UNIT, KANAN = PS COMPLIANCE -->
+  <div class="grid-kpi-2kolom" style="margin-bottom:20px;">
     
     <!-- KOLOM KIRI: 1. Downtime Per Unit -->
-    <div style="min-width:0;">
+    <div style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
       <div class="sec" style="margin-top:0; border-left-color:#0d6efd;">1. Downtime Per Unit (Jam)</div>
-      <!-- Diagram 1 -->
-      <div id="chartDashUnit" style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; margin-top:8px;"></div>
-      <div class="table-wrap" style="max-height:320px;">
+      <div id="chartDashUnit" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; margin:8px 0;"></div>
+      <div class="table-wrap" style="max-height:290px;">
         <table>
           <thead>
             <tr>
-              <th style="width:45px; text-align:center;">No</th>
+              <th style="width:40px; text-align:center;">No</th>
               <th>Nomor Unit</th>
               <th>Section</th>
-              <th style="text-align:right;">Total Downtime (Jam)</th>
-              <th style="text-align:center;">Frekuensi BD</th>
+              <th style="text-align:right;">Total BD (Jam)</th>
+              <th style="text-align:center;">Freq</th>
             </tr>
           </thead>
           <tbody id="tbodyDashUnit"></tbody>
@@ -1279,40 +1216,19 @@
       </div>
     </div>
 
-    <!-- KOLOM KANAN: 2 & 3. Downtime & Frequensi Per Component -->
-    <div style="min-width:0;">
-      <div class="sec" style="margin-top:0; border-left-color:#dc2626;">2 & 3. Downtime & Frequensi Per Component</div>
-      <!-- Diagram 2 & 3 -->
-      <div id="chartDashComp" style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; margin-top:8px;"></div>
-      <div class="table-wrap" style="max-height:320px;">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:45px; text-align:center;">No</th>
-              <th>Component</th>
-              <th style="text-align:right;">Total Downtime (Jam)</th>
-              <th style="text-align:center;">Frequensi (Kali)</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyDashComp"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- BARIS BERIKUTNYA: 4. PS Compliance Per Section -->
-    <div style="min-width:0;">
+    <!-- KOLOM KANAN: 4. PS Compliance Per Section -->
+    <div style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
       <div class="sec" style="margin-top:0; border-left-color:#198754;">4. PS Compliance Per Section</div>
-      <!-- Diagram 4 -->
-      <div id="chartDashPS" style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; margin-top:8px;"></div>
-      <div class="table-wrap" style="max-height:300px;">
+      <div id="chartDashPS" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; margin:8px 0;"></div>
+      <div class="table-wrap" style="max-height:290px;">
         <table>
           <thead>
             <tr>
               <th>Section</th>
-              <th style="text-align:center;">Total PS Selesai</th>
-              <th style="text-align:center;">Comply (Tepat Waktu)</th>
+              <th style="text-align:center;">Total PS</th>
+              <th style="text-align:center;">Comply</th>
               <th style="text-align:center;">Not Comply</th>
-              <th style="text-align:center;">PS Compliance (%)</th>
+              <th style="text-align:center;">Compliance (%)</th>
             </tr>
           </thead>
           <tbody id="tbodyDashPS"></tbody>
@@ -1320,6 +1236,26 @@
       </div>
     </div>
 
+  </div>
+
+  <!-- BARIS 2 (LEBAR PENUH): 2 & 3. DOWNTIME & FREQUENSI PER COMPONENT -->
+  <div style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:20px;">
+    <div class="sec" style="margin-top:0; border-left-color:#dc2626;">2 & 3. Downtime & Frequensi Per Component</div>
+    <!-- 2 Grafik Pareto (Hrs & Frq) Berdampingan Kiri-Kanan -->
+    <div id="chartDashComp" class="grid-kpi-2kolom" style="margin:8px 0;"></div>
+    <div class="table-wrap" style="max-height:300px;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45px; text-align:center;">No</th>
+            <th>Component</th>
+            <th style="text-align:right;">Total Downtime (Jam)</th>
+            <th style="text-align:center;">Frequensi (Kali)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyDashComp"></tbody>
+      </table>
+    </div>
   </div>
   <!-- 5. PARETO MATRIX: UNIT (KE BAWAH) VS COMPONENT (KE KANAN) -->
   <div style="margin-top:20px; min-width:0;">
@@ -8054,33 +7990,29 @@ function renderParetoComponentCharts(container, compMap) {
     return;
   }
 
-  // Urutkan berdasarkan Jam BD (Hrs) dan Frekuensi (Frq)
   var byHrs = entries.slice().sort(function(a, b) { return b[1].jam - a[1].jam; });
   var byFrq = entries.slice().sort(function(a, b) { return b[1].freq - a[1].freq; });
 
   function buatSVGChart(judul, dataList, fieldKey, barColor, unitSuffix) {
     var totalAll = dataList.reduce(function(sum, item) { return sum + item[1][fieldKey]; }, 0) || 1;
     var maxVal = Math.max.apply(null, dataList.map(function(item) { return item[1][fieldKey]; })) || 1;
-    // Bulatkan skala atas sumbu Y agar rapi
     var yMax = Math.ceil(maxVal * 1.15) || 10;
 
-    var barSlot = 54;
-    var padLeft = 42;
-    var padRight = 42;
-    var padTop = 36;
-    var padBottom = 105;
-    var plotH = 165;
-    var plotW = Math.max(420, dataList.length * barSlot);
+    var barSlot = 48;
+    var padLeft = 38;
+    var padRight = 38;
+    var padTop = 34;
+    var padBottom = 98;
+    var plotH = 155;
+    var plotW = Math.max(460, dataList.length * barSlot);
     var svgW = padLeft + plotW + padRight;
     var svgH = padTop + plotH + padBottom;
 
-    var svg = '<div style="background:#1e293b; border-radius:8px; padding:10px; margin-bottom:10px; overflow-x:auto;">' +
-      '<svg width="' + svgW + '" height="' + svgH + '" viewBox="0 0 ' + svgW + ' ' + svgH + '" style="display:block; font-family:sans-serif;">';
+    var svg = '<div style="min-width:0; background:#1e293b; border-radius:8px; padding:10px; overflow-x:auto;">' +
+      '<svg width="100%" height="' + svgH + '" viewBox="0 0 ' + svgW + ' ' + svgH + '" preserveAspectRatio="none" style="display:block; min-width:' + svgW + 'px; font-family:sans-serif;">';
 
-    // Judul Grafik
-    svg += '<text x="' + (svgW / 2) + '" y="20" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">' + judul + '</text>';
+    svg += '<text x="' + (svgW / 2) + '" y="19" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">' + judul + '</text>';
 
-    // Garis Grid Horizontal & Sumbu Y Kiri (Nilai) + Kanan (0% - 100%)
     for (var g = 0; g <= 5; g++) {
       var ratio = g / 5;
       var yPos = padTop + plotH - (ratio * plotH);
@@ -8088,8 +8020,8 @@ function renderParetoComponentCharts(container, compMap) {
       var rightLabel = Math.round(ratio * 100) + '%';
 
       svg += '<line x1="' + padLeft + '" y1="' + yPos + '" x2="' + (padLeft + plotW) + '" y2="' + yPos + '" stroke="#334155" stroke-width="1"/>';
-      svg += '<text x="' + (padLeft - 6) + '" y="' + (yPos + 3) + '" text-anchor="end" fill="#94a3b8" font-size="9.5">' + leftLabel + '</text>';
-      svg += '<text x="' + (padLeft + plotW + 6) + '" y="' + (yPos + 3) + '" text-anchor="start" fill="#94a3b8" font-size="9.5">' + rightLabel + '</text>';
+      svg += '<text x="' + (padLeft - 5) + '" y="' + (yPos + 3) + '" text-anchor="end" fill="#94a3b8" font-size="9.5">' + leftLabel + '</text>';
+      svg += '<text x="' + (padLeft + plotW + 5) + '" y="' + (yPos + 3) + '" text-anchor="start" fill="#94a3b8" font-size="9.5">' + rightLabel + '</text>';
     }
 
     var kumulatif = 0;
@@ -8104,40 +8036,33 @@ function renderParetoComponentCharts(container, compMap) {
 
       var slotW = plotW / dataList.length;
       var centerX = padLeft + idx * slotW + (slotW / 2);
-      var barW = Math.min(24, slotW * 0.52);
+      var barW = Math.min(22, slotW * 0.52);
       var barH = (val / yMax) * plotH;
       var barX = centerX - (barW / 2);
       var barY = padTop + plotH - barH;
 
-      // Batang Vertikal
       svg += '<rect x="' + barX.toFixed(1) + '" y="' + barY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(1, barH).toFixed(1) + '" fill="' + barColor + '" rx="2"/>';
 
-      // Angka Nilai di Atas Batang
       var valText = (fieldKey === "jam") ? Math.round(val) : val;
       svg += '<text x="' + centerX.toFixed(1) + '" y="' + (barY - 5).toFixed(1) + '" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="bold">' + valText + '</text>';
 
-      // Titik Kurva Pareto Kumulatif
       var lineY = padTop + plotH - ((cumPct / 100) * plotH);
       linePoints.push(centerX.toFixed(1) + ',' + lineY.toFixed(1));
       pctLabels.push({ x: centerX, y: lineY, pct: Math.round(cumPct) + '%' });
 
-      // Label Nama Component Miring 45 Derajat di Bawah
-      var labelShort = nama.length > 22 ? nama.slice(0, 20) + '..' : nama;
+      var labelShort = nama.length > 20 ? nama.slice(0, 18) + '..' : nama;
       var lblX = centerX;
       var lblY = padTop + plotH + 10;
-      svg += '<text x="' + lblX.toFixed(1) + '" y="' + lblY + '" text-anchor="end" fill="#cbd5e1" font-size="9" transform="rotate(-42 ' + lblX.toFixed(1) + ' ' + lblY + ')">' + labelShort + '</text>';
+      svg += '<text x="' + lblX.toFixed(1) + '" y="' + lblY + '" text-anchor="end" fill="#cbd5e1" font-size="9" transform="rotate(-40 ' + lblX.toFixed(1) + ' ' + lblY + ')">' + labelShort + '</text>';
     });
 
-    // Garis Merah Pareto Kumulatif
     svg += '<polyline fill="none" stroke="#ef4444" stroke-width="2.5" points="' + linePoints.join(' ') + '"/>';
 
-    // Titik & Persentase Kumulatif di Atas Garis Merah
     pctLabels.forEach(function(pt) {
       svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="3" fill="#ef4444"/>';
-      svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y - 7).toFixed(1) + '" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="bold">' + pt.pct + '</text>';
+      svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y - 6).toFixed(1) + '" text-anchor="middle" fill="#fca5a5" font-size="8.5" font-weight="bold">' + pt.pct + '</text>';
     });
 
-    // Legenda Bawah
     var legY = svgH - 8;
     svg += '<rect x="' + (svgW / 2 - 75) + '" y="' + (legY - 8) + '" width="12" height="8" fill="' + barColor + '" rx="1"/>';
     svg += '<text x="' + (svgW / 2 - 59) + '" y="' + legY + '" fill="#cbd5e1" font-size="10">TOTAL (' + unitSuffix + ')</text>';
