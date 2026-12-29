@@ -8057,25 +8057,26 @@ function renderParetoComponentCharts(container, compMap) {
   var byHrs = entries.slice().sort(function(a, b) { return b[1].jam - a[1].jam; });
   var byFrq = entries.slice().sort(function(a, b) { return b[1].freq - a[1].freq; });
 
-  function buatSVGChart(judul, dataList, fieldKey, barColor, unitSuffix) {
-    var totalAll = dataList.reduce(function(sum, item) { return sum + item[1][fieldKey]; }, 0) || 1;
+  function buatSVGChart(judul, fullList, fieldKey, barColor, unitSuffix) {
+    var totalAll = fullList.reduce(function(sum, item) { return sum + item[1][fieldKey]; }, 0) || 1;
+    // Batasi maksimal 12 component agar batang pas di dalam kotak tanpa scroll horizontal
+    var dataList = fullList.slice(0, 12);
     var maxVal = Math.max.apply(null, dataList.map(function(item) { return item[1][fieldKey]; })) || 1;
-    var yMax = Math.ceil(maxVal * 1.15) || 10;
+    var yMax = Math.ceil(maxVal * 1.18) || 10;
 
-    var barSlot = 48;
-    var padLeft = 38;
-    var padRight = 38;
-    var padTop = 34;
-    var padBottom = 98;
-    var plotH = 155;
-    var plotW = Math.max(460, dataList.length * barSlot);
+    var padLeft = 34;
+    var padRight = 34;
+    var padTop = 30;
+    var padBottom = 85;
+    var plotH = 135;
+    var plotW = 480;
     var svgW = padLeft + plotW + padRight;
     var svgH = padTop + plotH + padBottom;
 
-    var svg = '<div style="min-width:0; background:#1e293b; border-radius:8px; padding:10px; overflow-x:auto;">' +
-      '<svg width="100%" height="' + svgH + '" viewBox="0 0 ' + svgW + ' ' + svgH + '" preserveAspectRatio="none" style="display:block; min-width:' + svgW + 'px; font-family:sans-serif;">';
+    var svg = '<div style="min-width:0; background:#1e293b; border-radius:8px; padding:8px 10px;">' +
+      '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" style="width:100%; height:auto; display:block; font-family:sans-serif;">';
 
-    svg += '<text x="' + (svgW / 2) + '" y="19" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">' + judul + '</text>';
+    svg += '<text x="' + (svgW / 2) + '" y="17" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="bold">' + judul + '</text>';
 
     for (var g = 0; g <= 5; g++) {
       var ratio = g / 5;
@@ -8084,8 +8085,8 @@ function renderParetoComponentCharts(container, compMap) {
       var rightLabel = Math.round(ratio * 100) + '%';
 
       svg += '<line x1="' + padLeft + '" y1="' + yPos + '" x2="' + (padLeft + plotW) + '" y2="' + yPos + '" stroke="#334155" stroke-width="1"/>';
-      svg += '<text x="' + (padLeft - 5) + '" y="' + (yPos + 3) + '" text-anchor="end" fill="#94a3b8" font-size="9.5">' + leftLabel + '</text>';
-      svg += '<text x="' + (padLeft + plotW + 5) + '" y="' + (yPos + 3) + '" text-anchor="start" fill="#94a3b8" font-size="9.5">' + rightLabel + '</text>';
+      svg += '<text x="' + (padLeft - 5) + '" y="' + (yPos + 3) + '" text-anchor="end" fill="#94a3b8" font-size="9">' + leftLabel + '</text>';
+      svg += '<text x="' + (padLeft + plotW + 5) + '" y="' + (yPos + 3) + '" text-anchor="start" fill="#94a3b8" font-size="9">' + rightLabel + '</text>';
     }
 
     var kumulatif = 0;
@@ -8100,7 +8101,7 @@ function renderParetoComponentCharts(container, compMap) {
 
       var slotW = plotW / dataList.length;
       var centerX = padLeft + idx * slotW + (slotW / 2);
-      var barW = Math.min(22, slotW * 0.52);
+      var barW = Math.min(20, slotW * 0.54);
       var barH = (val / yMax) * plotH;
       var barX = centerX - (barW / 2);
       var barY = padTop + plotH - barH;
@@ -8108,30 +8109,30 @@ function renderParetoComponentCharts(container, compMap) {
       svg += '<rect x="' + barX.toFixed(1) + '" y="' + barY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(1, barH).toFixed(1) + '" fill="' + barColor + '" rx="2"/>';
 
       var valText = (fieldKey === "jam") ? Math.round(val) : val;
-      svg += '<text x="' + centerX.toFixed(1) + '" y="' + (barY - 5).toFixed(1) + '" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="bold">' + valText + '</text>';
+      svg += '<text x="' + centerX.toFixed(1) + '" y="' + (barY - 4).toFixed(1) + '" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="bold">' + valText + '</text>';
 
       var lineY = padTop + plotH - ((cumPct / 100) * plotH);
       linePoints.push(centerX.toFixed(1) + ',' + lineY.toFixed(1));
       pctLabels.push({ x: centerX, y: lineY, pct: Math.round(cumPct) + '%' });
 
-      var labelShort = nama.length > 20 ? nama.slice(0, 18) + '..' : nama;
+      var labelShort = nama.length > 18 ? nama.slice(0, 16) + '..' : nama;
       var lblX = centerX;
-      var lblY = padTop + plotH + 10;
-      svg += '<text x="' + lblX.toFixed(1) + '" y="' + lblY + '" text-anchor="end" fill="#cbd5e1" font-size="9" transform="rotate(-40 ' + lblX.toFixed(1) + ' ' + lblY + ')">' + labelShort + '</text>';
+      var lblY = padTop + plotH + 9;
+      svg += '<text x="' + lblX.toFixed(1) + '" y="' + lblY + '" text-anchor="end" fill="#cbd5e1" font-size="8.5" transform="rotate(-38 ' + lblX.toFixed(1) + ' ' + lblY + ')">' + labelShort + '</text>';
     });
 
-    svg += '<polyline fill="none" stroke="#ef4444" stroke-width="2.5" points="' + linePoints.join(' ') + '"/>';
+    svg += '<polyline fill="none" stroke="#ef4444" stroke-width="2" points="' + linePoints.join(' ') + '"/>';
 
     pctLabels.forEach(function(pt) {
-      svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="3" fill="#ef4444"/>';
-      svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y - 6).toFixed(1) + '" text-anchor="middle" fill="#fca5a5" font-size="8.5" font-weight="bold">' + pt.pct + '</text>';
+      svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="2.5" fill="#ef4444"/>';
+      svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y - 5).toFixed(1) + '" text-anchor="middle" fill="#fca5a5" font-size="8" font-weight="bold">' + pt.pct + '</text>';
     });
 
-    var legY = svgH - 8;
-    svg += '<rect x="' + (svgW / 2 - 75) + '" y="' + (legY - 8) + '" width="12" height="8" fill="' + barColor + '" rx="1"/>';
-    svg += '<text x="' + (svgW / 2 - 59) + '" y="' + legY + '" fill="#cbd5e1" font-size="10">TOTAL (' + unitSuffix + ')</text>';
-    svg += '<line x1="' + (svgW / 2 + 15) + '" y1="' + (legY - 4) + '" x2="' + (svgW / 2 + 30) + '" y2="' + (legY - 4) + '" stroke="#ef4444" stroke-width="2.5"/>';
-    svg += '<text x="' + (svgW / 2 + 34) + '" y="' + legY + '" fill="#cbd5e1" font-size="10">Pareto %</text>';
+    var legY = svgH - 6;
+    svg += '<rect x="' + (svgW / 2 - 72) + '" y="' + (legY - 7) + '" width="11" height="7" fill="' + barColor + '" rx="1"/>';
+    svg += '<text x="' + (svgW / 2 - 57) + '" y="' + legY + '" fill="#cbd5e1" font-size="9.5">TOTAL (' + unitSuffix + ')</text>';
+    svg += '<line x1="' + (svgW / 2 + 14) + '" y1="' + (legY - 3.5) + '" x2="' + (svgW / 2 + 28) + '" y2="' + (legY - 3.5) + '" stroke="#ef4444" stroke-width="2"/>';
+    svg += '<text x="' + (svgW / 2 + 32) + '" y="' + legY + '" fill="#cbd5e1" font-size="9.5">Pareto %</text>';
 
     svg += '</svg></div>';
     return svg;
