@@ -1261,7 +1261,9 @@
     <!-- KOLOM KIRI: 1. Downtime Per Unit -->
     <div style="min-width:0;">
       <div class="sec" style="margin-top:0; border-left-color:#0d6efd;">1. Downtime Per Unit (Jam)</div>
-      <div class="table-wrap" style="max-height:360px;">
+      <!-- Diagram 1 -->
+      <div id="chartDashUnit" style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; margin-top:8px;"></div>
+      <div class="table-wrap" style="max-height:320px;">
         <table>
           <thead>
             <tr>
@@ -1280,7 +1282,9 @@
     <!-- KOLOM KANAN: 2 & 3. Downtime & Frequensi Per Component -->
     <div style="min-width:0;">
       <div class="sec" style="margin-top:0; border-left-color:#dc2626;">2 & 3. Downtime & Frequensi Per Component</div>
-      <div class="table-wrap" style="max-height:360px;">
+      <!-- Diagram 2 & 3 -->
+      <div id="chartDashComp" style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; margin-top:8px;"></div>
+      <div class="table-wrap" style="max-height:320px;">
         <table>
           <thead>
             <tr>
@@ -1298,7 +1302,9 @@
     <!-- BARIS BERIKUTNYA: 4. PS Compliance Per Section -->
     <div style="min-width:0;">
       <div class="sec" style="margin-top:0; border-left-color:#198754;">4. PS Compliance Per Section</div>
-      <div class="table-wrap" style="max-height:320px;">
+      <!-- Diagram 4 -->
+      <div id="chartDashPS" style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; margin-top:8px;"></div>
+      <div class="table-wrap" style="max-height:300px;">
         <table>
           <thead>
             <tr>
@@ -1315,10 +1321,8 @@
     </div>
 
   </div>
-</div>
 
-
-<!-- MODAL UPDATE TINDAKAN PAP -->
+  <!-- MODAL UPDATE TINDAKAN PAP -->
 <div id="modalUpdatePap" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:9999; justify-content:center; align-items:center;">
   <div style="background:#fff; padding:20px; border-radius:10px; width:500px; max-width:92%; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
     <h3 style="margin:0 0 12px 0; color:#0f172a; font-size:16px;">🧪 Update Tindakan PAP</h3>
@@ -7634,18 +7638,19 @@ function parseTanggalFlexible(str) {
   var dt = new Date(s);
   return isNaN(dt.getTime()) ? null : dt;
 }
-
 function lolosFilterPeriodeKPI(dateObj, targetBulan, targetTahun, periode) {
   if (!dateObj || isNaN(dateObj.getTime())) return false;
   if (dateObj.getMonth() !== parseInt(targetBulan, 10)) return false;
   if (dateObj.getFullYear() !== parseInt(targetTahun, 10)) return false;
 
+  var p = String(periode || "ALL").trim().toUpperCase();
   var tgl = dateObj.getDate();
-  if (periode === "ALL") return true;
-  if (periode === "W1") return tgl >= 1 && tgl <= 7;
-  if (periode === "W2") return tgl >= 8 && tgl <= 14;
-  if (periode === "W3") return tgl >= 15 && tgl <= 21;
-  if (periode === "W4") return tgl >= 22; // Tgl 22 sampai akhir bulan
+
+  if (p === "ALL" || p === "MONTHLY") return true;
+  if (p === "W1" || p === "WEEK 1") return tgl >= 1 && tgl <= 7;
+  if (p === "W2" || p === "WEEK 2") return tgl >= 8 && tgl <= 14;
+  if (p === "W3" || p === "WEEK 3") return tgl >= 15 && tgl <= 21;
+  if (p === "W4" || p === "WEEK 4") return tgl >= 22; // Tgl 22 sampai akhir bulan
   return false;
 }
 
@@ -7721,9 +7726,32 @@ function renderDashboardKPI() {
     }).join("");
   }
 
-  // 1. Render Downtime Per Unit
+  // 1. Render Diagram & Tabel Downtime Per Unit (Top 10 di Diagram)
   var tbodyUnit = document.getElementById("tbodyDashUnit");
+  var chartUnit = document.getElementById("chartDashUnit");
   var sortedUnits = Object.entries(unitMap).sort(function(a, b) { return b[1].jam - a[1].jam; });
+
+  if (chartUnit) {
+    var topUnits = sortedUnits.slice(0, 10);
+    if (!topUnits.length) {
+      chartUnit.innerHTML = '<div style="text-align:center; color:#64748b; font-size:12px; padding:10px;">Tidak ada data grafik downtime unit.</div>';
+    } else {
+      var maxJamUnit = Math.max.apply(null, topUnits.map(function(u) { return u[1].jam; })) || 1;
+      chartUnit.innerHTML =
+        '<div style="font-size:11px; font-weight:bold; color:#001f5b; margin-bottom:8px;">📊 Top 10 Unit Downtime Tertinggi (Jam)</div>' +
+        topUnits.map(function(u) {
+          var pct = Math.max(2, (u[1].jam / maxJamUnit) * 100).toFixed(1);
+          return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:11px;">' +
+            '<div style="width:72px; font-weight:bold; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="' + u[0] + '">' + u[0] + '</div>' +
+            '<div style="flex:1; background:#e2e8f0; border-radius:4px; height:14px; overflow:hidden;">' +
+              '<div style="width:' + pct + '%; background:#0d6efd; height:100%; border-radius:4px; transition:width 0.3s;"></div>' +
+            '</div>' +
+            '<div style="width:88px; text-align:right; font-weight:bold; color:#dc2626; white-space:nowrap;">' + u[1].jam.toFixed(1) + 'j (' + u[1].freq + 'x)</div>' +
+          '</div>';
+        }).join("");
+    }
+  }
+
   tbodyUnit.innerHTML = sortedUnits.length ? sortedUnits.map(function(entry, idx) {
     return '<tr>' +
       '<td style="text-align:center;">' + (idx + 1) + '</td>' +
@@ -7734,9 +7762,40 @@ function renderDashboardKPI() {
     '</tr>';
   }).join("") : '<tr><td colspan="5" style="text-align:center; padding:14px; color:#64748b;">Tidak ada data downtime unit pada periode ini.</td></tr>';
 
-  // 2 & 3. Render Downtime & Frequensi Per Component
+  // 2 & 3. Render Diagram & Tabel Downtime & Frequensi Per Component (Top 10 di Diagram)
   var tbodyComp = document.getElementById("tbodyDashComp");
+  var chartComp = document.getElementById("chartDashComp");
   var sortedComps = Object.entries(compMap).sort(function(a, b) { return b[1].jam - a[1].jam; });
+
+  if (chartComp) {
+    var topComps = sortedComps.slice(0, 10);
+    if (!topComps.length) {
+      chartComp.innerHTML = '<div style="text-align:center; color:#64748b; font-size:12px; padding:10px;">Tidak ada data grafik component.</div>';
+    } else {
+      var maxJamComp = Math.max.apply(null, topComps.map(function(c) { return c[1].jam; })) || 1;
+      var maxFreqComp = Math.max.apply(null, topComps.map(function(c) { return c[1].freq; })) || 1;
+      chartComp.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:11px;">' +
+          '<span style="font-weight:bold; color:#001f5b;">📊 Top 10 Component (Downtime & Frequensi)</span>' +
+          '<span><span style="display:inline-block; width:9px; height:9px; background:#dc2626; border-radius:2px;"></span> Jam BD &nbsp; <span style="display:inline-block; width:9px; height:9px; background:#0284c7; border-radius:2px;"></span> Freq</span>' +
+        '</div>' +
+        topComps.map(function(c) {
+          var pctJam = Math.max(2, (c[1].jam / maxJamComp) * 100).toFixed(1);
+          var pctFreq = Math.max(2, (c[1].freq / maxFreqComp) * 100).toFixed(1);
+          return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:7px; font-size:11px;">' +
+            '<div style="width:115px; font-weight:bold; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="' + c[0] + '">' + c[0] + '</div>' +
+            '<div style="flex:1; display:flex; flex-direction:column; gap:2px;">' +
+              '<div style="background:#fee2e2; border-radius:3px; height:7px; overflow:hidden;"><div style="width:' + pctJam + '%; background:#dc2626; height:100%;"></div></div>' +
+              '<div style="background:#e0f2fe; border-radius:3px; height:7px; overflow:hidden;"><div style="width:' + pctFreq + '%; background:#0284c7; height:100%;"></div></div>' +
+            '</div>' +
+            '<div style="width:92px; text-align:right; font-size:10.5px; line-height:1.2; white-space:nowrap;">' +
+              '<span style="color:#dc2626; font-weight:bold;">' + c[1].jam.toFixed(1) + 'j</span> | <span style="color:#0284c7; font-weight:bold;">' + c[1].freq + 'x</span>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+    }
+  }
+
   tbodyComp.innerHTML = sortedComps.length ? sortedComps.map(function(entry, idx) {
     return '<tr>' +
       '<td style="text-align:center;">' + (idx + 1) + '</td>' +
@@ -7746,7 +7805,7 @@ function renderDashboardKPI() {
     '</tr>';
   }).join("") : '<tr><td colspan="4" style="text-align:center; padding:14px; color:#64748b;">Tidak ada data component pada periode ini.</td></tr>';
 
-  // 4. Render PS Compliance Per Section
+  // 4. Render Diagram & Tabel PS Compliance Per Section
   var cacheSvc = {};
   try { cacheSvc = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || "{}"); } catch (e) {}
   var histA2B = Array.isArray(cacheSvc.historical) ? cacheSvc.historical : [];
@@ -7786,7 +7845,30 @@ function renderDashboardKPI() {
   });
 
   var tbodyPS = document.getElementById("tbodyDashPS");
+  var chartPS = document.getElementById("chartDashPS");
   var listSec = Object.keys(psMap).sort();
+
+  if (chartPS) {
+    if (!listSec.length) {
+      chartPS.innerHTML = '<div style="text-align:center; color:#64748b; font-size:12px; padding:10px;">Tidak ada data grafik PS Compliance.</div>';
+    } else {
+      chartPS.innerHTML =
+        '<div style="font-size:11px; font-weight:bold; color:#001f5b; margin-bottom:8px;">📊 Grafik PS Compliance Per Section (%)</div>' +
+        listSec.map(function(sec) {
+          var d = psMap[sec];
+          var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
+          var barColor = parseFloat(pct) >= 90 ? "#16a34a" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
+          return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:7px; font-size:11px;">' +
+            '<div style="width:85px; font-weight:bold; color:#0f172a;">' + sec + '</div>' +
+            '<div style="flex:1; background:#e2e8f0; border-radius:4px; height:14px; overflow:hidden;">' +
+              '<div style="width:' + pct + '%; background:' + barColor + '; height:100%; border-radius:4px; transition:width 0.3s;"></div>' +
+            '</div>' +
+            '<div style="width:95px; text-align:right; font-weight:bold; color:' + barColor + '; white-space:nowrap;">' + pct + '% (' + d.comply + '/' + d.total + ')</div>' +
+          '</div>';
+        }).join("");
+    }
+  }
+
   tbodyPS.innerHTML = listSec.length ? listSec.map(function(sec) {
     var d = psMap[sec];
     var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
