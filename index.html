@@ -278,14 +278,14 @@
 <button type="button" id="menuCekBL" onclick="bukaHalamanCekBL()" style="display:none; padding:14px 16px; background:#0f766e; color:#fff; border:none; ...">
     <span>4. Cek Backlog Ready di SCM</span><span>→</span>
 </button>
-      <button type="button" id="menuPrfA2B" onclick="bukaHalamanPrfA2B()" style="display:none; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#0369a1; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
-        <span>4. Monitoring PRF A2B (GL up)</span><span>➔</span>
-<button type="button" id="menuServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:flex; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#7c3aed; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">        <span>5. Service (Plan & Historical)</span><span>➔</span>
-      </button>
+<button type="button" id="menuPrfA2B" onclick="bukaHalamanPrfA2B()" style="display:none; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#0369a1; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
+  <span>4. Monitoring PRF A2B (GL up)</span><span>➔</span>
+</button>
+<button type="button" id="menuServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:flex; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#7c3aed; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
+  <span>5. Service (Plan & Historical)</span><span>➔</span>
+</button>
 <button type="button" id="menuDashboardKPI" onclick="bukaHalamanDashboardKPI()" style="display:flex; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#d97706; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
   <span>📊 6. Dashboard KPI Plant</span><span>➔</span>
-</button>
-    <span>→</span>
 </button>
       <button type="button" id="btnAdminLogLogin" onclick="bukaHalamanLogLogin()" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
         <span>📓 History Log Login (Admin)</span><span>→</span>
@@ -1197,6 +1197,9 @@
     <div class="sub" style="color:#64748b; font-size:13px;">Analisis Downtime Unit, Component & PS Compliance per Section</div>
   </div>
 
+  <!-- Baris Tombol Filter Section di Atas -->
+  <div id="tabSectionDashboard" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+
   <!-- Filter Bulan, Tahun & Periode Mingguan -->
   <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
     <div style="flex:1; min-width:140px;">
@@ -1236,6 +1239,7 @@
         <option value="W4">Minggu 4 (Tgl 22 - Akhir Bulan)</option>
       </select>
     </div>
+  </div>
 
     <div style="flex:1; min-width:140px;">
       <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Filter Section:</label>
