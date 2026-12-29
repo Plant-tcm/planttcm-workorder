@@ -1263,6 +1263,7 @@
     <button type="button" class="btn-view-kpi" data-view="COMP" onclick="pilihViewDashboard('COMP')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">3. Pareto Component</button>
     <button type="button" class="btn-view-kpi" data-view="MATRIX" onclick="pilihViewDashboard('MATRIX')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">4. Pareto Matrix (Unit vs Comp)</button>
     <button type="button" class="btn-view-kpi" data-view="TIMELINE" onclick="pilihViewDashboard('TIMELINE')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">5. Timeline Harian Unit</button>
+    <button type="button" onclick="exportDashboardKPIExcel()" style="margin-left:auto; background:#16a34a; color:#fff; border:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer; white-space:nowrap;">📥 Export Excel (5 Sheet)</button>
   </div>
   <!-- BARIS 1: KIRI = DOWNTIME UNIT, KANAN = PS COMPLIANCE -->
 <div id="gridBaris1KPI" class="grid-kpi-2kolom" style="margin-bottom:20px;">
@@ -8199,6 +8200,125 @@ function pilihViewDashboard(viewKey) {
   if (wrapMat)  wrapMat.style.maxHeight  = (viewAktifDashboard === "MATRIX") ? "72vh" : "420px";
   if (wrapTime) wrapTime.style.maxHeight = (viewAktifDashboard === "TIMELINE") ? "72vh" : "440px";
   if (wrapUnit) wrapUnit.style.maxHeight = (viewAktifDashboard === "UNIT") ? "65vh" : "290px";
+}
+function exportDashboardKPIExcel() {
+  var selBln = document.getElementById("dashBulan");
+  var namaBln = selBln ? selBln.options[selBln.selectedIndex].text : "";
+  var thn = document.getElementById("dashTahun") ? document.getElementById("dashTahun").value : "";
+  var selPer = document.getElementById("dashPeriode");
+  var namaPer = selPer ? selPer.options[selPer.selectedIndex].text : "Monthly";
+  var secAktif = (typeof sectionAktifDashboard !== "undefined" && sectionAktifDashboard) ? sectionAktifDashboard : "ALL";
+
+  function escXml(str) {
+    return String(str === null || str === undefined ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function ambilBarisTabel(tableEl) {
+    if (!tableEl) return [];
+    var hasil = [];
+    tableEl.querySelectorAll("tr").forEach(function(tr) {
+      var baris = [];
+      tr.querySelectorAll("th, td").forEach(function(cell) {
+        baris.push(cell.innerText.replace(/\s+/g, " ").trim());
+      });
+      if (baris.length > 0) hasil.push(baris);
+    });
+    return hasil;
+  }
+
+  function buatWorksheetXml(namaSheet, rowsData) {
+    var xml = '<Worksheet ss:Name="' + escXml(namaSheet).slice(0, 31) + '"><Table>';
+    if (!rowsData || rowsData.length === 0) {
+      xml += '<Row><Cell><Data ss:Type="String">Tidak ada data pada filter ini</Data></Cell></Row>';
+    } else {
+      rowsData.forEach(function(row, rIdx) {
+        xml += '<Row>';
+        row.forEach(function(val) {
+          var styleAttr = (rIdx === 0) ? ' ss:StyleID="HeaderStyle"' : ' ss:StyleID="CellStyle"';
+          // Deteksi angka murni (selain baris header) agar di Excel terbaca sebagai Number
+          var cleanNum = String(val).replace(/,/g, ".");
+          if (rIdx > 0 && /^-?\d+(\.\d+)?$/.test(cleanNum)) {
+            xml += '<Cell' + styleAttr + '><Data ss:Type="Number">' + cleanNum + '</Data></Cell>';
+          } else {
+            xml += '<Cell' + styleAttr + '><Data ss:Type="String">' + escXml(val) + '</Data></Cell>';
+          }
+        });
+        xml += '</Row>';
+      });
+    }
+    xml += '</Table></Worksheet>';
+    return xml;
+  }
+
+  // Ambil data dari kelima tabel yang sudah dirender di Dashboard
+  var tblPS       = document.querySelector("#cardKPIPS table");
+  var tblUnit     = document.querySelector("#cardKPIUnit table");
+  var tblComp     = document.querySelector("#cardKPIComp table");
+  var tblMatrix   = document.getElementById("tabelParetoMatrix");
+  var tblTimeline = document.getElementById("tabelTimelineUnit");
+
+  var sheets = [
+    { nama: "1_PS_Compliance",     data: ambilBarisTabel(tblPS) },
+    { nama: "2_Downtime_Unit",     data: ambilBarisTabel(tblUnit) },
+    { nama: "3_Pareto_Component",  data: ambilBarisTabel(tblComp) },
+    { nama: "4_Pareto_Matrix",     data: ambilBarisTabel(tblMatrix) },
+    { nama: "5_Timeline_Harian",   data: ambilBarisTabel(tblTimeline) }
+  ];
+
+  var workbookXml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<?mso-application progid="Excel.Sheet"?>\n' +
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"\n' +
+    ' xmlns:o="urn:schemas-microsoft-com:office:office"\n' +
+    ' xmlns:x="urn:schemas-microsoft-com:office:excel"\n' +
+    ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n' +
+    '<Styles>\n' +
+    '  <Style ss:ID="HeaderStyle">\n' +
+    '    <Font ss:Bold="1" ss:Color="#FFFFFF"/>\n' +
+    '    <Interior ss:Color="#001F5B" ss:Pattern="Solid"/>\n' +
+    '    <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>\n' +
+    '    <Borders>\n' +
+    '      <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>\n' +
+    '      <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>\n' +
+    '      <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>\n' +
+    '      <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>\n' +
+    '    </Borders>\n' +
+    '  </Style>\n' +
+    '  <Style ss:ID="CellStyle">\n' +
+    '    <Borders>\n' +
+    '      <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+    '      <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+    '      <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+    '      <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+    '    </Borders>\n' +
+    '  </Style>\n' +
+    '</Styles>\n';
+
+  sheets.forEach(function(sh) {
+    workbookXml += buatWorksheetXml(sh.nama, sh.data) + '\n';
+  });
+
+  workbookXml += '</Workbook>';
+
+  var namaFile = ("Dashboard_KPI_Plant_" + secAktif + "_" + namaBln + "_" + thn + "_" + namaPer)
+    .replace(/\s+/g, "_")
+    .replace(/[\/\\:*?"<>|]/g, "-") + ".xls";
+
+  var blob = new Blob([workbookXml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = namaFile;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 </script>
