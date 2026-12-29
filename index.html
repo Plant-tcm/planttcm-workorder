@@ -1334,6 +1334,19 @@
       </table>
     </div>
   </div>
+  <!-- 6. TIMELINE HARIAN BREAKDOWN UNIT (TANGGAL 1 - AKHIR BULAN) -->
+  <div style="margin-top:20px; min-width:0;">
+    <div class="sec" style="margin-top:0; border-left-color:#0284c7;">6. Timeline Harian Breakdown Unit (Tanggal 1 - Akhir Bulan)</div>
+    <div style="font-size:11.5px; color:#64748b; margin:4px 0 8px 0;">
+      Menampilkan status harian unit (angka = total jam BD pada tanggal tersebut; arahkan kursor ke angka untuk melihat detail component).
+    </div>
+    <div class="table-wrap" style="max-height:440px; overflow:auto; border:1px solid #cbd5e1; border-radius:6px;">
+      <table id="tabelTimelineUnit" style="border-collapse:collapse; width:100%; font-size:11.5px;">
+        <thead id="theadTimelineUnit"></thead>
+        <tbody id="tbodyTimelineUnit"></tbody>
+      </table>
+    </div>
+  </div>
 
   <!-- MODAL UPDATE TINDAKAN PAP -->
 <div id="modalUpdatePap" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:9999; justify-content:center; align-items:center;">
@@ -7908,6 +7921,8 @@ function renderDashboardKPI() {
   }).join("") : '<tr><td colspan="5" style="text-align:center; padding:14px; color:#64748b;">Tidak ada data PS selesai pada periode ini.</td></tr>';
 
   renderParetoMatrixDashboard(sortedComps, matrixMap);
+  renderTimelineUnitDashboard(semuaWO, bln, thn, secFilter);
+
 }
 
 function renderParetoMatrixDashboard(sortedComps, matrixMap) {
@@ -7958,6 +7973,101 @@ function renderParetoMatrixDashboard(sortedComps, matrixMap) {
           cell.jam.toFixed(1) + 'j (' + cell.freq + 'x)</td>';
       }
     });
+
+    rowHTML += '</tr>';
+    return rowHTML;
+  }).join("");
+}
+function renderTimelineUnitDashboard(semuaWO, targetBulan, targetTahun, secFilter) {
+  var theadTL = document.getElementById("theadTimelineUnit");
+  var tbodyTL = document.getElementById("tbodyTimelineUnit");
+  if (!theadTL || !tbodyTL) return;
+
+  var blnInt = parseInt(targetBulan, 10);
+  var thnInt = parseInt(targetTahun, 10);
+  var jumlahHari = new Date(thnInt, blnInt + 1, 0).getDate();
+
+  var timelineMap = {}; // { unit: { section, totalJam, totalHariBD, harian: { tgl: { jam, comps: [] } } } }
+
+  semuaWO.forEach(function(w) {
+    if (String(w.statusApproval || "").toUpperCase() === "REJECTED") return;
+    var dt = parseTanggalFlexible(w.tanggal);
+    if (!dt || isNaN(dt.getTime())) return;
+    if (dt.getMonth() !== blnInt || dt.getFullYear() !== thnInt) return;
+
+    var unit = String(w.nomorUnit || "Unknown").trim().toUpperCase();
+    var sec = (typeof getSectionDariUnit === "function") ? getSectionDariUnit(unit) : "OTHER";
+    if (secFilter !== "ALL" && sec !== secFilter) return;
+
+    var tgl = dt.getDate();
+    var durasi = hitungJamDowntimeWO(w.jamBD, w.jamRFU);
+    var comp = String(w.component || "Lainnya").trim();
+
+    if (!timelineMap[unit]) {
+      timelineMap[unit] = { section: sec, totalJam: 0, hariSet: {}, harian: {} };
+    }
+    timelineMap[unit].totalJam += durasi;
+    timelineMap[unit].hariSet[tgl] = true;
+
+    if (!timelineMap[unit].harian[tgl]) {
+      timelineMap[unit].harian[tgl] = { jam: 0, comps: [] };
+    }
+    timelineMap[unit].harian[tgl].jam += durasi;
+    if (timelineMap[unit].harian[tgl].comps.indexOf(comp) === -1) {
+      timelineMap[unit].harian[tgl].comps.push(comp);
+    }
+  });
+
+  var daftarUnit = Object.entries(timelineMap).sort(function(a, b) {
+    return b[1].totalJam - a[1].totalJam;
+  });
+
+  if (!daftarUnit.length) {
+    theadTL.innerHTML = "";
+    tbodyTL.innerHTML = '<tr><td style="text-align:center; padding:14px; color:#64748b;">Tidak ada riwayat BD unit pada bulan & section ini.</td></tr>';
+    return;
+  }
+
+  // Header Tanggal 1 s/d Akhir Bulan
+  var headHTML = '<tr>' +
+    '<th style="position:sticky; left:0; z-index:3; background:#001f5b; color:#fff; width:36px; text-align:center;">No</th>' +
+    '<th style="position:sticky; left:36px; z-index:3; background:#001f5b; color:#fff; min-width:88px;">Unit</th>' +
+    '<th style="background:#001f5b; color:#fff; text-align:right; min-width:75px;">Total BD</th>';
+
+  for (var d = 1; d <= jumlahHari; d++) {
+    // Penanda batas minggu (7, 14, 21) dengan garis kanan tebal
+    var borderWeek = (d === 7 || d === 14 || d === 21) ? "border-right:2px solid #facc15;" : "border-right:1px solid #334155;";
+    headHTML += '<th style="background:#1e3a8a; color:#fff; text-align:center; min-width:42px; padding:6px 4px; ' + borderWeek + '">' + d + '</th>';
+  }
+  headHTML += '</tr>';
+  theadTL.innerHTML = headHTML;
+
+  // Baris Per Unit
+  tbodyTL.innerHTML = daftarUnit.map(function(entry, idx) {
+    var unitName = entry[0];
+    var info = entry[1];
+    var jmlHariBD = Object.keys(info.hariSet).length;
+
+    var rowHTML = '<tr>' +
+      '<td style="position:sticky; left:0; z-index:2; background:#f8fafc; text-align:center; border-bottom:1px solid #e2e8f0;">' + (idx + 1) + '</td>' +
+      '<td style="position:sticky; left:36px; z-index:2; background:#f8fafc; font-weight:bold; color:#001f5b; border-bottom:1px solid #e2e8f0; white-space:nowrap;">' + unitName + '</td>' +
+      '<td style="text-align:right; font-weight:bold; color:#dc2626; border-bottom:1px solid #e2e8f0; white-space:nowrap;" title="BD di ' + jmlHariBD + ' hari berbeda">' + info.totalJam.toFixed(1) + 'j</td>';
+
+    for (var d = 1; d <= jumlahHari; d++) {
+      var borderWeek = (d === 7 || d === 14 || d === 21) ? "border-right:2px solid #94a3b8;" : "border-right:1px solid #e2e8f0;";
+      var sel = info.harian[d];
+
+      if (!sel) {
+        rowHTML += '<td style="text-align:center; color:#cbd5e1; border-bottom:1px solid #e2e8f0; ' + borderWeek + '">·</td>';
+      } else {
+        var bg = sel.jam >= 12 ? "#fecaca" : (sel.jam >= 4 ? "#fed7aa" : "#fef08a");
+        var clr = sel.jam >= 12 ? "#991b1b" : (sel.jam >= 4 ? "#9a3412" : "#854d0e");
+        var tooltipText = unitName + ' (Tgl ' + d + '): ' + sel.jam.toFixed(1) + ' Jam - ' + sel.comps.join(', ');
+        rowHTML += '<td title="' + tooltipText + '" style="text-align:center; background:' + bg + '; color:' + clr + '; font-weight:bold; border-bottom:1px solid #e2e8f0; cursor:help; ' + borderWeek + '">' +
+          sel.jam.toFixed(1) +
+        '</td>';
+      }
+    }
 
     rowHTML += '</tr>';
     return rowHTML;
