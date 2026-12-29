@@ -8419,6 +8419,110 @@ async function exportDashboardKPIExcel() {
     if (btnExp) { btnExp.disabled = false; btnExp.innerHTML = teksAsli; }
   }
 }
+function buatTabelUnitNotComplyPS(histA2B, histTrans, bln, thn, secFilter) {
+  var getLabelMinggu = function(tglObj) {
+    var d = tglObj.getDate();
+    if (d <= 7) return "Week 1";
+    if (d <= 14) return "Week 2";
+    if (d <= 21) return "Week 3";
+    return "Week 4";
+  };
+
+  var daftarNotComply = [];
+
+  histA2B.forEach(function(r) {
+    if (String(r[12] || "").trim().toLowerCase() !== "close") return;
+    var dt = parseTanggalFlexible(r[14] || r[2]);
+    if (!lolosFilterPeriodeKPI(dt, bln, thn, "ALL")) return;
+
+    var sec = String(r[1] || "OTHER").trim().toUpperCase();
+    if (sec === "SSE") sec = "SUPPORT";
+    if (secFilter !== "ALL" && sec !== secFilter) return;
+
+    var compStatus = String(r[17] || "").trim().toLowerCase();
+    if (compStatus !== "comply") {
+      daftarNotComply.push({
+        time: dt.getTime(),
+        week: getLabelMinggu(dt),
+        section: sec,
+        unit: String(r[3] || "-").trim(),
+        typePS: String(r[9] || "-").trim(),
+        tglPlan: String(r[2] || "-").trim(),
+        tglAktual: String(r[14] || "-").trim(),
+        deviasi: String(r[16] || r[11] || "-").trim(),
+        status: String(r[17] || "Not Comply").trim()
+      });
+    }
+  });
+
+  histTrans.forEach(function(r) {
+    if (String(r[10] || "").trim().toLowerCase() !== "close") return;
+    var dt = parseTanggalFlexible(r[7] || r[0]);
+    if (!lolosFilterPeriodeKPI(dt, bln, thn, "ALL")) return;
+
+    var sec = "TRANSPORT";
+    if (secFilter !== "ALL" && sec !== secFilter) return;
+
+    var acc = String(r[11] || "").trim().toLowerCase();
+    if (acc.indexOf("not") !== -1 || acc === "" || acc === "-") {
+      daftarNotComply.push({
+        time: dt.getTime(),
+        week: getLabelMinggu(dt),
+        section: sec,
+        unit: String(r[1] || "-").trim(),
+        typePS: String(r[5] || "-").trim(),
+        tglPlan: String(r[0] || "-").trim(),
+        tglAktual: String(r[7] || "-").trim(),
+        deviasi: String(r[9] || "-").trim(),
+        status: String(r[11] || "Not Comply").trim()
+      });
+    }
+  });
+
+  daftarNotComply.sort(function(a, b) {
+    if (a.week !== b.week) return a.week.localeCompare(b.week);
+    if (a.section !== b.section) return a.section.localeCompare(b.section);
+    return a.time - b.time;
+  });
+
+  var rowsHtml = !daftarNotComply.length
+    ? '<tr><td colspan="9" style="text-align:center; padding:12px; color:#15803d; font-weight:bold;">🎉 Tidak ada unit Not Comply (100% Comply pada periode ini).</td></tr>'
+    : daftarNotComply.map(function(item, idx) {
+        return '<tr>' +
+          '<td style="text-align:center; padding:6px 8px;">' + (idx + 1) + '</td>' +
+          '<td style="text-align:center; font-weight:bold; color:#0369a1; padding:6px 8px; white-space:nowrap;">' + item.week + '</td>' +
+          '<td style="font-weight:bold; padding:6px 8px;">' + item.section + '</td>' +
+          '<td style="font-weight:bold; color:#001f5b; padding:6px 8px; white-space:nowrap;">' + item.unit + '</td>' +
+          '<td style="font-weight:bold; padding:6px 8px;">' + item.typePS + '</td>' +
+          '<td style="padding:6px 8px; white-space:nowrap;">' + item.tglPlan + '</td>' +
+          '<td style="padding:6px 8px; white-space:nowrap;">' + item.tglAktual + '</td>' +
+          '<td style="text-align:center; font-weight:bold; color:#dc2626; padding:6px 8px;">' + item.deviasi + '</td>' +
+          '<td style="text-align:center; font-weight:bold; color:#dc2626; padding:6px 8px; white-space:nowrap;">' + item.status + '</td>' +
+        '</tr>';
+      }).join("");
+
+  return '<div style="grid-column:1 / -1; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px;">' +
+    '<div style="font-weight:bold; font-size:12px; color:#b91c1c; margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid #fecaca;">⚠️ Daftar Unit Not Comply — Historical Service (' + daftarNotComply.length + ' Unit)</div>' +
+    '<div class="table-wrap" style="margin-top:0; background:#fff;">' +
+      '<table style="font-size:11.5px;">' +
+        '<thead>' +
+          '<tr>' +
+            '<th style="width:40px; text-align:center; padding:6px 8px;">No</th>' +
+            '<th style="text-align:center; padding:6px 8px;">Week</th>' +
+            '<th style="padding:6px 8px;">Section</th>' +
+            '<th style="padding:6px 8px;">Nomor Unit</th>' +
+            '<th style="padding:6px 8px;">Type PS</th>' +
+            '<th style="padding:6px 8px;">Tanggal Plan</th>' +
+            '<th style="padding:6px 8px;">Tanggal Service</th>' +
+            '<th style="text-align:center; padding:6px 8px;">Deviasi</th>' +
+            '<th style="text-align:center; padding:6px 8px;">Status</th>' +
+          '</tr>' +
+        '</thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+    '</div>' +
+  '</div>';
+}
 function renderSemuaPeriodePSCompliance(bln, thn, secFilter) {
   var wadah = document.getElementById("wadahMultiPSCompliance");
   if (!wadah) return;
@@ -8484,14 +8588,14 @@ function renderSemuaPeriodePSCompliance(bln, thn, secFilter) {
       sumNot += psMap[s].notComply;
     });
     var sumPct = sumTotal > 0 ? ((sumComply / sumTotal) * 100).toFixed(1) : "0.0";
-    var sumWarna = parseFloat(sumPct) >= 100 ? "#15803d" : (parseFloat(sumPct) >= 75 ? "#d97706" : "#dc2626");
+    var sumWarna = parseFloat(sumPct) >= 100 ? "#15803d" : (parseFloat(sumPct) >= 85 ? "#d97706" : "#dc2626");
 
     var chartHtml = !listSec.length
       ? '<div style="text-align:center; color:#64748b; font-size:11.5px; padding:8px;">Tidak ada data PS selesai pada periode ini.</div>'
       : listSec.map(function(sec) {
           var d = psMap[sec];
           var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
-          var barColor = parseFloat(pct) >= 100 ? "#16a34a" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
+          var barColor = parseFloat(pct) >= 100 ? "#16a34a" : (parseFloat(pct) >= 85 ? "#d97706" : "#dc2626");
           return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:11px;">' +
             '<div style="width:82px; font-weight:bold; color:#0f172a;">' + sec + '</div>' +
             '<div style="flex:1; background:#e2e8f0; border-radius:4px; height:13px; overflow:hidden;">' +
@@ -8506,7 +8610,7 @@ function renderSemuaPeriodePSCompliance(bln, thn, secFilter) {
       : listSec.map(function(sec) {
           var d = psMap[sec];
           var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
-          var warna = parseFloat(pct) >= 100 ? "#15803d" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
+          var warna = parseFloat(pct) >= 100 ? "#15803d" : (parseFloat(pct) >= 85 ? "#d97706" : "#dc2626");
           return '<tr>' +
             '<td style="font-weight:bold; color:#001f5b; padding:6px 8px;">' + sec + '</td>' +
             '<td style="text-align:center; font-weight:bold; padding:6px 8px;">' + d.total + '</td>' +
@@ -8523,8 +8627,9 @@ function renderSemuaPeriodePSCompliance(bln, thn, secFilter) {
           '<td style="text-align:center; font-weight:bold; color:' + sumWarna + '; padding:6px 8px;">' + sumPct + '%</td>' +
         '</tr>';
 
-    var spanAttr = isFullWidth ? ' style="grid-column:1 / -1; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;"'
-                               : ' style="min-width:0; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;"';
+    var spanAttr = isFullWidth
+      ? ' style="grid-column:1 / -1; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;"'
+      : ' style="min-width:0; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;"';
 
     return '<div' + spanAttr + '>' +
       '<div style="font-weight:bold; font-size:12px; color:#001f5b; margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid #cbd5e1;">' + itemPeriode.label + '</div>' +
@@ -8546,13 +8651,13 @@ function renderSemuaPeriodePSCompliance(bln, thn, secFilter) {
     '</div>';
   }
 
-  // Monthly lebar penuh di atas, diikuti Week 1 - Week 4 dalam grid 2 kolom (kiri-kanan di laptop, atas-bawah di HP)
   var htmlAll = '<div class="grid-kpi-2kolom" style="gap:14px;">';
   htmlAll += buatKartuPS(daftarPeriode[0], true);  // Monthly
   htmlAll += buatKartuPS(daftarPeriode[1], false); // Week 1
   htmlAll += buatKartuPS(daftarPeriode[2], false); // Week 2
   htmlAll += buatKartuPS(daftarPeriode[3], false); // Week 3
   htmlAll += buatKartuPS(daftarPeriode[4], false); // Week 4
+  htmlAll += buatTabelUnitNotComplyPS(histA2B, histTrans, bln, thn, secFilter);
   htmlAll += '</div>';
 
   wadah.innerHTML = htmlAll;
