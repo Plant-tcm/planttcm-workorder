@@ -1254,12 +1254,21 @@
       </select>
     </div>
   </div>
-
+  <!-- Baris Tombol Pilihan View Dashboard -->
+  <div id="tabViewDashboard" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; background:#eff6ff; padding:10px; border-radius:8px; border:1px solid #bfdbfe; align-items:center;">
+    <span style="font-size:12px; font-weight:bold; color:#001f5b; margin-right:4px;">👁️ View:</span>
+    <button type="button" class="btn-view-kpi" data-view="ALL" onclick="pilihViewDashboard('ALL')" style="background:#001f5b; color:#fff; border:1px solid #001f5b; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">Semua View</button>
+    <button type="button" class="btn-view-kpi" data-view="PS" onclick="pilihViewDashboard('PS')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">1. PS Compliance</button>
+    <button type="button" class="btn-view-kpi" data-view="UNIT" onclick="pilihViewDashboard('UNIT')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">2. Downtime Per Unit</button>
+    <button type="button" class="btn-view-kpi" data-view="COMP" onclick="pilihViewDashboard('COMP')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">3. Pareto Component</button>
+    <button type="button" class="btn-view-kpi" data-view="MATRIX" onclick="pilihViewDashboard('MATRIX')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">4. Pareto Matrix (Unit vs Comp)</button>
+    <button type="button" class="btn-view-kpi" data-view="TIMELINE" onclick="pilihViewDashboard('TIMELINE')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">5. Timeline Harian Unit</button>
+  </div>
   <!-- BARIS 1: KIRI = DOWNTIME UNIT, KANAN = PS COMPLIANCE -->
-  <div class="grid-kpi-2kolom" style="margin-bottom:20px;">
+<div id="gridBaris1KPI" class="grid-kpi-2kolom" style="margin-bottom:20px;">
     
     <!-- KOLOM KIRI: 1. Downtime Per Unit -->
-    <div style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+<div id="cardKPIUnit" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
       <div class="sec" style="margin-top:0; border-left-color:#0d6efd;">1. Downtime Per Unit (Jam)</div>
       <div id="chartDashUnit" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; margin:8px 0;"></div>
       <div class="table-wrap" style="max-height:290px;">
@@ -1279,7 +1288,7 @@
     </div>
 
     <!-- KOLOM KANAN: 4. PS Compliance Per Section -->
-    <div style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+<div id="cardKPIPS" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
       <div class="sec" style="margin-top:0; border-left-color:#198754;">4. PS Compliance Per Section</div>
       <div id="chartDashPS" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; margin:8px 0;"></div>
       <div class="table-wrap" style="max-height:290px;">
@@ -1301,7 +1310,7 @@
   </div>
 
   <!-- BARIS 2 (LEBAR PENUH): 2 & 3. DOWNTIME & FREQUENSI PER COMPONENT -->
-  <div style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:20px;">
+<div id="cardKPIComp" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:20px;">
     <div class="sec" style="margin-top:0; border-left-color:#dc2626;">2 & 3. Downtime & Frequensi Per Component</div>
     <div id="chartDashComp" class="grid-kpi-2kolom" style="margin:8px 0;"></div>
     <div class="table-wrap" style="max-height:300px;">
@@ -1320,7 +1329,7 @@
   </div>
 
   <!-- 5. PARETO MATRIX: UNIT (KE BAWAH) VS COMPONENT (KE KANAN) -->
-  <div style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:20px;">
+<div id="cardKPIMatrix" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:20px;">
     <div class="sec" style="margin-top:0; border-left-color:#7c3aed;">5. Pareto Matrix: Breakdown Per Unit vs Component (Jam & Freq)</div>
     <div style="font-size:11.5px; color:#64748b; margin:4px 0 8px 0;">
       Baris diurutkan dari unit dengan total downtime tertinggi (kiri), kolom ke kanan menunjukkan rincian jam & frekuensi per komponen.
@@ -1334,7 +1343,7 @@
   </div>
 
   <!-- 6. TIMELINE HARIAN BREAKDOWN UNIT (TANGGAL 1 - AKHIR BULAN) -->
-  <div style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+<div id="cardKPITimeline" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
     <div class="sec" style="margin-top:0; border-left-color:#0284c7;">6. Timeline Harian Breakdown Unit (Tanggal 1 - Akhir Bulan)</div>
     <div style="font-size:11.5px; color:#64748b; margin:4px 0 8px 0;">
       Menampilkan status harian unit (angka = total jam BD pada tanggal tersebut; arahkan kursor ke angka untuk melihat detail component).
@@ -8138,6 +8147,58 @@ function renderParetoComponentCharts(container, compMap) {
   container.innerHTML =
     buatSVGChart("Pareto Component (Hrs)", byHrs, "jam", "#3b82f6", "Jam") +
     buatSVGChart("Pareto Component (Frq)", byFrq, "freq", "#10b981", "Kali");
+}
+var viewAktifDashboard = "ALL";
+
+function pilihViewDashboard(viewKey) {
+  viewAktifDashboard = viewKey || "ALL";
+
+  // 1. Update warna tombol aktif
+  document.querySelectorAll(".btn-view-kpi").forEach(function(btn) {
+    var aktif = (btn.getAttribute("data-view") === viewAktifDashboard);
+    btn.style.background = aktif ? "#001f5b" : "#fff";
+    btn.style.color = aktif ? "#fff" : "#334155";
+    btn.style.borderColor = aktif ? "#001f5b" : "#cbd5e1";
+  });
+
+  var grid1    = document.getElementById("gridBaris1KPI");
+  var cardUnit = document.getElementById("cardKPIUnit");
+  var cardPS   = document.getElementById("cardKPIPS");
+  var cardComp = document.getElementById("cardKPIComp");
+  var cardMat  = document.getElementById("cardKPIMatrix");
+  var cardTime = document.getElementById("cardKPITimeline");
+
+  if (!cardUnit || !cardPS || !cardComp || !cardMat || !cardTime) return;
+
+  var isAll = (viewAktifDashboard === "ALL");
+
+  // 2. Tampilkan/sembunyikan masing-masing kartu sesuai pilihan
+  cardPS.style.display   = (isAll || viewAktifDashboard === "PS") ? "block" : "none";
+  cardUnit.style.display = (isAll || viewAktifDashboard === "UNIT") ? "block" : "none";
+  cardComp.style.display = (isAll || viewAktifDashboard === "COMP") ? "block" : "none";
+  cardMat.style.display  = (isAll || viewAktifDashboard === "MATRIX") ? "block" : "none";
+  cardTime.style.display = (isAll || viewAktifDashboard === "TIMELINE") ? "block" : "none";
+
+  // 3. Jika hanya memilih PS atau UNIT, jadikan grid baris 1 melebar penuh (1 kolom)
+  if (grid1) {
+    if (viewAktifDashboard === "PS" || viewAktifDashboard === "UNIT") {
+      grid1.style.display = "grid";
+      grid1.style.gridTemplateColumns = "1fr";
+    } else if (isAll) {
+      grid1.style.display = "grid";
+      grid1.style.gridTemplateColumns = ""; // Kembali ke class .grid-kpi-2kolom
+    } else {
+      grid1.style.display = "none";
+    }
+  }
+
+  // 4. Perluas tinggi tabel jika dibuka satu per satu agar lebih lega dibaca
+  var wrapMat  = cardMat.querySelector(".table-wrap");
+  var wrapTime = cardTime.querySelector(".table-wrap");
+  var wrapUnit = cardUnit.querySelector(".table-wrap");
+  if (wrapMat)  wrapMat.style.maxHeight  = (viewAktifDashboard === "MATRIX") ? "72vh" : "420px";
+  if (wrapTime) wrapTime.style.maxHeight = (viewAktifDashboard === "TIMELINE") ? "72vh" : "440px";
+  if (wrapUnit) wrapUnit.style.maxHeight = (viewAktifDashboard === "UNIT") ? "65vh" : "290px";
 }
 
 </script>
