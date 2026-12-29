@@ -1188,10 +1188,24 @@
     </div>
   </div>
 </div> <!-- Penutup #pageServiceTCM -->
-  <!-- =========================================================================
+<!-- =========================================================================
      HALAMAN 7: DASHBOARD KPI PLANT (DOWNTIME & PS COMPLIANCE)
      ========================================================================= -->
 <div id="pageDashboardKPI" class="box" style="display:none; max-width:98%; margin:20px auto; padding:24px;">
+  <style>
+    .grid-kpi-2kolom {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .grid-kpi-2kolom {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+
   <div style="text-align:center; margin-bottom:16px;">
     <h2 style="margin:0 0 4px 0; color:#001f5b;">📊 DASHBOARD KPI PLANT (OFFLINE)</h2>
     <div class="sub" style="color:#64748b; font-size:13px;">Analisis Downtime Unit, Component & PS Compliance per Section</div>
@@ -1241,21 +1255,67 @@
     </div>
   </div>
 
-    <div style="flex:1; min-width:140px;">
-      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Filter Section:</label>
-      <select id="dashSection" onchange="renderDashboardKPI()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
-        <option value="ALL">Semua Section</option>
-        <option value="WHEEL">WHEEL</option>
-        <option value="TRACK">TRACK</option>
-        <option value="SUPPORT">SUPPORT</option>
-        <option value="TRANSPORT">TRANSPORT</option>
-      </select>
+  <!-- GRID 2 KOLOM DI LAPTOP (KIRI-KANAN), 1 KOLOM DI HP (ATAS-BAWAH) -->
+  <div class="grid-kpi-2kolom">
+    
+    <!-- KOLOM KIRI: 1. Downtime Per Unit -->
+    <div style="min-width:0;">
+      <div class="sec" style="margin-top:0; border-left-color:#0d6efd;">1. Downtime Per Unit (Jam)</div>
+      <div class="table-wrap" style="max-height:360px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px; text-align:center;">No</th>
+              <th>Nomor Unit</th>
+              <th>Section</th>
+              <th style="text-align:right;">Total Downtime (Jam)</th>
+              <th style="text-align:center;">Frekuensi BD</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyDashUnit"></tbody>
+        </table>
+      </div>
     </div>
-  </div>
 
-  #pageDashboardKPI > div {
-    grid-template-columns: 1fr !important;
-  }
+    <!-- KOLOM KANAN: 2 & 3. Downtime & Frequensi Per Component -->
+    <div style="min-width:0;">
+      <div class="sec" style="margin-top:0; border-left-color:#dc2626;">2 & 3. Downtime & Frequensi Per Component</div>
+      <div class="table-wrap" style="max-height:360px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px; text-align:center;">No</th>
+              <th>Component</th>
+              <th style="text-align:right;">Total Downtime (Jam)</th>
+              <th style="text-align:center;">Frequensi (Kali)</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyDashComp"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BARIS BERIKUTNYA: 4. PS Compliance Per Section -->
+    <div style="min-width:0;">
+      <div class="sec" style="margin-top:0; border-left-color:#198754;">4. PS Compliance Per Section</div>
+      <div class="table-wrap" style="max-height:320px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Section</th>
+              <th style="text-align:center;">Total PS Selesai</th>
+              <th style="text-align:center;">Comply (Tepat Waktu)</th>
+              <th style="text-align:center;">Not Comply</th>
+              <th style="text-align:center;">PS Compliance (%)</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyDashPS"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
 
 
 <!-- MODAL UPDATE TINDAKAN PAP -->
