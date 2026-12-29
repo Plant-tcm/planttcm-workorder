@@ -1293,24 +1293,10 @@
       </div>
     </div>
 
-    <!-- KOLOM KANAN: 4. PS Compliance Per Section -->
-<div id="cardKPIPS" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
-      <div class="sec" style="margin-top:0; border-left-color:#198754;">4. PS Compliance Per Section</div>
-      <div id="chartDashPS" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; margin:8px 0;"></div>
-      <div class="table-wrap" style="max-height:290px;">
-        <table>
-          <thead>
-            <tr>
-              <th>Section</th>
-              <th style="text-align:center;">Total PS</th>
-              <th style="text-align:center;">Comply</th>
-              <th style="text-align:center;">Not Comply</th>
-              <th style="text-align:center;">Compliance (%)</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyDashPS"></tbody>
-        </table>
-      </div>
+    <!-- KOLOM KANAN / FULL: 4. PS Compliance Per Section (Monthly & Week 1 - Week 4) -->
+    <div id="cardKPIPS" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+      <div class="sec" style="margin-top:0; border-left-color:#198754;">4. PS Compliance Per Section (Monthly & Week 1 - Week 4)</div>
+      <div id="wadahMultiPSCompliance" style="margin-top:10px;"></div>
     </div>
 
   </div>
@@ -7833,82 +7819,7 @@ function renderDashboardKPI() {
     '</tr>';
   }).join("") : '<tr><td colspan="4" style="text-align:center; padding:14px; color:#64748b;">Tidak ada data component pada periode ini.</td></tr>';
 
-  // 4. Render Diagram & Tabel PS Compliance Per Section
-  var cacheSvc = {};
-  try { cacheSvc = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || "{}"); } catch (e) {}
-  var histA2B = Array.isArray(cacheSvc.historical) ? cacheSvc.historical : [];
-  var histTrans = Array.isArray(cacheSvc.historicalTransport) ? cacheSvc.historicalTransport : [];
-
-  var psMap = {};
-
-  histA2B.forEach(function(r) {
-    if (String(r[12] || "").trim().toLowerCase() !== "close") return;
-    var dt = parseTanggalFlexible(r[14] || r[2]);
-    if (!lolosFilterPeriodeKPI(dt, bln, thn, periode)) return;
-
-    var sec = String(r[1] || "OTHER").trim().toUpperCase();
-    if (sec === "SSE") sec = "SUPPORT";
-    if (secFilter !== "ALL" && sec !== secFilter) return;
-
-    var compStatus = String(r[17] || "").trim().toLowerCase();
-    if (!psMap[sec]) psMap[sec] = { total: 0, comply: 0, notComply: 0 };
-    psMap[sec].total += 1;
-    if (compStatus === "comply") psMap[sec].comply += 1;
-    else psMap[sec].notComply += 1;
-  });
-
-  histTrans.forEach(function(r) {
-    if (String(r[10] || "").trim().toLowerCase() !== "close") return;
-    var dt = parseTanggalFlexible(r[7] || r[0]);
-    if (!lolosFilterPeriodeKPI(dt, bln, thn, periode)) return;
-
-    var sec = "TRANSPORT";
-    if (secFilter !== "ALL" && sec !== secFilter) return;
-
-    var acc = String(r[11] || "").trim().toLowerCase();
-    if (!psMap[sec]) psMap[sec] = { total: 0, comply: 0, notComply: 0 };
-    psMap[sec].total += 1;
-    if (acc.indexOf("not") === -1 && acc !== "" && acc !== "-") psMap[sec].comply += 1;
-    else psMap[sec].notComply += 1;
-  });
-  var tbodyPS = document.getElementById("tbodyDashPS");
-  var chartPS = document.getElementById("chartDashPS");
-  var listSec = Object.keys(psMap).sort();
-
-  if (chartPS) {
-    if (!listSec.length) {
-      chartPS.innerHTML = '<div style="text-align:center; color:#64748b; font-size:12px; padding:10px;">Tidak ada data grafik PS Compliance.</div>';
-    } else {
-      chartPS.innerHTML =
-        '<div style="font-size:11px; font-weight:bold; color:#001f5b; margin-bottom:8px;">📊 Grafik PS Compliance Per Section (%)</div>' +
-        listSec.map(function(sec) {
-          var d = psMap[sec];
-          var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
-          var barColor = parseFloat(pct) >= 90 ? "#16a34a" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
-          return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:7px; font-size:11px;">' +
-            '<div style="width:85px; font-weight:bold; color:#0f172a;">' + sec + '</div>' +
-            '<div style="flex:1; background:#e2e8f0; border-radius:4px; height:14px; overflow:hidden;">' +
-              '<div style="width:' + pct + '%; background:' + barColor + '; height:100%; border-radius:4px; transition:width 0.3s;"></div>' +
-            '</div>' +
-            '<div style="width:95px; text-align:right; font-weight:bold; color:' + barColor + '; white-space:nowrap;">' + pct + '% (' + d.comply + '/' + d.total + ')</div>' +
-          '</div>';
-        }).join("");
-    }
-  }
-
-  tbodyPS.innerHTML = listSec.length ? listSec.map(function(sec) {
-    var d = psMap[sec];
-    var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
-    var warna = parseFloat(pct) >= 90 ? "#15803d" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
-    return '<tr>' +
-      '<td style="font-weight:bold; color:#001f5b;">' + sec + '</td>' +
-      '<td style="text-align:center; font-weight:bold;">' + d.total + '</td>' +
-      '<td style="text-align:center; color:#15803d; font-weight:bold;">' + d.comply + '</td>' +
-      '<td style="text-align:center; color:#dc2626; font-weight:bold;">' + d.notComply + '</td>' +
-      '<td style="text-align:center; font-weight:bold; color:' + warna + ';">' + pct + '%</td>' +
-    '</tr>';
-  }).join("") : '<tr><td colspan="5" style="text-align:center; padding:14px; color:#64748b;">Tidak ada data PS selesai pada periode ini.</td></tr>';
-
+  renderSemuaPeriodePSCompliance(bln, thn, secFilter);
   renderParetoMatrixDashboard(sortedComps, matrixMap);
   renderTimelineUnitDashboard(semuaWO, bln, thn, secFilter);
 
@@ -8508,6 +8419,145 @@ async function exportDashboardKPIExcel() {
     if (btnExp) { btnExp.disabled = false; btnExp.innerHTML = teksAsli; }
   }
 }
+function renderSemuaPeriodePSCompliance(bln, thn, secFilter) {
+  var wadah = document.getElementById("wadahMultiPSCompliance");
+  if (!wadah) return;
+
+  var cacheSvc = {};
+  try { cacheSvc = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || "{}"); } catch (e) {}
+  var histA2B = Array.isArray(cacheSvc.historical) ? cacheSvc.historical : [];
+  var histTrans = Array.isArray(cacheSvc.historicalTransport) ? cacheSvc.historicalTransport : [];
+
+  var daftarPeriode = [
+    { key: "ALL", label: "📅 MONTHLY (1 Bulan Penuh)" },
+    { key: "W1",  label: "📌 WEEK 1 (Tgl 1 - 7)" },
+    { key: "W2",  label: "📌 WEEK 2 (Tgl 8 - 14)" },
+    { key: "W3",  label: "📌 WEEK 3 (Tgl 15 - 21)" },
+    { key: "W4",  label: "📌 WEEK 4 (Tgl 22 - Akhir Bulan)" }
+  ];
+
+  function hitungPSUntukPeriode(kodePeriode) {
+    var psMap = {};
+
+    histA2B.forEach(function(r) {
+      if (String(r[12] || "").trim().toLowerCase() !== "close") return;
+      var dt = parseTanggalFlexible(r[14] || r[2]);
+      if (!lolosFilterPeriodeKPI(dt, bln, thn, kodePeriode)) return;
+
+      var sec = String(r[1] || "OTHER").trim().toUpperCase();
+      if (sec === "SSE") sec = "SUPPORT";
+      if (secFilter !== "ALL" && sec !== secFilter) return;
+
+      var compStatus = String(r[17] || "").trim().toLowerCase();
+      if (!psMap[sec]) psMap[sec] = { total: 0, comply: 0, notComply: 0 };
+      psMap[sec].total += 1;
+      if (compStatus === "comply") psMap[sec].comply += 1;
+      else psMap[sec].notComply += 1;
+    });
+
+    histTrans.forEach(function(r) {
+      if (String(r[10] || "").trim().toLowerCase() !== "close") return;
+      var dt = parseTanggalFlexible(r[7] || r[0]);
+      if (!lolosFilterPeriodeKPI(dt, bln, thn, kodePeriode)) return;
+
+      var sec = "TRANSPORT";
+      if (secFilter !== "ALL" && sec !== secFilter) return;
+
+      var acc = String(r[11] || "").trim().toLowerCase();
+      if (!psMap[sec]) psMap[sec] = { total: 0, comply: 0, notComply: 0 };
+      psMap[sec].total += 1;
+      if (acc.indexOf("not") === -1 && acc !== "" && acc !== "-") psMap[sec].comply += 1;
+      else psMap[sec].notComply += 1;
+    });
+
+    return psMap;
+  }
+
+  function buatKartuPS(itemPeriode, isFullWidth) {
+    var psMap = hitungPSUntukPeriode(itemPeriode.key);
+    var listSec = Object.keys(psMap).sort();
+
+    var sumTotal = 0, sumComply = 0, sumNot = 0;
+    listSec.forEach(function(s) {
+      sumTotal += psMap[s].total;
+      sumComply += psMap[s].comply;
+      sumNot += psMap[s].notComply;
+    });
+    var sumPct = sumTotal > 0 ? ((sumComply / sumTotal) * 100).toFixed(1) : "0.0";
+    var sumWarna = parseFloat(sumPct) >= 90 ? "#15803d" : (parseFloat(sumPct) >= 75 ? "#d97706" : "#dc2626");
+
+    var chartHtml = !listSec.length
+      ? '<div style="text-align:center; color:#64748b; font-size:11.5px; padding:8px;">Tidak ada data PS selesai pada periode ini.</div>'
+      : listSec.map(function(sec) {
+          var d = psMap[sec];
+          var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
+          var barColor = parseFloat(pct) >= 90 ? "#16a34a" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
+          return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:11px;">' +
+            '<div style="width:82px; font-weight:bold; color:#0f172a;">' + sec + '</div>' +
+            '<div style="flex:1; background:#e2e8f0; border-radius:4px; height:13px; overflow:hidden;">' +
+              '<div style="width:' + pct + '%; background:' + barColor + '; height:100%; border-radius:4px;"></div>' +
+            '</div>' +
+            '<div style="width:92px; text-align:right; font-weight:bold; color:' + barColor + '; white-space:nowrap;">' + pct + '% (' + d.comply + '/' + d.total + ')</div>' +
+          '</div>';
+        }).join("");
+
+    var rowsHtml = !listSec.length
+      ? '<tr><td colspan="5" style="text-align:center; padding:10px; color:#64748b; font-size:11.5px;">Belum ada data PS selesai.</td></tr>'
+      : listSec.map(function(sec) {
+          var d = psMap[sec];
+          var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
+          var warna = parseFloat(pct) >= 90 ? "#15803d" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
+          return '<tr>' +
+            '<td style="font-weight:bold; color:#001f5b; padding:6px 8px;">' + sec + '</td>' +
+            '<td style="text-align:center; font-weight:bold; padding:6px 8px;">' + d.total + '</td>' +
+            '<td style="text-align:center; color:#15803d; font-weight:bold; padding:6px 8px;">' + d.comply + '</td>' +
+            '<td style="text-align:center; color:#dc2626; font-weight:bold; padding:6px 8px;">' + d.notComply + '</td>' +
+            '<td style="text-align:center; font-weight:bold; color:' + warna + '; padding:6px 8px;">' + pct + '%</td>' +
+          '</tr>';
+        }).join("") +
+        '<tr style="background:#f1f5f9; border-top:2px solid #94a3b8;">' +
+          '<td style="font-weight:bold; color:#0f172a; padding:6px 8px;">TOTAL</td>' +
+          '<td style="text-align:center; font-weight:bold; padding:6px 8px;">' + sumTotal + '</td>' +
+          '<td style="text-align:center; color:#15803d; font-weight:bold; padding:6px 8px;">' + sumComply + '</td>' +
+          '<td style="text-align:center; color:#dc2626; font-weight:bold; padding:6px 8px;">' + sumNot + '</td>' +
+          '<td style="text-align:center; font-weight:bold; color:' + sumWarna + '; padding:6px 8px;">' + sumPct + '%</td>' +
+        '</tr>';
+
+    var spanAttr = isFullWidth ? ' style="grid-column:1 / -1; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;"'
+                               : ' style="min-width:0; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;"';
+
+    return '<div' + spanAttr + '>' +
+      '<div style="font-weight:bold; font-size:12px; color:#001f5b; margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid #cbd5e1;">' + itemPeriode.label + '</div>' +
+      '<div style="background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:8px; margin-bottom:8px;">' + chartHtml + '</div>' +
+      '<div class="table-wrap" style="margin-top:0;">' +
+        '<table style="font-size:11.5px;">' +
+          '<thead>' +
+            '<tr>' +
+              '<th style="padding:6px 8px;">Section</th>' +
+              '<th style="text-align:center; padding:6px 8px;">Total PS</th>' +
+              '<th style="text-align:center; padding:6px 8px;">Comply</th>' +
+              '<th style="text-align:center; padding:6px 8px;">Not Comply</th>' +
+              '<th style="text-align:center; padding:6px 8px;">Compliance (%)</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // Monthly lebar penuh di atas, diikuti Week 1 - Week 4 dalam grid 2 kolom (kiri-kanan di laptop, atas-bawah di HP)
+  var htmlAll = '<div class="grid-kpi-2kolom" style="gap:14px;">';
+  htmlAll += buatKartuPS(daftarPeriode[0], true);  // Monthly
+  htmlAll += buatKartuPS(daftarPeriode[1], false); // Week 1
+  htmlAll += buatKartuPS(daftarPeriode[2], false); // Week 2
+  htmlAll += buatKartuPS(daftarPeriode[3], false); // Week 3
+  htmlAll += buatKartuPS(daftarPeriode[4], false); // Week 4
+  htmlAll += '</div>';
+
+  wadah.innerHTML = htmlAll;
+}
+
 </script>
 </body>
 </html>
