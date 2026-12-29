@@ -1253,62 +1253,9 @@
     </div>
   </div>
 
-  <!-- 1. Downtime Per Unit -->
-  <div style="margin-bottom:20px;">
-    <div class="sec" style="margin-top:0; border-left-color:#0d6efd;">1. Downtime Per Unit (Jam)</div>
-    <div class="table-wrap" style="max-height:340px;">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:45px; text-align:center;">No</th>
-            <th>Nomor Unit</th>
-            <th>Section</th>
-            <th style="text-align:right;">Total Downtime (Jam)</th>
-            <th style="text-align:center;">Frekuensi BD</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyDashUnit"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- 2 & 3. Downtime & Frequensi Per Component -->
-  <div style="margin-bottom:20px;">
-    <div class="sec" style="border-left-color:#dc2626;">2 & 3. Downtime & Frequensi Per Component</div>
-    <div class="table-wrap" style="max-height:340px;">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:45px; text-align:center;">No</th>
-            <th>Component</th>
-            <th style="text-align:right;">Total Downtime (Jam)</th>
-            <th style="text-align:center;">Frequensi (Kali)</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyDashComp"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- 4. PS Compliance Per Section -->
-  <div>
-    <div class="sec" style="border-left-color:#198754;">4. PS Compliance Per Section</div>
-    <div class="table-wrap" style="max-height:300px;">
-      <table>
-        <thead>
-          <tr>
-            <th>Section</th>
-            <th style="text-align:center;">Total PS Selesai</th>
-            <th style="text-align:center;">Comply (Tepat Waktu)</th>
-            <th style="text-align:center;">Not Comply</th>
-            <th style="text-align:center;">PS Compliance (%)</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyDashPS"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
+  #pageDashboardKPI > div {
+    grid-template-columns: 1fr !important;
+  }
 
 
 <!-- MODAL UPDATE TINDAKAN PAP -->
