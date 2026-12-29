@@ -282,6 +282,11 @@
         <span>4. Monitoring PRF A2B (GL up)</span><span>➔</span>
 <button type="button" id="menuServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:flex; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#7c3aed; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">        <span>5. Service (Plan & Historical)</span><span>➔</span>
       </button>
+        <!-- Tambahkan di bagian daftar tombol menu utama -->
+<button class="menu-btn" style="background-color: #d97706;" onclick="bukaDashboard()">
+    <span>📊 6. Dashboard KPI Plant</span>
+    <span>→</span>
+</button>
       <button type="button" id="btnAdminLogLogin" onclick="bukaHalamanLogLogin()" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
         <span>📓 History Log Login (Admin)</span><span>→</span>
       </button>
@@ -315,6 +320,7 @@
     <button type="button" id="navPrfA2B" onclick="bukaHalamanPrfA2B()" style="display:none; background:#0369a1; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">4. Monitoring PRF A2B (GL Up)</button>
     <button type="button" id="navServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:inline-block; background:#7c3aed; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">5. Service</button>
   </div>
+  <button type="button" id="navDashboardKPI" onclick="bukaHalamanDashboardKPI()" style="display:inline-block; background:#d97706; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">📊 6. Dashboard</button>
   <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">Logout</button>
 </div>
 <div id="pageReport" class="box" style="display:none;">
@@ -1182,6 +1188,124 @@
     </div>
   </div>
 </div> <!-- Penutup #pageServiceTCM -->
+  <!-- =========================================================================
+     HALAMAN 7: DASHBOARD KPI PLANT (DOWNTIME & PS COMPLIANCE)
+     ========================================================================= -->
+<div id="pageDashboardKPI" class="box" style="display:none; max-width:98%; margin:20px auto; padding:24px;">
+  <div style="text-align:center; margin-bottom:16px;">
+    <h2 style="margin:0 0 4px 0; color:#001f5b;">📊 DASHBOARD KPI PLANT (OFFLINE)</h2>
+    <div class="sub" style="color:#64748b; font-size:13px;">Analisis Downtime Unit, Component & PS Compliance per Section</div>
+  </div>
+
+  <!-- Filter Bulan, Tahun & Periode Mingguan -->
+  <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
+    <div style="flex:1; min-width:140px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Bulan:</label>
+      <select id="dashBulan" onchange="renderDashboardKPI()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
+        <option value="0">Januari</option>
+        <option value="1">Februari</option>
+        <option value="2">Maret</option>
+        <option value="3">April</option>
+        <option value="4">Mei</option>
+        <option value="5">Juni</option>
+        <option value="6">Juli</option>
+        <option value="7">Agustus</option>
+        <option value="8">September</option>
+        <option value="9">Oktober</option>
+        <option value="10">November</option>
+        <option value="11">Desember</option>
+      </select>
+    </div>
+
+    <div style="flex:1; min-width:110px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Tahun:</label>
+      <select id="dashTahun" onchange="renderDashboardKPI()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
+        <option value="2025">2025</option>
+        <option value="2026" selected>2026</option>
+        <option value="2027">2027</option>
+      </select>
+    </div>
+
+    <div style="flex:1.5; min-width:200px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Periode Waktu:</label>
+      <select id="dashPeriode" onchange="renderDashboardKPI()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
+        <option value="ALL">1 Bulan Penuh</option>
+        <option value="W1">Minggu 1 (Tgl 1 - 7)</option>
+        <option value="W2">Minggu 2 (Tgl 8 - 14)</option>
+        <option value="W3">Minggu 3 (Tgl 15 - 21)</option>
+        <option value="W4">Minggu 4 (Tgl 22 - Akhir Bulan)</option>
+      </select>
+    </div>
+
+    <div style="flex:1; min-width:140px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#001f5b; margin-bottom:4px;">Filter Section:</label>
+      <select id="dashSection" onchange="renderDashboardKPI()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; margin:0;">
+        <option value="ALL">Semua Section</option>
+        <option value="WHEEL">WHEEL</option>
+        <option value="TRACK">TRACK</option>
+        <option value="SUPPORT">SUPPORT</option>
+        <option value="TRANSPORT">TRANSPORT</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 1. Downtime Per Unit -->
+  <div style="margin-bottom:20px;">
+    <div class="sec" style="margin-top:0; border-left-color:#0d6efd;">1. Downtime Per Unit (Jam)</div>
+    <div class="table-wrap" style="max-height:340px;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45px; text-align:center;">No</th>
+            <th>Nomor Unit</th>
+            <th>Section</th>
+            <th style="text-align:right;">Total Downtime (Jam)</th>
+            <th style="text-align:center;">Frekuensi BD</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyDashUnit"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2 & 3. Downtime & Frequensi Per Component -->
+  <div style="margin-bottom:20px;">
+    <div class="sec" style="border-left-color:#dc2626;">2 & 3. Downtime & Frequensi Per Component</div>
+    <div class="table-wrap" style="max-height:340px;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45px; text-align:center;">No</th>
+            <th>Component</th>
+            <th style="text-align:right;">Total Downtime (Jam)</th>
+            <th style="text-align:center;">Frequensi (Kali)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyDashComp"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4. PS Compliance Per Section -->
+  <div>
+    <div class="sec" style="border-left-color:#198754;">4. PS Compliance Per Section</div>
+    <div class="table-wrap" style="max-height:300px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Section</th>
+            <th style="text-align:center;">Total PS Selesai</th>
+            <th style="text-align:center;">Comply (Tepat Waktu)</th>
+            <th style="text-align:center;">Not Comply</th>
+            <th style="text-align:center;">PS Compliance (%)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyDashPS"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 
 <!-- MODAL UPDATE TINDAKAN PAP -->
 <div id="modalUpdatePap" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:9999; justify-content:center; align-items:center;">
@@ -1963,6 +2087,7 @@ function semuaHalamanSembunyi() {
   if (document.getElementById("pageCekBL")) document.getElementById("pageCekBL").style.display = "none"; // <-- HARUS DI DALAM SINI
 if (document.getElementById("pagePrfA2B")) document.getElementById("pagePrfA2B").style.display = "none";
   if (document.getElementById("pageServiceTCM")) document.getElementById("pageServiceTCM").style.display = "none";
+  if (document.getElementById("pageDashboardKPI")) document.getElementById("pageDashboardKPI").style.display = "none";
 }
 
 function tampilkanMenuSesuaiRole() {
@@ -7456,6 +7581,189 @@ document.addEventListener("keydown", function(e) {
     }
   }
 });
+function bukaHalamanDashboardKPI() {
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "98%";
+  }
+  document.getElementById("pageDashboardKPI").style.display = "block";
+
+  var now = new Date();
+  document.getElementById("dashBulan").value = now.getMonth();
+  document.getElementById("dashTahun").value = now.getFullYear();
+  renderDashboardKPI();
+}
+
+function parseTanggalFlexible(str) {
+  var s = String(str || "").trim();
+  if (!s || s === "-") return null;
+
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    var p = s.slice(0, 10).split("-");
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  }
+
+  var mapBln = {
+    jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5,
+    jul: 6, agu: 7, ags: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11
+  };
+  var parts = s.split(/[-\/]/);
+  if (parts.length === 3) {
+    var d = parseInt(parts[0], 10);
+    var mStr = parts[1].toLowerCase().slice(0, 3);
+    var m = isNaN(parseInt(parts[1], 10)) ? mapBln[mStr] : (parseInt(parts[1], 10) - 1);
+    var y = parseInt(parts[2], 10);
+    if (y < 100) y += 2000;
+    if (!isNaN(d) && m !== undefined && !isNaN(y)) {
+      return new Date(y, m, d);
+    }
+  }
+  var dt = new Date(s);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function lolosFilterPeriodeKPI(dateObj, targetBulan, targetTahun, periode) {
+  if (!dateObj || isNaN(dateObj.getTime())) return false;
+  if (dateObj.getMonth() !== parseInt(targetBulan, 10)) return false;
+  if (dateObj.getFullYear() !== parseInt(targetTahun, 10)) return false;
+
+  var tgl = dateObj.getDate();
+  if (periode === "ALL") return true;
+  if (periode === "W1") return tgl >= 1 && tgl <= 7;
+  if (periode === "W2") return tgl >= 8 && tgl <= 14;
+  if (periode === "W3") return tgl >= 15 && tgl <= 21;
+  if (periode === "W4") return tgl >= 22; // Tgl 22 sampai akhir bulan
+  return false;
+}
+
+function hitungJamDowntimeWO(jamBD, jamRFU) {
+  var bd = (typeof rapikanJamCetak === "function") ? rapikanJamCetak(jamBD) : String(jamBD || "");
+  var rfu = (typeof rapikanJamCetak === "function") ? rapikanJamCetak(jamRFU) : String(jamRFU || "");
+  if (!bd || !rfu || bd === "-" || rfu === "-" || bd.indexOf(":") === -1 || rfu.indexOf(":") === -1) return 0;
+
+  var p1 = bd.split(":").map(Number);
+  var p2 = rfu.split(":").map(Number);
+  if (isNaN(p1[0]) || isNaN(p1[1]) || isNaN(p2[0]) || isNaN(p2[1])) return 0;
+
+  var diffMenit = (p2[0] * 60 + p2[1]) - (p1[0] * 60 + p1[1]);
+  if (diffMenit < 0) diffMenit += 24 * 60;
+  return diffMenit / 60;
+}
+
+function renderDashboardKPI() {
+  var bln = document.getElementById("dashBulan").value;
+  var thn = document.getElementById("dashTahun").value;
+  var periode = document.getElementById("dashPeriode").value;
+  var secFilter = document.getElementById("dashSection").value;
+
+  var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
+  var unitMap = {};
+  var compMap = {};
+
+  semuaWO.forEach(function(w) {
+    if (String(w.statusApproval || "").toUpperCase() === "REJECTED") return;
+    var dt = parseTanggalFlexible(w.tanggal);
+    if (!lolosFilterPeriodeKPI(dt, bln, thn, periode)) return;
+
+    var unit = String(w.nomorUnit || "Unknown").trim().toUpperCase();
+    var sec = (typeof getSectionDariUnit === "function") ? getSectionDariUnit(unit) : "OTHER";
+    if (secFilter !== "ALL" && sec !== secFilter) return;
+
+    var comp = String(w.component || "Lainnya").trim();
+    var durasi = hitungJamDowntimeWO(w.jamBD, w.jamRFU);
+
+    if (!unitMap[unit]) unitMap[unit] = { section: sec, jam: 0, freq: 0 };
+    unitMap[unit].jam += durasi;
+    unitMap[unit].freq += 1;
+
+    if (!compMap[comp]) compMap[comp] = { jam: 0, freq: 0 };
+    compMap[comp].jam += durasi;
+    compMap[comp].freq += 1;
+  });
+
+  // 1. Render Downtime Per Unit
+  var tbodyUnit = document.getElementById("tbodyDashUnit");
+  var sortedUnits = Object.entries(unitMap).sort(function(a, b) { return b[1].jam - a[1].jam; });
+  tbodyUnit.innerHTML = sortedUnits.length ? sortedUnits.map(function(entry, idx) {
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="font-weight:bold; color:#001f5b;">' + entry[0] + '</td>' +
+      '<td>' + entry[1].section + '</td>' +
+      '<td style="text-align:right; font-weight:bold; color:#dc2626;">' + entry[1].jam.toFixed(2) + ' Jam</td>' +
+      '<td style="text-align:center;">' + entry[1].freq + 'x</td>' +
+    '</tr>';
+  }).join("") : '<tr><td colspan="5" style="text-align:center; padding:14px; color:#64748b;">Tidak ada data downtime unit pada periode ini.</td></tr>';
+
+  // 2 & 3. Render Downtime & Frequensi Per Component
+  var tbodyComp = document.getElementById("tbodyDashComp");
+  var sortedComps = Object.entries(compMap).sort(function(a, b) { return b[1].jam - a[1].jam; });
+  tbodyComp.innerHTML = sortedComps.length ? sortedComps.map(function(entry, idx) {
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="font-weight:bold;">' + entry[0] + '</td>' +
+      '<td style="text-align:right; font-weight:bold; color:#dc2626;">' + entry[1].jam.toFixed(2) + ' Jam</td>' +
+      '<td style="text-align:center; font-weight:bold;">' + entry[1].freq + 'x</td>' +
+    '</tr>';
+  }).join("") : '<tr><td colspan="4" style="text-align:center; padding:14px; color:#64748b;">Tidak ada data component pada periode ini.</td></tr>';
+
+  // 4. Render PS Compliance Per Section (dari Historical A2B & Transport)
+  var cacheSvc = {};
+  try { cacheSvc = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || "{}"); } catch (e) {}
+  var histA2B = Array.isArray(cacheSvc.historical) ? cacheSvc.historical : [];
+  var histTrans = Array.isArray(cacheSvc.historicalTransport) ? cacheSvc.historicalTransport : [];
+
+  var psMap = {};
+
+  // Data Historical A2B: r[1]=Section, r[12]=Status PS, r[14]=Tanggal_Service, r[17]=PS_Complience
+  histA2B.forEach(function(r) {
+    if (String(r[12] || "").trim().toLowerCase() !== "close") return;
+    var dt = parseTanggalFlexible(r[14] || r[2]);
+    if (!lolosFilterPeriodeKPI(dt, bln, thn, periode)) return;
+
+    var sec = String(r[1] || "OTHER").trim().toUpperCase();
+    if (sec === "SSE") sec = "SUPPORT";
+    if (secFilter !== "ALL" && sec !== secFilter) return;
+
+    var compStatus = String(r[17] || "").trim().toLowerCase();
+    if (!psMap[sec]) psMap[sec] = { total: 0, comply: 0, notComply: 0 };
+    psMap[sec].total += 1;
+    if (compStatus === "comply") psMap[sec].comply += 1;
+    else psMap[sec].notComply += 1;
+  });
+
+  // Data Historical Transport: r[7]=DATE2, r[10]=Status, r[11]=Accuracy
+  histTrans.forEach(function(r) {
+    if (String(r[10] || "").trim().toLowerCase() !== "close") return;
+    var dt = parseTanggalFlexible(r[7] || r[0]);
+    if (!lolosFilterPeriodeKPI(dt, bln, thn, periode)) return;
+
+    var sec = "TRANSPORT";
+    if (secFilter !== "ALL" && sec !== secFilter) return;
+
+    var acc = String(r[11] || "").trim().toLowerCase();
+    if (!psMap[sec]) psMap[sec] = { total: 0, comply: 0, notComply: 0 };
+    psMap[sec].total += 1;
+    if (acc.indexOf("not") === -1 && acc !== "" && acc !== "-") psMap[sec].comply += 1;
+    else psMap[sec].notComply += 1;
+  });
+
+  var tbodyPS = document.getElementById("tbodyDashPS");
+  var listSec = Object.keys(psMap).sort();
+  tbodyPS.innerHTML = listSec.length ? listSec.map(function(sec) {
+    var d = psMap[sec];
+    var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
+    var warna = parseFloat(pct) >= 90 ? "#15803d" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
+    return '<tr>' +
+      '<td style="font-weight:bold; color:#001f5b;">' + sec + '</td>' +
+      '<td style="text-align:center; font-weight:bold;">' + d.total + '</td>' +
+      '<td style="text-align:center; color:#15803d; font-weight:bold;">' + d.comply + '</td>' +
+      '<td style="text-align:center; color:#dc2626; font-weight:bold;">' + d.notComply + '</td>' +
+      '<td style="text-align:center; font-weight:bold; color:' + warna + ';">' + pct + '%</td>' +
+    '</tr>';
+  }).join("") : '<tr><td colspan="5" style="text-align:center; padding:14px; color:#64748b;">Tidak ada data PS selesai pada periode ini.</td></tr>';
+}
 
 </script>
 </body>
