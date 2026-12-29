@@ -8284,6 +8284,7 @@ function ambilBarisTabelKPI(tableEl, tipeExtra) {
   });
   return hasil.length ? hasil : [["Tidak ada data"]];
 }
+
 function kemasFilesKeXlsxBlob(files) {
   var enc = new TextEncoder();
   var crcTable = new Uint32Array(256);
@@ -8348,6 +8349,129 @@ function kemasFilesKeXlsxBlob(files) {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   });
 }
+function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimeline, imgHrs, imgFrq) {
+  var enc = new TextEncoder();
+  var files = {};
+  var escXml = function(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  };
+  var colLetter = function(n) {
+    var s = "";
+    while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
+    return s;
+  };
+
+  var hXml = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + '>';
+  var nsMain = "http://openxmlformats.org";
+  var nsRel  = "http://openxmlformats.org";
+  var nsPkg  = "http://openxmlformats.org";
+  var nsTyp  = "http://openxmlformats.org";
+  var nsDrw  = "http://openxmlformats.org";
+  var nsA    = "http://openxmlformats.org";
+
+  function buatSheet(rows, hasDraw) {
+    var out = [hXml, '<worksheet xmlns="', nsMain, '" xmlns:r="', nsRel, '"><sheetData>'];
+    rows.forEach(function(row, rIdx) {
+      var rNum = rIdx + 1;
+      out.push('<row r="' + rNum + '">');
+      row.forEach(function(val, cIdx) {
+        var ref = colLetter(cIdx) + rNum;
+        var st = (rIdx === 0) ? ' s="1"' : ' s="2"';
+        var num = String(val).replace(/,/g, ".");
+        if (rIdx > 0 && /^-?\d+(\.\d+)?$/.test(num)) {
+          out.push('<c r="' + ref + '"' + st + '><v>' + num + '</v></c>');
+        } else {
+          out.push('<c r="' + ref + '"' + st + ' t="inlineStr"><is><t>' + escXml(val) + '</t></is></c>');
+        }
+      });
+      out.push('</row>');
+    });
+    out.push('</sheetData>', hasDraw ? '<drawing r:id="rId1"/>' : '', '</worksheet>');
+    return enc.encode(out.join(""));
+  }
+
+  var adaGbr = Boolean(imgHrs || imgFrq);
+  files["[Content_Types].xml"] = enc.encode([
+    hXml, '<Types xmlns="', nsTyp, '">',
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>',
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>',
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    '<Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    '<Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    '<Override PartName="/xl/worksheets/sheet5.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    adaGbr ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '',
+    '</Types>'
+  ].join(""));
+
+  files["_rels/.rels"] = enc.encode([
+    hXml, '<Relationships xmlns="', nsPkg, '">',
+    '<Relationship Id="rId1" Type="', nsRel, '/officeDocument" Target="xl/workbook.xml"/></Relationships>'
+  ].join(""));
+
+  files["xl/workbook.xml"] = enc.encode([
+    hXml, '<workbook xmlns="', nsMain, '" xmlns:r="', nsRel, '"><sheets>',
+    '<sheet name="1_PS_Compliance" sheetId="1" r:id="rId1"/><sheet name="2_Downtime_Unit" sheetId="2" r:id="rId2"/>',
+    '<sheet name="3_Pareto_Component" sheetId="3" r:id="rId3"/><sheet name="4_Pareto_Matrix" sheetId="4" r:id="rId4"/>',
+    '<sheet name="5_Timeline_Harian" sheetId="5" r:id="rId5"/></sheets></workbook>'
+  ].join(""));
+
+  files["xl/_rels/workbook.xml.rels"] = enc.encode([
+    hXml, '<Relationships xmlns="', nsPkg, '">',
+    '<Relationship Id="rId1" Type="', nsRel, '/worksheet" Target="worksheets/sheet1.xml"/>',
+    '<Relationship Id="rId2" Type="', nsRel, '/worksheet" Target="worksheets/sheet2.xml"/>',
+    '<Relationship Id="rId3" Type="', nsRel, '/worksheet" Target="worksheets/sheet3.xml"/>',
+    '<Relationship Id="rId4" Type="', nsRel, '/worksheet" Target="worksheets/sheet4.xml"/>',
+    '<Relationship Id="rId5" Type="', nsRel, '/worksheet" Target="worksheets/sheet5.xml"/>',
+    '<Relationship Id="rId6" Type="', nsRel, '/styles" Target="styles.xml"/></Relationships>'
+  ].join(""));
+
+  files["xl/styles.xml"] = enc.encode([
+    hXml, '<styleSheet xmlns="', nsMain, '">',
+    '<fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>',
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF001F5B"/></patternFill></fill></fills>',
+    '<borders count="2"><border/><border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border></borders>',
+    '<cellXfs count="3"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf borderId="1" applyBorder="1"/></cellXfs></styleSheet>'
+  ].join(""));
+
+  files["xl/worksheets/sheet1.xml"] = buatSheet(rowsPS, false);
+  files["xl/worksheets/sheet2.xml"] = buatSheet(rowsUnit, false);
+  files["xl/worksheets/sheet3.xml"] = buatSheet(rowsComp, adaGbr);
+  files["xl/worksheets/sheet4.xml"] = buatSheet(rowsMatrix, false);
+  files["xl/worksheets/sheet5.xml"] = buatSheet(rowsTimeline, false);
+
+  if (adaGbr) {
+    var rStart = rowsComp.length + 2;
+    var dRels = [hXml, '<Relationships xmlns="', nsPkg, '">'];
+    var dXml  = [hXml, '<xdr:wsDr xmlns:xdr="', nsDrw, '" xmlns:a="', nsA, '" xmlns:r="', nsRel, '">'];
+    var addPic = function(rId, pId, nm, c1, c2, r1, r2) {
+      return '<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>' + c1 + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + r1 + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
+        '<xdr:to><xdr:col>' + c2 + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + r2 + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>' +
+        '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + pId + '" name="' + nm + '"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
+        '<xdr:blipFill><a:blip r:embed="' + rId + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
+        '<xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>';
+    };
+    if (imgHrs) {
+      files["xl/media/image1.png"] = imgHrs.bytes;
+      dRels.push('<Relationship Id="rId1" Type="', nsRel, '/image" Target="../media/image1.png"/>');
+      dXml.push(addPic("rId1", 2, "Pareto_Hrs", 0, 5, rStart, rStart + 14));
+    }
+    if (imgFrq) {
+      files["xl/media/image2.png"] = imgFrq.bytes;
+      dRels.push('<Relationship Id="rId2" Type="', nsRel, '/image" Target="../media/image2.png"/>');
+      dXml.push(addPic("rId2", 3, "Pareto_Frq", 6, 11, rStart, rStart + 14));
+    }
+    dRels.push('</Relationships>');
+    dXml.push('</xdr:wsDr>');
+    files["xl/worksheets/_rels/sheet3.xml.rels"] = enc.encode([hXml, '<Relationships xmlns="', nsPkg, '"><Relationship Id="rId1" Type="', nsRel, '/drawing" Target="../drawings/drawing1.xml"/></Relationships>'].join(""));
+    files["xl/drawings/drawing1.xml"] = enc.encode(dXml.join(""));
+    files["xl/drawings/_rels/drawing1.xml.rels"] = enc.encode(dRels.join(""));
+  }
+  return files;
+}
+
 async function exportDashboardKPIExcel() {
   var selBln = document.getElementById("dashBulan");
   var namaBln = selBln ? selBln.options[selBln.selectedIndex].text : "";
@@ -8371,122 +8495,20 @@ async function exportDashboardKPIExcel() {
     var rowsMatrix   = ambilBarisTabelKPI(document.getElementById("tabelParetoMatrix"), "");
     var rowsTimeline = ambilBarisTabelKPI(document.getElementById("tabelTimelineUnit"), "");
 
-    var escXml = function(s) {
-      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    };
-    var colLetter = function(n) {
-      var s = "";
-      while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
-      return s;
-    };
+    var files = siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimeline, imgHrs, imgFrq);
+    var xlsxBlob = kemasFilesKeXlsxBlob(files);
 
-    var nsMain  = "http://openxmlformats.org";
-    var nsRel   = "http://openxmlformats.org";
-    var nsPkg   = "http://openxmlformats.org";
-    var nsTypes = "http://openxmlformats.org";
-    var nsDraw  = "http://openxmlformats.org";
-    var nsA     = "http://openxmlformats.org";
+    var namaFile = ("Dashboard_KPI_Plant_" + secAktif + "_" + namaBln + "_" + thn + "_" + namaPer)
+      .replace(/\s+/g, "_")
+      .replace(/[\/\\:*?"<>|]/g, "-") + ".xlsx";
 
-    function buatSheetXml(rows, hasDrawing) {
-      var xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="' + nsMain + '" xmlns:r="' + nsRel + '"><sheetData>';
-      rows.forEach(function(row, rIdx) {
-        var rowNum = rIdx + 1;
-        xml += '<row r="' + rowNum + '">';
-        row.forEach(function(val, cIdx) {
-          var ref = colLetter(cIdx) + rowNum;
-          var style = (rIdx === 0) ? ' s="1"' : ' s="2"';
-          var cleanNum = String(val).replace(/,/g, ".");
-          if (rIdx > 0 && /^-?\d+(\.\d+)?$/.test(cleanNum)) {
-            xml += '<c r="' + ref + '"' + style + '><v>' + cleanNum + '</v></c>';
-          } else {
-            xml += '<c r="' + ref + '"' + style + ' t="inlineStr"><is><t>' + escXml(val) + '</t></is></c>';
-          }
-        });
-        xml += '</row>';
-      });
-      xml += '</sheetData>' + (hasDrawing ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
-      return xml;
-    }
-
-    var startRowChart = rowsComp.length + 2;
-    var adaGambar = Boolean(imgHrs || imgFrq);
-    var files = {};
-    var enc = new TextEncoder();
-
-    files["[Content_Types].xml"] = enc.encode(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="' + nsTypes + '">' +
-      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
-      '<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' +
-      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
-      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
-      '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
-      '<Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
-      '<Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
-      '<Override PartName="/xl/worksheets/sheet5.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
-      (adaGambar ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') +
-      '</Types>'
-    );
-
-    files["_rels/.rels"] = enc.encode(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + nsPkg + '">' +
-      '<Relationship Id="rId1" Type="' + nsRel + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'
-    );
-
-    files["xl/workbook.xml"] = enc.encode(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="' + nsMain + '" xmlns:r="' + nsRel + '"><sheets>' +
-      '<sheet name="1_PS_Compliance" sheetId="1" r:id="rId1"/><sheet name="2_Downtime_Unit" sheetId="2" r:id="rId2"/>' +
-      '<sheet name="3_Pareto_Component" sheetId="3" r:id="rId3"/><sheet name="4_Pareto_Matrix" sheetId="4" r:id="rId4"/>' +
-      '<sheet name="5_Timeline_Harian" sheetId="5" r:id="rId5"/></sheets></workbook>'
-    );
-
-    files["xl/_rels/workbook.xml.rels"] = enc.encode(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + nsPkg + '">' +
-      '<Relationship Id="rId1" Type="' + nsRel + '/worksheet" Target="worksheets/sheet1.xml"/>' +
-      '<Relationship Id="rId2" Type="' + nsRel + '/worksheet" Target="worksheets/sheet2.xml"/>' +
-      '<Relationship Id="rId3" Type="' + nsRel + '/worksheet" Target="worksheets/sheet3.xml"/>' +
-      '<Relationship Id="rId4" Type="' + nsRel + '/worksheet" Target="worksheets/sheet4.xml"/>' +
-      '<Relationship Id="rId5" Type="' + nsRel + '/worksheet" Target="worksheets/sheet5.xml"/>' +
-      '<Relationship Id="rId6" Type="' + nsRel + '/styles" Target="styles.xml"/></Relationships>'
-    );
-
-    files["xl/styles.xml"] = enc.encode(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="' + nsMain + '">' +
-      '<fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
-      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF001F5B"/></patternFill></fill></fills>' +
-      '<borders count="2"><border/><border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border></borders>' +
-      '<cellXfs count="3"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf borderId="1" applyBorder="1"/></cellXfs></styleSheet>'
-    );
-
-    files["xl/worksheets/sheet1.xml"] = enc.encode(buatSheetXml(rowsPS, false));
-    files["xl/worksheets/sheet2.xml"] = enc.encode(buatSheetXml(rowsUnit, false));
-    files["xl/worksheets/sheet3.xml"] = enc.encode(buatSheetXml(rowsComp, adaGambar));
-    files["xl/worksheets/sheet4.xml"] = enc.encode(buatSheetXml(rowsMatrix, false));
-    files["xl/worksheets/sheet5.xml"] = enc.encode(buatSheetXml(rowsTimeline, false));
-
-    if (adaGambar) {
-      var drawRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + nsPkg + '">';
-      var drawXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="' + nsDraw + '" xmlns:a="' + nsA + '" xmlns:r="' + nsRel + '">';
-      var anchorImg = function(rId, picId, nm, c1, c2, r1, r2) {
-        return '<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>' + c1 + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + r1 + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
-          '<xdr:to><xdr:col>' + c2 + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + r2 + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>' +
-          '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + picId + '" name="' + nm + '"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
-          '<xdr:blipFill><a:blip r:embed="' + rId + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
-          '<xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>';
-      };
-      if (imgHrs) {
-        files["xl/media/image1.png"] = imgHrs.bytes;
-        drawRels += '<Relationship Id="rId1" Type="' + nsRel + '/image" Target="../media/image1.png"/>';
-        drawXml += anchorImg("rId1", 2, "Pareto_Hrs", 0, 5, startRowChart, startRowChart + 14);
-      }
-      if (imgFrq) {
-        files["xl/media/image2.png"] = imgFrq.bytes;
-        drawRels += '<Relationship Id="rId2" Type="' + nsRel + '/image" Target="../media/image2.png"/>';
-        drawXml += anchorImg("rId2", 3, "Pareto_Frq", 6, 11, startRowChart, startRowChart + 14);
-      }
-      files["xl/worksheets/_rels/sheet3.xml.rels"] = enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + nsPkg + '"><Relationship Id="rId1" Type="' + nsRel + '/drawing" Target="../drawings/drawing1.xml"/></Relationships>');
-      files["xl/drawings/drawing1.xml"] = enc.encode(drawXml + '</xdr:wsDr>');
-      files["xl/drawings/_rels/drawing1.xml.rels"] = enc.encode(drawRels + '</Relationships>');
+    var url = URL.createObjectURL(xlsxBlob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = namaFile;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
 
 </script>
 </body>
