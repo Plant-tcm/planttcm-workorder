@@ -8484,14 +8484,14 @@ function renderSemuaPeriodePSCompliance(bln, thn, secFilter) {
       sumNot += psMap[s].notComply;
     });
     var sumPct = sumTotal > 0 ? ((sumComply / sumTotal) * 100).toFixed(1) : "0.0";
-    var sumWarna = parseFloat(sumPct) >= 90 ? "#15803d" : (parseFloat(sumPct) >= 75 ? "#d97706" : "#dc2626");
+    var sumWarna = parseFloat(sumPct) >= 100 ? "#15803d" : (parseFloat(sumPct) >= 75 ? "#d97706" : "#dc2626");
 
     var chartHtml = !listSec.length
       ? '<div style="text-align:center; color:#64748b; font-size:11.5px; padding:8px;">Tidak ada data PS selesai pada periode ini.</div>'
       : listSec.map(function(sec) {
           var d = psMap[sec];
           var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
-          var barColor = parseFloat(pct) >= 90 ? "#16a34a" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
+          var barColor = parseFloat(pct) >= 100 ? "#16a34a" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
           return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:11px;">' +
             '<div style="width:82px; font-weight:bold; color:#0f172a;">' + sec + '</div>' +
             '<div style="flex:1; background:#e2e8f0; border-radius:4px; height:13px; overflow:hidden;">' +
@@ -8506,7 +8506,7 @@ function renderSemuaPeriodePSCompliance(bln, thn, secFilter) {
       : listSec.map(function(sec) {
           var d = psMap[sec];
           var pct = d.total > 0 ? ((d.comply / d.total) * 100).toFixed(1) : "0.0";
-          var warna = parseFloat(pct) >= 90 ? "#15803d" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
+          var warna = parseFloat(pct) >= 100 ? "#15803d" : (parseFloat(pct) >= 75 ? "#d97706" : "#dc2626");
           return '<tr>' +
             '<td style="font-weight:bold; color:#001f5b; padding:6px 8px;">' + sec + '</td>' +
             '<td style="text-align:center; font-weight:bold; padding:6px 8px;">' + d.total + '</td>' +
