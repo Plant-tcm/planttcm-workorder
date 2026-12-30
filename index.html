@@ -243,44 +243,91 @@ setTimeout(function(){
 </div>
 <style>
   @keyframes putarSpinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-.login-header{background:linear-gradient(135deg,#0f2a52,#163a6b);color:#fff;display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;margin:-14px -14px 18px;text-align:left}
-.login-header img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
-.login-title{font-weight:800;font-size:16px;line-height:1.25}
-.login-subtitle{font-size:12px;opacity:.85;margin-top:3px}
-#btnLogin,button[onclick*="login"],button[onclick*="Login"]{background:linear-gradient(135deg,#fb923c,#f97316)!important;color:#fff!important;border:1px solid #ea580c!important;border-radius:14px!important;padding:15px!important;font-weight:800!important;width:100%!important;box-shadow:0 6px 16px rgba(249,115,22,.35)!important}
-#loginOverlay input[type="text"],#loginOverlay input[type="password"]{border-radius:14px!important;padding:15px!important;border:1.5px solid #d1d5db!important}
-#loginOverlay input:focus{border-color:#f97316!important;outline:none!important;box-shadow:0 0 0 3px rgba(249,115,22,.18)!important}
+  .login-card {
+    background: #fff;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    width: 100%;
+    max-width: 390px;
+    font-family: sans-serif;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .login-header {
+    background: linear-gradient(135deg, #0f2a52, #163a6b);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+  .login-header img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 10px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .login-title { font-weight: 800; font-size: 15px; line-height: 1.25; }
+  .login-subtitle { font-size: 12px; opacity: .9; margin-top: 3px; }
+  #btnLogin, button[onclick*="login"], button[onclick*="Login"] {
+    background: linear-gradient(135deg, #fb923c, #f97316) !important;
+    color: #fff !important;
+    border: 1px solid #ea580c !important;
+    border-radius: 12px !important;
+    padding: 13px !important;
+    font-weight: 800 !important;
+    width: 100% !important;
+    box-shadow: 0 6px 16px rgba(249, 115, 22, .35) !important;
+    cursor: pointer;
+  }
+  #loginOverlay input[type="text"], #loginOverlay input[type="password"] {
+    border-radius: 12px !important;
+    padding: 13px !important;
+    border: 1.5px solid #d1d5db !important;
+  }
+  #loginOverlay input:focus {
+    border-color: #f97316 !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, .18) !important;
+  }
 </style>
 
-<div id="loginOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#f4f6f9; z-index:9999; display:flex; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
-<div class="login-header">
-  <img src="logo.jpg" alt="Logo">
-  <div>
-    <div class="login-title">PT Prima Jaya Persada Nusantara</div>
-    <div class="login-subtitle">Job Site TCM &bull; Plant Departemen</div>
-  </div>
-</div>
-  <div style="background:#fff; padding:30px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1); width:100%; max-width:380px; font-family:sans-serif;">
-    <div style="text-align:center; margin-bottom:22px; border-bottom:1px solid #eee; padding-bottom:15px;">
-      <div style="font-size:16px; font-weight:bold; color:#0d6efd;">PT Prima Jaya Persada Nusantara</div>
-      <div style="font-size:13px; font-weight:600; color:#444; margin-top:4px;">Job Site TCM</div>
-      <div style="font-size:12px; color:#666; margin-top:2px;">Plant Departemen</div>
-      <span class="offline-pill">MODE OFFLINE READY</span>
+<div id="loginOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#f4f6f9; z-index:9999; display:flex; align-items:center; justify-content:center; padding:15px; box-sizing:border-box; overflow-y:auto;">
+  <div class="login-card">
+    <div class="login-header">
+      <img src="logo.jpg" alt="Logo">
+      <div>
+        <div class="login-title">PT Prima Jaya Persada Nusantara</div>
+        <div class="login-subtitle">Job Site TCM &bull; Plant Departemen</div>
+        <span class="offline-pill" style="margin-top:6px;">MODE OFFLINE READY</span>
+      </div>
     </div>
-    <div style="margin-bottom:15px;">
-      <label style="display:block; margin-bottom:5px; font-size:14px; color:#555;">Username</label>
-      <input type="text" id="inputUsername" placeholder="Masukkan username" autocomplete="off" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
+
+    <div style="margin-bottom:14px;">
+      <label style="display:block; margin-bottom:5px; font-size:13px; font-weight:bold; color:#334155;">Username</label>
+      <input type="text" id="inputUsername" placeholder="Masukkan username" autocomplete="off" style="width:100%; box-sizing:border-box;">
     </div>
-<div style="margin-bottom:20px;">
-  <label style="display:block; margin-bottom:5px; font-size:14px; color:#555;">Password</label>
-  <div style="position:relative; display:flex; align-items:center;">
-    <input type="password" id="inputPassword" placeholder="Masukkan password" autocomplete="off" style="width:100%; padding:10px 40px 10px 10px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
-    <button type="button" onclick="togglePassword()" id="btnTogglePass" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:16px; color:#666;">👁️</button>
-  </div>
-</div>    <div id="loginError" style="color:#d93025; font-size:13px; margin-bottom:12px; display:none; text-align:center;"></div>
-    <button type="button" id="btnLogin" onclick="prosesLogin()" style="width:100%; padding:11px; background:#0d6efd; color:#fff; border:none; border-radius:6px; font-size:15px; font-weight:bold; cursor:pointer;">Masuk</button>
-    <div style="text-align:center; margin-top:16px; font-size:11px; color:#666; background:#f8f9fa; padding:8px; border-radius:6px;">
-      <strong>Versi Offline by Plant TCM Dept</strong><br>
+
+    <div style="margin-bottom:18px;">
+      <label style="display:block; margin-bottom:5px; font-size:13px; font-weight:bold; color:#334155;">Password</label>
+      <div style="position:relative; display:flex; align-items:center;">
+        <input type="password" id="inputPassword" placeholder="Masukkan password" autocomplete="off" style="width:100%; padding-right:42px !important; box-sizing:border-box;">
+        <button type="button" onclick="togglePassword()" id="btnTogglePass" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:16px; color:#666;">👁️</button>
+      </div>
+    </div>
+
+    <div id="loginError" style="color:#d93025; font-size:13px; margin-bottom:12px; display:none; text-align:center;"></div>
+    <button type="button" id="btnLogin" onclick="prosesLogin()">Masuk</button>
+
+    <div style="text-align:center; margin-top:16px; font-size:11px; color:#666; background:#f8f9fa; padding:8px; border-radius:8px;">
+      <strong>Versi Offline by Plant TCM Dept</strong>
     </div>
   </div>
 </div>
