@@ -9239,27 +9239,26 @@ function lookupTypeOliDariDPPS(unitKode, komponen) {
       if (!mapUnitType[uH]) mapUnitType[uH] = String(r[4]).trim().toUpperCase();
     }
   });
+  rawFc.concat(rawDpps).forEach(function(d) {
+    var uD = String(d.unit || "").trim().toUpperCase();
+    var tD = String(d.egi || d.type || "").trim().toUpperCase();
+    if (uD && tD && !mapUnitType[uD]) mapUnitType[uD] = tD;
+  });
 
-  // Fungsi normalisasi untuk mewariskan sel EGI/Type/Unit yang di-merge ke baris bawahnya
-  function normalisasiListPart(arr) {
-    var lastU = "", lastT = "";
-    return arr.map(function(d) {
-      var uNow = String(d.unit || "").trim().toUpperCase();
-      var tNow = String(d.egi || d.type || "").trim().toUpperCase();
-      if (uNow) lastU = uNow;
-      if (tNow) lastT = tNow;
-      if (lastU && lastT && !mapUnitType[lastU]) mapUnitType[lastU] = lastT;
-      return {
-        unit: lastU,
-        type: lastT,
-        partNumber: String(d.partNumber || "").trim(),
-        partName: String(d.partName || "").trim()
-      };
-    });
-  }
-
-  // Gabungkan MASTER PART PS (fcParts) di prioritas pertama, lalu DPPS
-  var allMasterParts = normalisasiListPart(rawFc).concat(normalisasiListPart(rawDpps));
+  // Normalisasi hanya untuk egi/type jika di-merge (JANGAN wariskan unit antar baris berbeda)
+  var lastT = "";
+  var allMasterParts = rawFc.concat(rawDpps).map(function(d) {
+    var uNow = String(d.unit || "").trim().toUpperCase();
+    var tNow = String(d.egi || d.type || "").trim().toUpperCase();
+    if (tNow) lastT = tNow;
+    else if (uNow && mapUnitType[uNow]) lastT = mapUnitType[uNow];
+    return {
+      unit: uNow,
+      type: lastT,
+      partNumber: String(d.partNumber || "").trim(),
+      partName: String(d.partName || "").trim()
+    };
+  });
 
   var uClean   = String(unitKode || "").trim().toUpperCase();
   var uNoPJ    = uClean.replace(/^PJ/, "");
@@ -9267,28 +9266,36 @@ function lookupTypeOliDariDPPS(unitKode, komponen) {
   var kualNorm = kualUnit.replace(/[^A-Z0-9]/g, "");
   var kompLow  = String(komponen || "").toLowerCase();
 
-  var regexKomp = /oli|oil|sae|15w|10w|40|30|90|140/;
-  if (/eng|mesin/.test(kompLow)) regexKomp = /engine|15w|40|meditran|rimula|delvac|rubia|cf-?4|ci-?4/;
-  else if (/hyd|hidr/.test(kompLow)) regexKomp = /hyd|10w|46|68|turalik|tellus|azolla/;
-  else if (/trans/.test(kompLow)) regexKomp = /trans|to-?4|30|10w|atf|dexron/;
-  else if (/final|fd\b|diff|gardan/.test(kompLow)) regexKomp = /final|diff|gear|85w|90|50|60|spirax|rotran/;
-  else if (/swing/.test(kompLow)) regexKomp = /swing|30|50|to-?4/;
+  // Pencocokan berdasarkan kolom partName (misal "ENGINE OIL", "HYDRAULIC OIL", "TRANSMISSION OIL", "FINAL DRIVE OIL")
+  var regexKomp = /oli|oil/;
+  if (/eng|mesin/.test(kompLow)) regexKomp = /engine|mesin/;
+  else if (/hyd|hidr/.test(kompLow)) regexKomp = /hyd|hidr/;
+  else if (/trans/.test(kompLow)) regexKomp = /trans/;
+  else if (/final|fd\b/.test(kompLow)) regexKomp = /final|fd\b/;
+  else if (/diff|gardan/.test(kompLow)) regexKomp = /diff|gardan|final/;
+  else if (/swing/.test(kompLow)) regexKomp = /swing/;
+  else if (/steer/.test(kompLow)) regexKomp = /steer/;
+  else if (/brake|rem/.test(kompLow)) regexKomp = /brake|rem/;
 
-  var cekOli = /\b(oli|oil|sae|meditran|turalik|rimula|delvac|tellus|spirax|rotran|rubia|azolla|15w|10w|85w|80w)\b/i;
-
-  // 2. Cari di MASTER PART PS (fcParts) & DPPS berdasarkan Kualifikasi/Type Unit -> ambil kolom Part Number
+  // 2. Cari baris yang Unit-nya sama ATAU Kualifikasi/EGI-nya sama -> ambil kolom partNumber ("SAE 15W-40", "SAE 10W", dll.)
   var kandidat = allMasterParts.filter(function(d) {
-    var gab = (d.partNumber + " " + d.partName).toLowerCase();
-    if (!cekOli.test(gab) || !regexKomp.test(gab)) return false;
+    if (!d.partNumber) return false;
+    var nmLow = d.partName.toLowerCase();
+    var pnLow = d.partNumber.toLowerCase();
+    var gab = nmLow + " " + pnLow;
+
+    // Abaikan filter, grease, coolant
+    if (/\b(filter|element|strainer|seal|o-?ring|gasket|hose|belt|grease|gemuk|coolant|breather)\b/.test(gab)) return false;
+    if (!regexKomp.test(nmLow) && !regexKomp.test(gab)) return false;
 
     var typeD = d.type.replace(/[^A-Z0-9]/g, "");
-    return (d.unit === uClean || d.unit.replace(/^PJ/, "") === uNoPJ) ||
-           (kualNorm && typeD && (typeD === kualNorm || typeD.indexOf(kualNorm) > -1 || kualNorm.indexOf(typeD) > -1));
+    var cocokUnit = d.unit && (d.unit === uClean || d.unit.replace(/^PJ/, "") === uNoPJ);
+    var cocokKual = kualNorm && typeD && (typeD === kualNorm || typeD.indexOf(kualNorm) > -1 || kualNorm.indexOf(typeD) > -1);
+    return cocokUnit || cocokKual;
   });
 
   if (kandidat.length > 0) {
-    var itemCocok = kandidat.find(function(d) { return d.partNumber !== ""; }) || kandidat[0];
-    return itemCocok.partNumber || itemCocok.partName;
+    return kandidat[0].partNumber;
   }
 
   return kualUnit ? ("- (" + kualUnit + ")") : "-";
