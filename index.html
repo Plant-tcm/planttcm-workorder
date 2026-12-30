@@ -8612,6 +8612,7 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
   ];
 
   // Tambahkan 1 sheet Rekap_Oli (memanjang ke bawah per Tanggal, Shift, Unit, HM, Type Oli, Liter, Jam & Mekanik)
+  // Tambahkan 1 sheet Rekap_Oli (Type Komponen + Type Oli dari Master PS + Mekanik 1-5 terpisah)
   (function tambahSheetRekapOliTunggal() {
     var blnEl = document.getElementById("dashBulan");
     var thnEl = document.getElementById("dashTahun");
@@ -8621,6 +8622,79 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
     var thnInt = parseInt(thnEl.value, 10);
     var secFilter = (typeof sectionAktifDashboard !== "undefined" && sectionAktifDashboard) ? sectionAktifDashboard : "ALL";
     var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
+
+    // Ambil data Master Service (openList, historical, fcParts, dpps) untuk lookup EGI & Type Oli
+    var cacheSvc = {};
+    try { cacheSvc = JSON.parse(localStorage.getItem("CACHE_SERVICE_TCM") || "{}"); } catch (e) {}
+    var allOpen = [].concat(cacheSvc.openList || [], cacheSvc.openListTransport || []);
+    var allHist = [].concat(cacheSvc.historical || [], cacheSvc.historicalTransport || []);
+    var allParts = [].concat(cacheSvc.fcParts || [], cacheSvc.dpps || [], cacheSvc.dppsTransport || []);
+
+    // Peta Unit -> EGI
+    var mapUnitEgi = {};
+    allOpen.forEach(function(p) {
+      if (p.unit && p.egi) mapUnitEgi[String(p.unit).trim().toUpperCase()] = String(p.egi).trim().toUpperCase();
+    });
+    allHist.forEach(function(r) {
+      if (Array.isArray(r) && r[3] && r[4]) {
+        var uH = String(r[3]).trim().toUpperCase();
+        if (!mapUnitEgi[uH]) mapUnitEgi[uH] = String(r[4]).trim().toUpperCase();
+      }
+    });
+    allParts.forEach(function(pt) {
+      var uP = String(pt.unit || "").trim().toUpperCase();
+      var tP = String(pt.type || pt.egi || "").trim().toUpperCase();
+      if (uP && tP && !mapUnitEgi[uP]) mapUnitEgi[uP] = tP;
+    });
+
+    function cariTypeOliDariMasterPS(unitKode, komponen) {
+      var uClean = String(unitKode || "").trim().toUpperCase();
+      var uNoPJ = uClean.replace(/^PJ/, "");
+      var egiUnit = mapUnitEgi[uClean] || mapUnitEgi["PJ" + uNoPJ] || mapUnitEgi[uNoPJ] || "";
+      var kompLow = String(komponen || "").toLowerCase();
+
+      // Kata kunci pencocokan nama part oli di Master PS / DPPS
+      var regexKomp = /oli|oil/;
+      if (/eng|mesin/.test(kompLow)) regexKomp = /engine|15w|40/;
+      else if (/hyd|hidr/.test(kompLow)) regexKomp = /hyd|10w|46|68/;
+      else if (/trans/.test(kompLow)) regexKomp = /trans|to-?4|30|10w/;
+      else if (/final|fd\b|diff|gardan/.test(kompLow)) regexKomp = /final|diff|gear|85w|90|50|60/;
+      else if (/swing/.test(kompLow)) regexKomp = /swing|30|50/;
+
+      var kandidat = allParts.filter(function(pt) {
+        var nm = String(pt.partName || "").toLowerCase();
+        if (!/\b(oli|oil|sae|meditran|turalik|rimula|delvac|tellus|spirax)\b/.test(nm)) return false;
+
+        var uPt = String(pt.unit || "").trim().toUpperCase();
+        var egiPt = String(pt.type || pt.egi || "").trim().toUpperCase();
+        var cocokUnitAtauEgi = (uPt === uClean || uPt.replace(/^PJ/, "") === uNoPJ) ||
+                               (egiUnit && egiPt && (egiPt.indexOf(egiUnit) > -1 || egiUnit.indexOf(egiPt) > -1));
+        return cocokUnitAtauEgi && regexKomp.test(nm);
+      });
+
+      // Fallback jika filter unit/EGI terlalu spesifik: cari berdasarkan regexKomp di daftar part oli
+      if (!kandidat.length) {
+        kandidat = allParts.filter(function(pt) {
+          var nm = String(pt.partName || "").toLowerCase();
+          return /\b(oli|oil|sae|meditran|turalik|rimula|delvac|tellus|spirax)\b/.test(nm) && regexKomp.test(nm);
+        });
+      }
+
+      if (kandidat.length > 0) {
+        var namaPart = String(kandidat[0].partName || "").trim();
+        var mSae = namaPart.match(/(?:SAE\s*)?\d{1,2}W[-\/]?\d{2,3}|(?:SAE|ISO\s*VG|VG)\s*\d{2,3}|TO-?\d|ATF/i);
+        if (mSae) return mSae[0].toUpperCase();
+        return namaPart;
+      }
+
+      // Default standar jika belum ada di Master PS
+      if (/eng|mesin/.test(kompLow)) return "SAE 15W-40";
+      if (/hyd|hidr/.test(kompLow)) return "SAE 10W";
+      if (/trans/.test(kompLow)) return "SAE 30";
+      if (/final|fd\b|diff|gardan/.test(kompLow)) return "SAE 85W-140";
+      return "-";
+    }
+
     var logOli = [];
 
     semuaWO.forEach(function(w) {
@@ -8644,8 +8718,14 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
       var tglLabel = (typeof formatTanggalDdMmmYy === "function") ? formatTanggalDdMmmYy(w.tanggal) : String(w.tanggal || "-").slice(0, 10);
       var jStart = (typeof rapikanJamCetak === "function") ? rapikanJamCetak(w.jamStart) : (w.jamStart || "-");
       var jRFU   = (typeof rapikanJamCetak === "function") ? rapikanJamCetak(w.jamRFU) : (w.jamRFU || "-");
-      var mekanikStr = String(w.manPower || w.nama1 || "-").replace(/\s+/g, " ").trim();
-      var hmStr = String(w.hmUnit || "-").trim();
+      var hmStr  = String(w.hmUnit || "-").trim();
+
+      var mpArr = (typeof ambilArrayMekanik === "function") ? ambilArrayMekanik(w) : ["-", "-", "-", "-", "-"];
+      var m1 = mpArr[0] === "-" ? "" : mpArr[0];
+      var m2 = mpArr[1] === "-" ? "" : mpArr[1];
+      var m3 = mpArr[2] === "-" ? "" : mpArr[2];
+      var m4 = mpArr[3] === "-" ? "" : mpArr[3];
+      var m5 = mpArr[4] === "-" ? "" : mpArr[4];
 
       segmen.forEach(function(seg) {
         var low = seg.trim().toLowerCase();
@@ -8657,16 +8737,18 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
         var liter = parseFloat(mLiter[1].replace(",", "."));
         if (isNaN(liter) || liter <= 0) return;
 
-        var jenis = "Oli Lainnya";
-        if (/hyd|hidr/.test(low)) jenis = "Hydraulic";
-        else if (/eng|mesin/.test(low)) jenis = "Engine";
-        else if (/trans/.test(low)) jenis = "Transmission";
-        else if (/final|fd\b/.test(low)) jenis = "Final Drive";
-        else if (/swing/.test(low)) jenis = "Swing";
-        else if (/diff|gardan/.test(low)) jenis = "Differential";
-        else if (/steer/.test(low)) jenis = "Steering";
-        else if (/brake|rem/.test(low)) jenis = "Brake";
-        else if (w.component) jenis = String(w.component).replace(/ System/i, "").trim();
+        var komp = "Lainnya";
+        if (/hyd|hidr/.test(low)) komp = "Hydraulic";
+        else if (/eng|mesin/.test(low)) komp = "Engine";
+        else if (/trans/.test(low)) komp = "Transmission";
+        else if (/final|fd\b/.test(low)) komp = "Final Drive";
+        else if (/swing/.test(low)) komp = "Swing";
+        else if (/diff|gardan/.test(low)) komp = "Differential";
+        else if (/steer/.test(low)) komp = "Steering";
+        else if (/brake|rem/.test(low)) komp = "Brake";
+        else if (w.component) komp = String(w.component).replace(/ System/i, "").trim();
+
+        var typeOliSpec = cariTypeOliDariMasterPS(unit, komp);
 
         logOli.push({
           timeMs: dt.getTime(),
@@ -8674,11 +8756,12 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
           shift: shiftLabel,
           unit: unit,
           hm: hmStr,
-          typeOli: jenis,
+          typeKomponen: komp,
+          typeOli: typeOliSpec,
           liter: Number(liter.toFixed(1)),
           jamAction: jStart,
           jamRFU: jRFU,
-          mekanik: mekanikStr
+          m1: m1, m2: m2, m3: m3, m4: m4, m5: m5
         });
       });
     });
@@ -8689,22 +8772,24 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
     });
 
     var rowsOli = [[
-      "No", "Tanggal", "Shift", "Unit", "HM", "Type Oli",
-      "Jumlah Penambahan Oli (L)", "Jam Action", "Jam RFU", "Mekanik"
+      "No", "Tanggal", "Shift", "Unit", "HM", "Type Komponen", "Type Oli",
+      "Jumlah Penambahan Oli (L)", "Jam Action", "Jam RFU",
+      "Mekanik 1", "Mekanik 2", "Mekanik 3", "Mekanik 4", "Mekanik 5"
     ]];
 
     if (logOli.length === 0) {
-      rowsOli.push(["-", "Tidak ada data penambahan oli pada bulan & section ini", "", "", "", "", "", "", "", ""]);
+      rowsOli.push(["-", "Tidak ada data penambahan oli pada bulan & section ini", "", "", "", "", "", "", "", "", "", "", "", "", ""]);
     } else {
       var totalLiter = 0;
       logOli.forEach(function(item, idx) {
         totalLiter += item.liter;
         rowsOli.push([
-          idx + 1, item.tanggal, item.shift, item.unit, item.hm, item.typeOli,
-          item.liter, item.jamAction, item.jamRFU, item.mekanik
+          idx + 1, item.tanggal, item.shift, item.unit, item.hm, item.typeKomponen, item.typeOli,
+          item.liter, item.jamAction, item.jamRFU,
+          item.m1, item.m2, item.m3, item.m4, item.m5
         ]);
       });
-      rowsOli.push(["", "TOTAL", "", "", "", "", Number(totalLiter.toFixed(1)), "", "", ""]);
+      rowsOli.push(["", "TOTAL", "", "", "", "", "", Number(totalLiter.toFixed(1)), "", "", "", "", "", "", ""]);
     }
 
     daftarSheetXlsx.push({ name: "Rekap_Oli", rows: rowsOli, hasDraw: false });
