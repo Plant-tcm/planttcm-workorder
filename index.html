@@ -5026,33 +5026,86 @@ function bukaHalamanCekBL() {
 }
 
 function muatDataCekBL(pakaiPilihanDropdown) {
-  if (!navigator.onLine) return alert("Koneksi internet diperlukan untuk mengambil data Backlog SCM.");
+  var s1 = document.getElementById("selBLUnit1");
+  var nilaiSebelumnya = s1 ? s1.value : "";
 
-  var uPilih = pakaiPilihanDropdown ? document.getElementById("selBLUnit1").value : "";
+  // 1. Langsung isi dropdown Nomor Unit dari Master POP lokal (DATA_UNIT)
+  if (s1 && Array.isArray(DATA_UNIT) && DATA_UNIT.length > 0) {
+    var optHTML = '<option value="">-- Pilih Nomor Unit --</option>';
+    DATA_UNIT.forEach(function(cn) {
+      optHTML += '<option value="' + cn + '">' + cn + '</option>';
+    });
+    s1.innerHTML = optHTML;
+    if (nilaiSebelumnya) s1.value = nilaiSebelumnya;
+  }
+
+  var uPilih = pakaiPilihanDropdown && s1 ? s1.value : "";
   if (pakaiPilihanDropdown && !uPilih) {
     return alert("Silakan pilih Nomor Unit terlebih dahulu!");
   }
 
-  var tbody = document.getElementById("tbodyCekBL");
-  tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;">⏳ Mengambil data dari Google Sheets (Cek_BL)...</td></tr>';
-  if (pakaiPilihanDropdown) document.getElementById("viewRegPJ").value = "Memuat...";
+  // 2. Cek apakah data BL Outstanding sudah ada di cache lokal
+  var cacheBL = {};
+  try { cacheBL = JSON.parse(localStorage.getItem("CACHE_BL_OUTSTANDING") || "{}"); } catch (e) {}
+  var regPjLokal = (cacheBL.mapPop && uPilih) ? (cacheBL.mapPop[uPilih.toUpperCase()] || "-") : "-";
 
+  if (uPilih && document.getElementById("viewRegPJ")) {
+    document.getElementById("viewRegPJ").value = regPjLokal;
+  }
+
+  var tbody = document.getElementById("tbodyCekBL");
+  if (!pakaiPilihanDropdown) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Silakan pilih Nomor Unit lalu klik <b>Tampilkan Data</b>.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;">⏳ Mengambil data Backlog Ready untuk unit ' + uPilih + '...</td></tr>';
+
+  // 3. Tampilkan data dari cache lokal terlebih dahulu (instan & jalan saat offline)
+  var tampilkanDariCacheLokal = function() {
+    var listLokal = Array.isArray(cacheBL.blList) ? cacheBL.blList : [];
+    var cocok = listLokal.filter(function(b) {
+      var st = String(b.status || "").toUpperCase();
+      var isReady = st.indexOf("READY") > -1 || st.indexOf("WAITING SUPPLY") > -1;
+      var cocokUnit = (regPjLokal !== "-" && b.regUnit === regPjLokal) || (String(b.cnUnit || "").toUpperCase() === uPilih.toUpperCase());
+      return cocokUnit && isReady;
+    });
+
+    if (cocok.length > 0) {
+      dataCacheCekBL = cocok.map(function(b, i) {
+        return ["", i + 1, b.tglDatang || "-", uPilih, b.partNumber || "-", b.partName || "-", b.qty || "1", b.satuan || "PCS", b.prfErp || "-", b.noPo || "-"];
+      });
+      renderTabelCekBL();
+      return true;
+    }
+    return false;
+  };
+
+  if (!navigator.onLine) {
+    if (!tampilkanDariCacheLokal()) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data Backlog Ready di memori lokal untuk unit ' + uPilih + '.</td></tr>';
+    }
+    return;
+  }
+
+  // 4. Tarik dari server Google Apps Script (action=getCekBL)
   window.cbTerimaCekBL = function(res) {
-    if (!res || res.status !== "ok") {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data Cek_BL.</td></tr>';
-      document.getElementById("viewRegPJ").value = "-";
+    if (!res || (res.status !== "ok" && res.status !== "success")) {
+      if (!tampilkanDariCacheLokal()) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat data dari server (Pastikan fungsi getCekBL aktif di Apps Script).</td></tr>';
+      }
       return;
     }
 
-    var s1 = document.getElementById("selBLUnit1");
-    var optHTML = '<option value="">-- Pilih Nomor Unit --</option>';
-    (res.popUnit || []).forEach(function(cn) {
-      optHTML += '<option value="' + cn + '">' + cn + '</option>';
-    });
-    s1.innerHTML = optHTML;
-
-    if (res.unit) s1.value = res.unit;
-    document.getElementById("viewRegPJ").value = res.regPJ || "-";
+    if (Array.isArray(res.popUnit) && res.popUnit.length > 0 && s1) {
+      var optServer = '<option value="">-- Pilih Nomor Unit --</option>';
+      res.popUnit.forEach(function(cn) {
+        optServer += '<option value="' + cn + '">' + cn + '</option>';
+      });
+      s1.innerHTML = optServer;
+    }
+    if (res.unit || uPilih) s1.value = res.unit || uPilih;
+    document.getElementById("viewRegPJ").value = res.regPJ || regPjLokal || "-";
 
     dataCacheCekBL = res.data || [];
     renderTabelCekBL();
@@ -5060,10 +5113,15 @@ function muatDataCekBL(pakaiPilihanDropdown) {
 
   var url = WEB_APP_URL + "?action=getCekBL" +
             "&unit=" + encodeURIComponent(uPilih) +
-            "&update=" + (pakaiPilihanDropdown ? "1" : "0") +
+            "&update=1" +
             "&callback=cbTerimaCekBL&t=" + Date.now();
 
   var sc = document.createElement("script");
+  sc.onerror = function() {
+    if (!tampilkanDariCacheLokal()) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#dc2626;">Koneksi ke server gagal.</td></tr>';
+    }
+  };
   sc.src = url;
   document.body.appendChild(sc);
 }
