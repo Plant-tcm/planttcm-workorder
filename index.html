@@ -1199,80 +1199,116 @@
       gap: 16px;
       align-items: start;
     }
-    @media (max-width: 768px) {
-      .grid-kpi-2kolom {
-        grid-template-columns: 1fr !important;
-      }
-
-      /* 1. Rampingkan grafik batang PS Compliance & Downtime Unit di HP */
-      #wadahMultiPSCompliance > div > div > div:nth-child(2) > div,
-      #chartDashUnit > div[style*="display:flex"] {
-        gap: 5px !important;
-        font-size: 10px !important;
-      }
-      #wadahMultiPSCompliance > div > div > div:nth-child(2) > div > div:first-child {
-        width: 68px !important;
-        flex-shrink: 0 !important;
-        font-size: 9.5px !important;
-      }
-      #wadahMultiPSCompliance > div > div > div:nth-child(2) > div > div:last-child,
-      #chartDashUnit > div[style*="display:flex"] > div:last-child {
-        width: 76px !important;
-        flex-shrink: 0 !important;
-        font-size: 9.5px !important;
-      }
-
-      /* 2. Sesuaikan lebar 5 kolom tabel PS Compliance agar muat 1 layar HP */
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) table {
-        width: 100% !important;
-        min-width: 0 !important;
-        table-layout: fixed !important;
-        font-size: 10px !important;
-      }
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th,
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td {
-        padding: 5px 2px !important;
-        word-wrap: break-word !important;
-        overflow-wrap: break-word !important;
-        white-space: normal !important;
-      }
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(1),
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(1) { width: 25% !important; }
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(2),
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(2) { width: 17% !important; }
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(3),
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(3) { width: 17% !important; }
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(4),
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(4) { width: 19% !important; }
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(5),
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(5) { width: 22% !important; }
-
-      /* 3. Rapikan tabel Daftar Unit Not Comply (9 kolom) agar tetap terbaca & bisa digeser mulus */
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child table {
-        min-width: 560px !important;
-        font-size: 10px !important;
-      }
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child th,
-      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child td {
-        padding: 4px 5px !important;
-      }
-
-      /* 4. Rapikan tabel Downtime Per Unit & Component di HP */
-      #cardKPIUnit table,
-      #cardKPIComp table {
-        width: 100% !important;
-        min-width: 0 !important;
-        font-size: 10.5px !important;
-      }
-      #cardKPIUnit th, #cardKPIUnit td,
-      #cardKPIComp th, #cardKPIComp td {
-        padding: 5px 4px !important;
-      }
-    }
     #pageDashboardKPI .table-wrap {
       max-height: none !important;
       overflow-y: visible !important;
       overflow-x: auto !important;
+    }
+
+    @media (max-width: 768px) {
+      /* 1. Rampingkan padding kartu & kotak Dashboard agar area konten maksimal */
+      #pageDashboardKPI.box {
+        padding: 8px 6px !important;
+        margin: 6px 0 !important;
+      }
+      #cardKPIPS, #cardKPIUnit, #cardKPIComp, #cardKPIMatrix, #cardKPITimeline {
+        padding: 8px 6px !important;
+      }
+      .grid-kpi-2kolom {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 10px !important;
+      }
+      #wadahMultiPSCompliance > div > div {
+        padding: 8px 6px !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+      }
+
+      /* 2. Kecilkan grafik batang PS Compliance & Downtime Unit agar persentase kanan muat */
+      #wadahMultiPSCompliance > div > div > div:nth-child(2) {
+        padding: 6px !important;
+      }
+      #wadahMultiPSCompliance > div > div > div:nth-child(2) > div,
+      #chartDashUnit > div[style*="display:flex"] {
+        gap: 4px !important;
+        font-size: 9px !important;
+      }
+      #wadahMultiPSCompliance > div > div > div:nth-child(2) > div > div:first-child {
+        width: 58px !important;
+        min-width: 58px !important;
+        flex-shrink: 0 !important;
+        font-size: 8.5px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      #wadahMultiPSCompliance > div > div > div:nth-child(2) > div > div:last-child,
+      #chartDashUnit > div[style*="display:flex"] > div:last-child {
+        width: 68px !important;
+        min-width: 68px !important;
+        flex-shrink: 0 !important;
+        font-size: 8.5px !important;
+      }
+
+      /* 3. Kembalikan table-wrap ke mode tabel penuh & paksa 5 kolom PS Compliance muat 100% */
+      #cardKPIPS .table-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+      }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) table {
+        display: table !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 9px !important;
+      }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th,
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td {
+        padding: 4px 1px !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        white-space: normal !important;
+        letter-spacing: -0.2px !important;
+      }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(1),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(1) { width: 26% !important; }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(2),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(2) { width: 16% !important; }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(3),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(3) { width: 16% !important; }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(4),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(4) { width: 19% !important; }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(5),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(5) { width: 23% !important; }
+
+      /* 4. Tabel Daftar Unit Not Comply (9 kolom) di bawah tetap bisa digeser horizontal */
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child .table-wrap {
+        overflow-x: auto !important;
+      }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child table {
+        display: table !important;
+        min-width: 520px !important;
+        font-size: 9.5px !important;
+      }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child th,
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child td {
+        padding: 4px 4px !important;
+      }
+
+      /* 5. Tabel Downtime Per Unit & Component */
+      #cardKPIUnit table,
+      #cardKPIComp table {
+        display: table !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 9.5px !important;
+      }
+      #cardKPIUnit th, #cardKPIUnit td,
+      #cardKPIComp th, #cardKPIComp td {
+        padding: 4px 3px !important;
+      }
     }
   </style>
 
