@@ -9660,6 +9660,7 @@ function renderRekapGreasingDashboard(semuaWO, targetBulan, targetTahun, secFilt
       } else {
         var totalHari = sel.siang + sel.malam;
         var labelHari = (sel.siang > 0 && sel.malam > 0) ? ("S:" + sel.siang + "<br>M:" + sel.malam) : (sel.siang > 0 ? ("S:" + sel.siang) : ("M:" + sel.malam));
+        var bg = totalHari >= 2 ? "#dcfce7" : "#e0f2fe";
         var clr = totalHari >= 2 ? "#15803d" : "#075985";
         tr += '<td style="text-align:center; background:' + bg + '; color:' + clr + '; font-weight:bold; padding:3px 2px; font-size:9px; line-height:1.15; border-bottom:1px solid #e2e8f0; border-right:1px solid #cbd5e1; white-space:nowrap;">' + labelHari + '</td>';
       }
