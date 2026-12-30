@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wo-offline-auto-v5';
+const CACHE_NAME = 'wo-offline-auto-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
