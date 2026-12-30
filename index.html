@@ -1412,6 +1412,7 @@
     <button type="button" class="btn-view-kpi" data-view="COMP" onclick="pilihViewDashboard('COMP')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">3. Pareto Component</button>
     <button type="button" class="btn-view-kpi" data-view="MATRIX" onclick="pilihViewDashboard('MATRIX')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">4. Pareto Matrix (Unit vs Comp)</button>
     <button type="button" class="btn-view-kpi" data-view="TIMELINE" onclick="pilihViewDashboard('TIMELINE')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">5. Timeline Harian Unit</button>
+    <button type="button" class="btn-view-kpi" data-view="OLI" onclick="pilihViewDashboard('OLI')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">6. Rekap Penambahan Oli</button>
     <button type="button" onclick="exportDashboardKPIExcel()" style="margin-left:auto; background:#16a34a; color:#fff; border:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer; white-space:nowrap;">📥 Export Excel (5 Sheet)</button>
   </div>
   <!-- BARIS 1: KIRI = DOWNTIME UNIT, KANAN = PS COMPLIANCE -->
@@ -1492,6 +1493,23 @@
     </div>
   </div>
 </div> <!-- Penutup #pageDashboardKPI -->
+  <!-- 7. REKAP PENAMBAHAN OLI PER SHIFT & PER UNIT (TANGGAL 1 - AKHIR BULAN) -->
+  <div id="cardKPIOli" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-top:20px;">
+    <div class="sec" style="margin-top:0; border-left-color:#d97706;">6. Rekap Penambahan Oli Per Unit & Per Shift (Tanggal 1 - Akhir Bulan)</div>
+    <div style="font-size:11.5px; color:#64748b; margin:4px 0 8px 0;">
+      Otomatis mengekstrak jumlah liter penambahan oli (Engine, Hydraulic, Transmission, Final Drive, Swing, dll.) per Unit & Shift (S = Siang, M = Malam).
+    </div>
+    
+    <!-- Ringkasan Total Oli per Shift -->
+    <div id="ringkasanOliShift" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;"></div>
+
+    <div class="table-wrap" style="max-height:460px; overflow:auto; border:1px solid #cbd5e1; border-radius:6px;">
+      <table id="tabelRekapOli" style="border-collapse:collapse; width:100%; font-size:11.5px;">
+        <thead id="theadRekapOli"></thead>
+        <tbody id="tbodyRekapOli"></tbody>
+      </table>
+    </div>
+  </div>
 
   <!-- MODAL UPDATE TINDAKAN PAP -->
 <div id="modalUpdatePap" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:9999; justify-content:center; align-items:center;">
@@ -7993,7 +8011,7 @@ function renderDashboardKPI() {
   renderSemuaPeriodePSCompliance(bln, thn, secFilter);
   renderParetoMatrixDashboard(sortedComps, matrixMap);
   renderTimelineUnitDashboard(semuaWO, bln, thn, secFilter);
-
+  renderRekapPenambahanOliDashboard(semuaWO, bln, thn, secFilter);
 }
 
 function renderParetoMatrixDashboard(sortedComps, matrixMap) {
@@ -8264,6 +8282,12 @@ function pilihViewDashboard(viewKey) {
   var cardTime = document.getElementById("cardKPITimeline");
 
   if (!cardUnit || !cardPS || !cardComp || !cardMat || !cardTime) return;
+    var cardOli = document.getElementById("cardKPIOli");
+  if (cardOli) {
+    cardOli.style.display = (isAll || viewAktifDashboard === "OLI") ? "block" : "none";
+    var wrapOli = cardOli.querySelector(".table-wrap");
+    if (wrapOli) wrapOli.style.maxHeight = (viewAktifDashboard === "OLI") ? "72vh" : "460px";
+  }
 
   var isAll = (viewAktifDashboard === "ALL");
 
@@ -8839,6 +8863,176 @@ function renderSemuaPeriodePSCompliance(bln, thn, secFilter) {
   htmlAll += '</div>';
 
   wadah.innerHTML = htmlAll;
+}
+function renderRekapPenambahanOliDashboard(semuaWO, targetBulan, targetTahun, secFilter) {
+  var theadOli = document.getElementById("theadRekapOli");
+  var tbodyOli = document.getElementById("tbodyRekapOli");
+  var boxRingkasan = document.getElementById("ringkasanOliShift");
+  if (!theadOli || !tbodyOli) return;
+
+  var blnInt = parseInt(targetBulan, 10);
+  var thnInt = parseInt(targetTahun, 10);
+  var jumlahHari = new Date(thnInt, blnInt + 1, 0).getDate();
+
+  var rekapMap = {}; // key: UNIT|JENIS_OLI
+  var totalSiang = 0, totalMalam = 0;
+
+  // Fungsi bantu ekstrak angka liter penambahan oli dari teks WO
+  function ekstrakPenambahanOli(w) {
+    var hasil = [];
+    // Abaikan jika ini adalah pekerjaan Periodic Service (ganti oli terjadwal)
+    var actType = String(w.actionType || "").trim().toLowerCase();
+    var probLower = String(w.problemUnit || "").toLowerCase();
+    if (actType === "service" || probLower.indexOf("periodic service") !== -1) return hasil;
+
+    var teksGabung = [w.detailAction || "", w.problemUnit || "", w.partReplacement || ""].join(" ; ");
+    var segmen = teksGabung.split(/[;\n>|]+/);
+
+    segmen.forEach(function(seg) {
+      var s = seg.trim();
+      var low = s.toLowerCase();
+      // Pastikan menyebut kata "oli" / "oil" dan bukan coolant/grease
+      if (!/\b(oli|oil)\b/.test(low)) return;
+      if (/\b(coolant|radiator|grease|gemuk)\b/.test(low) && !/\b(oli|oil)\b/.test(low)) return;
+
+      // Cari angka liter di segmen tersebut (contoh: "38 liter", "7 ltr", "10.5 l")
+      var mLiter = low.match(/(\d+(?:[.,]\d+)?)\s*(?:liter|ltr|l\b)/i);
+      if (!mLiter) return;
+
+      var liter = parseFloat(mLiter[1].replace(",", "."));
+      if (isNaN(liter) || liter <= 0) return;
+
+      // Deteksi jenis oli
+      var jenis = "Oli Lainnya";
+      if (/hyd|hidr/.test(low)) jenis = "Hydraulic";
+      else if (/eng|mesin/.test(low)) jenis = "Engine";
+      else if (/trans/.test(low)) jenis = "Transmission";
+      else if (/final|fd\b/.test(low)) jenis = "Final Drive";
+      else if (/swing/.test(low)) jenis = "Swing";
+      else if (/diff|gardan/.test(low)) jenis = "Differential";
+      else if (/steer/.test(low)) jenis = "Steering";
+      else if (/brake|rem/.test(low)) jenis = "Brake";
+      else if (w.component) jenis = String(w.component).replace(/ System/i, "").trim();
+
+      hasil.push({ jenis: jenis, liter: liter, catatan: s });
+    });
+
+    return hasil;
+  }
+
+  semuaWO.forEach(function(w) {
+    if (String(w.statusApproval || "").toUpperCase() === "REJECTED") return;
+    var dt = parseTanggalFlexible(w.tanggal);
+    if (!dt || isNaN(dt.getTime())) return;
+    if (dt.getMonth() !== blnInt || dt.getFullYear() !== thnInt) return;
+
+    var unit = String(w.nomorUnit || "Unknown").trim().toUpperCase();
+    var sec = (typeof getSectionDariUnit === "function") ? getSectionDariUnit(unit) : "OTHER";
+    if (secFilter !== "ALL" && sec !== secFilter) return;
+
+    var daftarOli = ekstrakPenambahanOli(w);
+    if (!daftarOli.length) return;
+
+    var tgl = dt.getDate();
+    var shiftRaw = String(w.shift || "").trim().toLowerCase();
+    var isMalam = (shiftRaw.indexOf("malam") !== -1 || shiftRaw === "m" || shiftRaw === "night");
+
+    daftarOli.forEach(function(item) {
+      var key = unit + "|" + item.jenis;
+      if (!rekapMap[key]) {
+        rekapMap[key] = {
+          unit: unit,
+          section: sec,
+          jenis: item.jenis,
+          siang: 0,
+          malam: 0,
+          total: 0,
+          harian: {}
+        };
+      }
+
+      if (isMalam) {
+        rekapMap[key].malam += item.liter;
+        totalMalam += item.liter;
+      } else {
+        rekapMap[key].siang += item.liter;
+        totalSiang += item.liter;
+      }
+      rekapMap[key].total += item.liter;
+
+      if (!rekapMap[key].harian[tgl]) {
+        rekapMap[key].harian[tgl] = { siang: 0, malam: 0, info: [] };
+      }
+      if (isMalam) rekapMap[key].harian[tgl].malam += item.liter;
+      else rekapMap[key].harian[tgl].siang += item.liter;
+      rekapMap[key].harian[tgl].info.push((isMalam ? "[Malam] " : "[Siang] ") + item.catatan);
+    });
+  });
+
+  // Render Ringkasan Total Liter per Shift
+  if (boxRingkasan) {
+    var grandTotal = totalSiang + totalMalam;
+    boxRingkasan.innerHTML =
+      '<div style="background:#fef3c7; border:1px solid #fcd34d; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; color:#92400e;">☀️ Shift Siang: ' + totalSiang.toFixed(1) + ' Liter</div>' +
+      '<div style="background:#e0e7ff; border:1px solid #a5b4fc; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; color:#3730a3;">🌙 Shift Malam: ' + totalMalam.toFixed(1) + ' Liter</div>' +
+      '<div style="background:#dcfce7; border:1px solid #86efac; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; color:#166534;">🛢️ Total Penambahan: ' + grandTotal.toFixed(1) + ' Liter</div>';
+  }
+
+  var daftarBaris = Object.values(rekapMap).sort(function(a, b) {
+    return b.total - a.total;
+  });
+
+  if (!daftarBaris.length) {
+    theadOli.innerHTML = "";
+    tbodyOli.innerHTML = '<tr><td style="text-align:center; padding:14px; color:#64748b;">Tidak ada catatan penambahan oli (liter) pada bulan & section ini.</td></tr>';
+    return;
+  }
+
+  // Render Header Tabel (No, Unit, Jenis Oli, Siang, Malam, Total, Tanggal 1..Akhir Bulan)
+  var headHTML = '<tr>' +
+    '<th style="position:sticky; left:0; z-index:15; background:#001f5b; color:#fff; width:28px; min-width:28px; padding:5px 2px; text-align:center; font-size:10px;">No</th>' +
+    '<th style="position:sticky; left:28px; z-index:15; background:#001f5b; color:#fff; width:74px; min-width:74px; padding:5px 4px; font-size:10px; box-shadow:2px 0 4px rgba(0,0,0,0.3);">Unit</th>' +
+    '<th style="background:#001f5b; color:#fff; padding:5px 6px; font-size:10px; white-space:nowrap;">Jenis Oli</th>' +
+    '<th style="background:#92400e; color:#fff; padding:5px 6px; text-align:right; font-size:10px; white-space:nowrap;">Siang (L)</th>' +
+    '<th style="background:#3730a3; color:#fff; padding:5px 6px; text-align:right; font-size:10px; white-space:nowrap;">Malam (L)</th>' +
+    '<th style="background:#166534; color:#fff; padding:5px 6px; text-align:right; font-size:10px; white-space:nowrap;">Total (L)</th>';
+
+  for (var d = 1; d <= jumlahHari; d++) {
+    headHTML += '<th style="background:#1e3a8a; color:#fff; text-align:center; padding:5px 2px; font-size:9.5px; min-width:34px; border-right:1px solid #334155;">' + d + '</th>';
+  }
+  headHTML += '</tr>';
+  theadOli.innerHTML = headHTML;
+
+  // Render Isi Tabel
+  tbodyOli.innerHTML = daftarBaris.map(function(row, idx) {
+    var tr = '<tr>' +
+      '<td style="position:sticky; left:0; z-index:10; background:#fff; text-align:center; padding:4px 2px; font-size:10px; border-bottom:1px solid #e2e8f0;">' + (idx + 1) + '</td>' +
+      '<td style="position:sticky; left:28px; z-index:10; background:#fff; font-weight:bold; color:#001f5b; padding:4px 4px; font-size:10.5px; border-bottom:1px solid #e2e8f0; white-space:nowrap; box-shadow:2px 0 4px rgba(0,0,0,0.12);">' + row.unit + '</td>' +
+      '<td style="padding:4px 6px; font-weight:600; color:#334155; font-size:10px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">' + row.jenis + '</td>' +
+      '<td style="padding:4px 6px; text-align:right; font-weight:bold; color:#b45309; font-size:10px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">' + (row.siang > 0 ? row.siang.toFixed(1) : '-') + '</td>' +
+      '<td style="padding:4px 6px; text-align:right; font-weight:bold; color:#4338ca; font-size:10px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">' + (row.malam > 0 ? row.malam.toFixed(1) : '-') + '</td>' +
+      '<td style="padding:4px 6px; text-align:right; font-weight:bold; color:#15803d; background:#f0fdf4; font-size:10.5px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">' + row.total.toFixed(1) + '</td>';
+
+    for (var d = 1; d <= jumlahHari; d++) {
+      var sel = row.harian[d];
+      if (!sel) {
+        tr += '<td style="text-align:center; color:#cbd5e1; padding:4px 2px; font-size:9.5px; border-bottom:1px solid #e2e8f0; border-right:1px solid #f1f5f9;">·</td>';
+      } else {
+        var totalHari = sel.siang + sel.malam;
+        var labelHari = "";
+        if (sel.siang > 0 && sel.malam > 0) labelHari = "S:" + sel.siang + "<br>M:" + sel.malam;
+        else if (sel.siang > 0) labelHari = "S:" + sel.siang;
+        else labelHari = "M:" + sel.malam;
+
+        var bg = totalHari >= 30 ? "#fee2e2" : (totalHari >= 10 ? "#fef3c7" : "#e0f2fe");
+        var clr = totalHari >= 30 ? "#991b1b" : (totalHari >= 10 ? "#92400e" : "#075985");
+        tr += '<td title="' + sel.info.join(' | ').replace(/"/g, '&quot;') + '" style="text-align:center; background:' + bg + '; color:' + clr + '; font-weight:bold; padding:3px 2px; font-size:9px; line-height:1.15; border-bottom:1px solid #e2e8f0; border-right:1px solid #cbd5e1; cursor:help; white-space:nowrap;">' + labelHari + '</td>';
+      }
+    }
+
+    tr += '</tr>';
+    return tr;
+  }).join("");
 }
 
 </script>
