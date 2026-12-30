@@ -459,6 +459,144 @@
     box-sizing: border-box !important;
   }
 }
+/* =========================================================
+   MODERNISASI NAVIGASI ATAS (#navAtas) & DASHBOARD KPI
+   ========================================================= */
+#navAtas {
+  background: linear-gradient(135deg, #0a1f44 0%, #143873 100%) !important;
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 20px -6px rgba(10, 31, 68, 0.35) !important;
+  margin-bottom: 14px !important;
+  box-sizing: border-box !important;
+}
+
+#navAtas button {
+  border-radius: 9px !important;
+  padding: 8px 13px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+#navAtas button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+/* Kartu Utama Dashboard KPI */
+#pageDashboardKPI.box {
+  background: #ffffff !important;
+  border-radius: 18px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.1) !important;
+  padding: 22px 24px !important;
+}
+
+#pageDashboardKPI > div:first-of-type {
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 18px !important;
+}
+
+#pageDashboardKPI h2 {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  color: #0a1f44 !important;
+  letter-spacing: 0.3px;
+}
+
+/* Pill Filter Section (SEMUA SECTION, WHEEL, TRACK, dll.) */
+#tabSectionDashboard {
+  background: #f1f5f9;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  gap: 6px !important;
+}
+
+#tabSectionDashboard button {
+  border-radius: 9px !important;
+  padding: 7px 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  transition: all 0.15s ease;
+}
+
+/* Bar Filter Bulan, Tahun & Periode */
+#pageDashboardKPI > div:nth-of-type(3) {
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+}
+
+#pageDashboardKPI select {
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  padding: 9px 12px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+  background-color: #f8fafc !important;
+  cursor: pointer;
+}
+
+#pageDashboardKPI select:focus {
+  border-color: #2563eb !important;
+  background-color: #ffffff !important;
+  outline: none;
+}
+
+/* Bar View Selector & Tombol Export Excel */
+#tabViewDashboard {
+  background: #f8fafc !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 10px 12px !important;
+  gap: 7px !important;
+}
+
+.btn-view-kpi {
+  border-radius: 9px !important;
+  padding: 7px 12px !important;
+  font-size: 12px !important;
+  transition: all 0.15s ease;
+}
+
+.btn-view-kpi:hover {
+  border-color: #1d4ed8 !important;
+  transform: translateY(-1px);
+}
+
+#tabViewDashboard button[onclick*="exportDashboardKPIExcel"] {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+  border-radius: 10px !important;
+  padding: 8px 16px !important;
+  box-shadow: 0 4px 12px -2px rgba(22, 163, 74, 0.35);
+}
+
+/* Kartu Grafik & Tabel di dalam Dashboard */
+#cardKPIUnit, #cardKPIPS, #cardKPIComp, #cardKPIMatrix, #cardKPITimeline, #cardKPIOli, #cardKPIGreasing {
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.08) !important;
+  padding: 16px !important;
+}
+
+#pageDashboardKPI .sec {
+  background: #f1f5f9 !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  font-size: 13.5px !important;
+  color: #0f172a !important;
+}
+
   </style>
 </head>
 <body>
