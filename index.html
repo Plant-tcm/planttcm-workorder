@@ -8681,6 +8681,77 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
       }
     });
   }
+(function tambahSheetRekapGreasing() {
+    var blnEl = document.getElementById("dashBulan");
+    var thnEl = document.getElementById("dashTahun");
+    if (!blnEl || !thnEl) return;
+
+    var blnInt = parseInt(blnEl.value, 10);
+    var thnInt = parseInt(thnEl.value, 10);
+    var secFilter = (typeof sectionAktifDashboard !== "undefined" && sectionAktifDashboard) ? sectionAktifDashboard : "ALL";
+    var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
+    var logGr = [];
+
+    semuaWO.forEach(function(w) {
+      if (String(w.statusApproval || "").toUpperCase() === "REJECTED") return;
+      var dt = parseTanggalFlexible(w.tanggal);
+      if (!dt || isNaN(dt.getTime())) return;
+      if (dt.getMonth() !== blnInt || dt.getFullYear() !== thnInt) return;
+
+      var actType = String(w.actionType || "").trim().toLowerCase();
+      var teksGabung = [w.problemUnit || "", w.detailAction || "", w.partReplacement || ""].join(" ").toLowerCase();
+      var isGreasing = (actType === "greasing") || /\b(greasing|grease|gemuk)\b/.test(teksGabung);
+      if (!isGreasing) return;
+
+      var unit = String(w.nomorUnit || "Unknown").trim().toUpperCase();
+      var sec = (typeof getSectionDariUnit === "function") ? getSectionDariUnit(unit) : "OTHER";
+      if (secFilter !== "ALL" && sec !== secFilter) return;
+
+      var shiftLow = String(w.shift || "").trim().toLowerCase();
+      var isMalam = (shiftLow.indexOf("malam") !== -1 || shiftLow === "m" || shiftLow === "night");
+      var jStart = (typeof rapikanJamCetak === "function") ? rapikanJamCetak(w.jamStart) : (w.jamStart || "-");
+      var jRFU   = (typeof rapikanJamCetak === "function") ? rapikanJamCetak(w.jamRFU) : (w.jamRFU || "-");
+      var durasi = (typeof hitungJamDowntimeWO === "function") ? hitungJamDowntimeWO(jStart, jRFU) : 0;
+
+      logGr.push({
+        timeMs: dt.getTime(),
+        tanggal: (typeof formatTanggalDdMmmYy === "function") ? formatTanggalDdMmmYy(w.tanggal) : String(w.tanggal || "-").slice(0, 10),
+        unit: unit,
+        section: sec,
+        shift: isMalam ? "Malam" : "Siang",
+        lokasi: String(w.lokasi || "-").trim(),
+        jamStart: jStart,
+        jamRFU: jRFU,
+        durasiJam: durasi > 0 ? Number(durasi.toFixed(2)) : "",
+        nomorWO: String(w.nomorWO || "-").trim(),
+        mekanik: String(w.manPower || w.nama1 || "-").replace(/\s+/g, " ").trim(),
+        detail: String(w.detailAction || w.problemUnit || "Greasing").replace(/\s+/g, " ").trim()
+      });
+    });
+
+    logGr.sort(function(a, b) {
+      if (a.timeMs !== b.timeMs) return a.timeMs - b.timeMs;
+      return a.unit.localeCompare(b.unit);
+    });
+
+    var rowsGr = [[
+      "No", "Tanggal", "Nomor Unit", "Section", "Shift", "Lokasi",
+      "Jam Start Action", "Jam RFU", "Durasi (Jam)", "Nomor WO", "Man Power", "Detail Action"
+    ]];
+
+    if (logGr.length === 0) {
+      rowsGr.push(["-", "Tidak ada data Greasing pada bulan & section ini", "", "", "", "", "", "", "", "", "", ""]);
+    } else {
+      logGr.forEach(function(item, idx) {
+        rowsGr.push([
+          idx + 1, item.tanggal, item.unit, item.section, item.shift, item.lokasi,
+          item.jamStart, item.jamRFU, item.durasiJam, item.nomorWO, item.mekanik, item.detail
+        ]);
+      });
+    }
+
+    daftarSheetXlsx.push({ name: "Rekap_Greasing", rows: rowsGr, hasDraw: false });
+  })();
 
   var adaGbr = Boolean(imgHrs || imgFrq);
   var ctOverrides = [
@@ -8698,57 +8769,8 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
     wbRelsXml.push('<Relationship Id="' + rId + '" Type="' + nsRel + '/worksheet" Target="worksheets/sheet' + num + '.xml"/>');
     files["xl/worksheets/sheet" + num + ".xml"] = buatSheet(sh.rows, sh.hasDraw);
   });
-  // Tambahkan sheet Rekap Greasing
-  if (typeof cacheDataGreasingDashboard !== "undefined" && cacheDataGreasingDashboard && Array.isArray(cacheDataGreasingDashboard.semuaBaris) && cacheDataGreasingDashboard.semuaBaris.length > 0) {
-    var jmlHariGr = cacheDataGreasingDashboard.jumlahHari;
-    var barisGr = cacheDataGreasingDashboard.semuaBaris;
-
-    var hdrGr = ["No", "Unit", "Section", "Siang (x)", "Malam (x)", "Total (x)"];
-    for (var d = 1; d <= jmlHariGr; d++) hdrGr.push("Tgl " + d);
-    var rowsGr = [hdrGr];
-
-    var sumGrS = 0, sumGrM = 0, sumGrT = 0;
-    var sumGrH = {};
-
-    barisGr.forEach(function(r, idx) {
-      sumGrS += r.siang;
-      sumGrM += r.malam;
-      sumGrT += r.total;
-      var baris = [
-        idx + 1,
-        r.unit,
-        r.section || "-",
-        r.siang,
-        r.malam,
-        r.total
-      ];
-      for (var d = 1; d <= jmlHariGr; d++) {
-        var sel = r.harian[d];
-        if (!sel) {
-          baris.push("");
-        } else {
-          sumGrH[d] = (sumGrH[d] || 0) + (sel.siang + sel.malam);
-          if (sel.siang > 0 && sel.malam > 0) baris.push("S:" + sel.siang + " | M:" + sel.malam);
-          else if (sel.siang > 0) baris.push("S:" + sel.siang);
-          else baris.push("M:" + sel.malam);
-        }
-      }
-      rowsGr.push(baris);
-    });
-
-    var totRowGr = ["", "TOTAL", "", sumGrS, sumGrM, sumGrT];
-    for (var d = 1; d <= jmlHariGr; d++) {
-      totRowGr.push(sumGrH[d] ? sumGrH[d] : "");
-    }
-    rowsGr.push(totRowGr);
-
-    daftarSheetXlsx.push({
-      name: "Rekap_Greasing",
-      rows: rowsGr,
-      hasDraw: false
-    });
-  }
-
+  // Tambahkan 1 sheet Rekap_Greasing (memanjang ke bawah + Jam Start & Jam RFU)
+  
   var styleRelId = "rId" + (daftarSheetXlsx.length + 1);
   wbRelsXml.push('<Relationship Id="' + styleRelId + '" Type="' + nsRel + '/styles" Target="styles.xml"/>');
 
