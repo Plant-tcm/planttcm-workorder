@@ -243,91 +243,265 @@ setTimeout(function(){
 </div>
 <style>
   @keyframes putarSpinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  .login-card {
-    background: #fff;
-    padding: 24px;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    width: 100%;
-    max-width: 390px;
-    font-family: sans-serif;
-    box-sizing: border-box;
-    overflow: hidden;
-  }
-  .login-header {
-    background: linear-gradient(135deg, #0f2a52, #163a6b);
-    color: #fff;
+
+  /* Latar belakang halaman login dengan gradien halus */
+  #loginOverlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top right, #e0e7ff 0%, #f1f5f9 55%, #e2e8f0 100%);
+    z-index: 9999;
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
     padding: 16px;
-    border-radius: 12px;
-    margin-bottom: 18px;
-    text-align: left;
+    box-sizing: border-box;
+    overflow-y: auto;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
   }
+
+  /* Kartu utama tanpa padding luar agar header biru menyatu penuh */
+  .login-card {
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow: 0 20px 40px -15px rgba(15, 42, 82, 0.18), 0 0 1px rgba(15, 42, 82, 0.1);
+    width: 100%;
+    max-width: 400px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  /* Header biru full-bleed dengan aksen cahaya halus */
+  .login-header {
+    background: linear-gradient(135deg, #0a1f44 0%, #143873 60%, #1d4ed8 100%);
+    color: #ffffff;
+    padding: 26px 24px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-header::after {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 130px;
+    height: 130px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .login-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
   .login-header img {
-    width: 50px;
-    height: 50px;
+    width: 56px;
+    height: 56px;
     object-fit: contain;
-    background: #fff;
-    border-radius: 10px;
-    padding: 4px;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     flex-shrink: 0;
   }
-  .login-title { font-weight: 800; font-size: 15px; line-height: 1.25; }
-  .login-subtitle { font-size: 12px; opacity: .9; margin-top: 3px; }
-  #btnLogin, button[onclick*="login"], button[onclick*="Login"] {
-    background: linear-gradient(135deg, #fb923c, #f97316) !important;
-    color: #fff !important;
-    border: 1px solid #ea580c !important;
-    border-radius: 12px !important;
-    padding: 13px !important;
-    font-weight: 800 !important;
-    width: 100% !important;
-    box-shadow: 0 6px 16px rgba(249, 115, 22, .35) !important;
-    cursor: pointer;
+
+  .login-title {
+    font-weight: 800;
+    font-size: 16.5px;
+    line-height: 1.25;
+    letter-spacing: -0.2px;
   }
-  #loginOverlay input[type="text"], #loginOverlay input[type="password"] {
-    border-radius: 12px !important;
-    padding: 13px !important;
-    border: 1.5px solid #d1d5db !important;
+
+  .login-subtitle {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    margin-top: 3px;
+    font-weight: 500;
   }
+
+  .status-badge-offline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-top: 12px;
+    letter-spacing: 0.4px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    background: #34d399;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #34d399;
+  }
+
+  /* Area isi form */
+  .login-body {
+    padding: 24px 24px 22px;
+  }
+
+  .login-welcome {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 18px;
+  }
+
+  .input-group-login {
+    margin-bottom: 16px;
+  }
+
+  .input-group-login label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 15px;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+
+  #loginOverlay input[type="text"],
+  #loginOverlay input[type="password"] {
+    width: 100%;
+    padding: 13px 14px 13px 40px !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background: #f8fafc !important;
+    font-size: 14px !important;
+    color: #0f172a !important;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  #loginOverlay input#inputPassword {
+    padding-right: 44px !important;
+  }
+
   #loginOverlay input:focus {
+    background: #ffffff !important;
     border-color: #f97316 !important;
     outline: none !important;
-    box-shadow: 0 0 0 3px rgba(249, 115, 22, .18) !important;
+    box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14) !important;
+  }
+
+  #btnTogglePass {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #64748b;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+  }
+
+  #btnLogin, button[onclick*="login"], button[onclick*="Login"] {
+    background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 14px !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px;
+    width: 100% !important;
+    box-shadow: 0 8px 20px -4px rgba(234, 88, 12, 0.45) !important;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    margin-top: 4px;
+  }
+
+  #btnLogin:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -4px rgba(234, 88, 12, 0.55) !important;
+  }
+
+  #btnLogin:active {
+    transform: translateY(1px);
+  }
+
+  .login-footer {
+    text-align: center;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 11.5px;
+    color: #64748b;
+    font-weight: 600;
   }
 </style>
 
-<div id="loginOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#f4f6f9; z-index:9999; display:flex; align-items:center; justify-content:center; padding:15px; box-sizing:border-box; overflow-y:auto;">
+<div id="loginOverlay">
   <div class="login-card">
+    <!-- Header Menyatu Penuh -->
     <div class="login-header">
-      <img src="logo.jpg" alt="Logo">
-      <div>
-        <div class="login-title">PT Prima Jaya Persada Nusantara</div>
-        <div class="login-subtitle">Job Site TCM &bull; Plant Departemen</div>
-        <span class="offline-pill" style="margin-top:6px;">MODE OFFLINE READY</span>
+      <div class="login-brand-row">
+        <img src="logo.jpg" alt="Logo PJPN">
+        <div>
+          <div class="login-title">PT Prima Jaya Persada Nusantara</div>
+          <div class="login-subtitle">Job Site TCM &bull; Plant Departemen</div>
+        </div>
+      </div>
+      <div class="status-badge-offline">
+        <span class="status-dot"></span>
+        <span>MODE OFFLINE READY</span>
       </div>
     </div>
 
-    <div style="margin-bottom:14px;">
-      <label style="display:block; margin-bottom:5px; font-size:13px; font-weight:bold; color:#334155;">Username</label>
-      <input type="text" id="inputUsername" placeholder="Masukkan username" autocomplete="off" style="width:100%; box-sizing:border-box;">
-    </div>
+    <!-- Body Form -->
+    <div class="login-body">
+      <p class="login-welcome">Silakan masuk menggunakan NRP / akun terdaftar.</p>
 
-    <div style="margin-bottom:18px;">
-      <label style="display:block; margin-bottom:5px; font-size:13px; font-weight:bold; color:#334155;">Password</label>
-      <div style="position:relative; display:flex; align-items:center;">
-        <input type="password" id="inputPassword" placeholder="Masukkan password" autocomplete="off" style="width:100%; padding-right:42px !important; box-sizing:border-box;">
-        <button type="button" onclick="togglePassword()" id="btnTogglePass" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:16px; color:#666;">👁️</button>
+      <div class="input-group-login">
+        <label for="inputUsername">Username / NRP</label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          <input type="text" id="inputUsername" placeholder="Masukkan NRP atau username" autocomplete="off">
+        </div>
       </div>
-    </div>
 
-    <div id="loginError" style="color:#d93025; font-size:13px; margin-bottom:12px; display:none; text-align:center;"></div>
-    <button type="button" id="btnLogin" onclick="prosesLogin()">Masuk</button>
+      <div class="input-group-login">
+        <label for="inputPassword">Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="inputPassword" placeholder="Masukkan password" autocomplete="off">
+          <button type="button" onclick="togglePassword()" id="btnTogglePass" title="Lihat/Sembunyikan Password">👁️</button>
+        </div>
+      </div>
 
-    <div style="text-align:center; margin-top:16px; font-size:11px; color:#666; background:#f8f9fa; padding:8px; border-radius:8px;">
-      <strong>Versi Offline by Plant TCM Dept</strong>
+      <div id="loginError" style="color:#dc2626; background:#fef2f2; border:1px solid #fecaca; padding:8px 12px; border-radius:8px; font-size:12.5px; margin-bottom:14px; display:none; text-align:center;"></div>
+
+      <button type="button" id="btnLogin" onclick="prosesLogin()">Masuk ke Aplikasi ➔</button>
+
+      <div class="login-footer">
+        Work Order System &bull; Versi Offline by Plant TCM Dept
+      </div>
     </div>
   </div>
 </div>
