@@ -1410,6 +1410,7 @@
     <button type="button" class="btn-view-kpi" data-view="MATRIX" onclick="pilihViewDashboard('MATRIX')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">4. Pareto Matrix (Unit vs Comp)</button>
     <button type="button" class="btn-view-kpi" data-view="TIMELINE" onclick="pilihViewDashboard('TIMELINE')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">5. Timeline Harian Unit</button>
     <button type="button" class="btn-view-kpi" data-view="OLI" onclick="pilihViewDashboard('OLI')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">6. Rekap Penambahan Oli</button>
+    <button type="button" class="btn-view-kpi" data-view="GREASE" onclick="pilihViewDashboard('GREASE')" style="background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">7. Rekap Greasing</button>
     <button type="button" onclick="exportDashboardKPIExcel()" style="margin-left:auto; background:#16a34a; color:#fff; border:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer; white-space:nowrap;">📥 Export Excel (5 Sheet)</button>
   </div>
   <!-- BARIS 1: KIRI = DOWNTIME UNIT, KANAN = PS COMPLIANCE -->
@@ -1508,6 +1509,25 @@
       </table>
     </div>
   </div>
+  <!-- 8. REKAP GREASING PER SHIFT & PER UNIT (TANGGAL 1 - AKHIR BULAN) -->
+  <div id="cardKPIGreasing" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-top:20px;">
+    <div class="sec" style="margin-top:0; border-left-color:#15803d;">7. Rekap Greasing Per Unit & Per Shift (Tanggal 1 - Akhir Bulan)</div>
+    <div style="font-size:11.5px; color:#64748b; margin:4px 0 8px 0;">
+      Otomatis merekap frekuensi aktivitas Greasing per Unit & Shift (S = Siang, M = Malam) dari Action Greasing maupun catatan Problem/Detail Action.
+    </div>
+    
+    <!-- Ringkasan Total Greasing per Shift -->
+    <div id="ringkasanGreasingShift" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;"></div>
+    <div id="chartGreasingTop15" style="margin-bottom:12px;"></div>
+
+    <div class="table-wrap" style="max-height:460px; overflow:auto; border:1px solid #cbd5e1; border-radius:6px;">
+      <table id="tabelRekapGreasing" style="border-collapse:collapse; width:100%; font-size:11.5px;">
+        <thead id="theadRekapGreasing"></thead>
+        <tbody id="tbodyRekapGreasing"></tbody>
+      </table>
+    </div>
+  </div>
+
 </div> <!-- Penutup #pageDashboardKPI -->
   <!-- MODAL UPDATE TINDAKAN PAP -->
 <div id="modalUpdatePap" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:9999; justify-content:center; align-items:center;">
@@ -8070,6 +8090,8 @@ function renderDashboardKPI() {
   renderParetoMatrixDashboard(sortedComps, matrixMap);
   renderTimelineUnitDashboard(semuaWO, bln, thn, secFilter);
   renderRekapPenambahanOliDashboard(semuaWO, bln, thn, secFilter);
+  renderRekapGreasingDashboard(semuaWO, bln, thn, secFilter);
+
 }
 
 function renderParetoMatrixDashboard(sortedComps, matrixMap) {
@@ -8354,6 +8376,12 @@ function pilihViewDashboard(viewKey) {
     cardOli.style.display = (isAll || viewAktifDashboard === "OLI") ? "block" : "none";
     var wrapOli = cardOli.querySelector(".table-wrap");
     if (wrapOli) wrapOli.style.maxHeight = (viewAktifDashboard === "OLI") ? "72vh" : "460px";
+  }
+    var cardGrease = document.getElementById("cardKPIGreasing");
+  if (cardGrease) {
+    cardGrease.style.display = (isAll || viewAktifDashboard === "GREASE") ? "block" : "none";
+    var wrapGrease = cardGrease.querySelector(".table-wrap");
+    if (wrapGrease) wrapGrease.style.maxHeight = (viewAktifDashboard === "GREASE") ? "72vh" : "460px";
   }
   
   // 2. Tampilkan/sembunyikan masing-masing kartu sesuai pilihan
