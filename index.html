@@ -1502,6 +1502,7 @@
     
     <!-- Ringkasan Total Oli per Shift -->
     <div id="ringkasanOliShift" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;"></div>
+    <div id="chartOliTop15" class="grid-kpi-2kolom" style="margin-bottom:12px;"></div>
 
     <div class="table-wrap" style="max-height:460px; overflow:auto; border:1px solid #cbd5e1; border-radius:6px;">
       <table id="tabelRekapOli" style="border-collapse:collapse; width:100%; font-size:11.5px;">
@@ -8982,10 +8983,55 @@ function renderRekapPenambahanOliDashboard(semuaWO, targetBulan, targetTahun, se
     return b.total - a.total;
   });
 
+  var chartOliEl = document.getElementById("chartOliTop15");
   if (!daftarBaris.length) {
+    if (chartOliEl) chartOliEl.innerHTML = "";
     theadOli.innerHTML = "";
     tbodyOli.innerHTML = '<tr><td style="text-align:center; padding:14px; color:#64748b;">Tidak ada catatan penambahan oli (liter) pada bulan & section ini.</td></tr>';
     return;
+  }
+
+  // Render 2 Grafik Top 15 Pemakaian Oli Terbesar (1. Per Unit, 2. Per Unit & Jenis Oli)
+  if (chartOliEl) {
+    var perUnitMap = {};
+    daftarBaris.forEach(function(r) {
+      if (!perUnitMap[r.unit]) perUnitMap[r.unit] = { label: r.unit, siang: 0, malam: 0, total: 0 };
+      perUnitMap[r.unit].siang += r.siang;
+      perUnitMap[r.unit].malam += r.malam;
+      perUnitMap[r.unit].total += r.total;
+    });
+    var top15Unit = Object.values(perUnitMap).sort(function(a, b) { return b.total - a.total; }).slice(0, 15);
+    var maxUnitL = top15Unit.length ? top15Unit[0].total : 1;
+
+    var top15Detail = daftarBaris.slice(0, 15);
+    var maxDetailL = top15Detail.length ? top15Detail[0].total : 1;
+
+    function buatKartuGrafikOli(judul, items, maxVal, isGabungUnit) {
+      return '<div style="min-width:0; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:8px;">' +
+          '<span style="font-size:11.5px; font-weight:bold; color:#001f5b;">' + judul + '</span>' +
+          '<span style="font-size:10px; color:#475569;"><span style="color:#f59e0b;">■</span> Siang &nbsp;<span style="color:#4f46e5;">■</span> Malam</span>' +
+        '</div>' +
+        items.map(function(it, i) {
+          var lbl = isGabungUnit ? it.label : (it.unit + ' (' + it.jenis + ')');
+          var pctSiang = ((it.siang / maxVal) * 100).toFixed(1);
+          var pctMalam = ((it.malam / maxVal) * 100).toFixed(1);
+          return '<div style="display:flex; align-items:center; gap:6px; margin-bottom:5px; font-size:10.5px;">' +
+            '<div style="width:18px; color:#64748b; text-align:right; flex-shrink:0;">' + (i + 1) + '.</div>' +
+            '<div style="width:115px; font-weight:bold; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0;" title="' + lbl + '">' + lbl + '</div>' +
+            '<div style="flex:1; background:#e2e8f0; border-radius:4px; height:13px; overflow:hidden; display:flex;">' +
+              '<div style="width:' + pctSiang + '%; background:#f59e0b; height:100%;" title="Siang: ' + it.siang.toFixed(1) + ' L"></div>' +
+              '<div style="width:' + pctMalam + '%; background:#4f46e5; height:100%;" title="Malam: ' + it.malam.toFixed(1) + ' L"></div>' +
+            '</div>' +
+            '<div style="width:58px; text-align:right; font-weight:bold; color:#15803d; white-space:nowrap; flex-shrink:0;">' + it.total.toFixed(1) + ' L</div>' +
+          '</div>';
+        }).join("") +
+      '</div>';
+    }
+
+    chartOliEl.innerHTML =
+      buatKartuGrafikOli("📊 Top 15 Unit Pemakaian Oli Terbesar (Total Liter)", top15Unit, maxUnitL, true) +
+      buatKartuGrafikOli("🛢️ Top 15 Rincian Unit & Jenis Oli (Siang vs Malam)", top15Detail, maxDetailL, false);
   }
 
   // Render Header Tabel (No, Unit, Jenis Oli, Siang, Malam, Total, Tanggal 1..Akhir Bulan)
