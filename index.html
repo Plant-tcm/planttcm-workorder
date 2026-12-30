@@ -8,12 +8,251 @@
   <meta name="theme-color" content="#001f5b">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="mobile-web-app-capable" content="yes">
-  <style>
-#dashboardMenu button{background:linear-gradient(135deg,#bbf7d0,#86efac)!important;color:#000!important;border:1px solid #4ade80!important;border-radius:16px!important;box-shadow:0 4px 12px rgba(74,222,128,.35)!important;padding:17px 16px!important;font-weight:700!important;text-align:left!important}
-#dashboardMenu button span:not([id*="badge"]){color:#000!important}
-#dashboardMenu button[onclick*="sync"],#dashboardMenu button[onclick*="Sync"],#dashboardMenu #btnSync,#dashboardMenu #syncBtn{background:linear-gradient(135deg,#22c55e,#16a34a)!important;color:#000!important;border:1px solid #15803d!important}
-#dashboardMenu button[onclick*="kirim"],#dashboardMenu button[onclick*="Kirim"],#dashboardMenu #btnKirim,#dashboardMenu #kirimBtn{background:linear-gradient(135deg,#fdba74,#fb923c)!important;color:#000!important;border:1px solid #f97316!important}
-#splash{position:fixed;inset:0;background:#200d5f;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;text-align:center;transition:opacity .6s ease}
+<style>
+  #dashboardMenu {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top right, #e0e7ff 0%, #f1f5f9 55%, #e2e8f0 100%);
+    z-index: 9998;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 18px 14px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+
+  .dash-card {
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow: 0 20px 40px -15px rgba(15, 42, 82, 0.18), 0 0 1px rgba(15, 42, 82, 0.1);
+    width: 100%;
+    max-width: 520px;
+    overflow: hidden;
+    margin: auto 0;
+  }
+
+  .dash-header {
+    background: linear-gradient(135deg, #0a1f44 0%, #143873 65%, #1d4ed8 100%);
+    color: #ffffff;
+    padding: 20px 22px 18px;
+    position: relative;
+  }
+
+  .dash-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .dash-brand img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .dash-company {
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.2;
+    letter-spacing: 0.2px;
+  }
+
+  .dash-dept {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  .dash-user-bar {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(6px);
+    padding: 10px 14px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .dash-user-info strong {
+    color: #ffffff;
+    font-size: 13.5px;
+  }
+
+  .dash-user-role {
+    display: block;
+    font-size: 11.5px;
+    color: #93c5fd;
+    margin-top: 1px;
+  }
+
+  .btn-logout-modern {
+    background: rgba(239, 68, 68, 0.9) !important;
+    color: #ffffff !important;
+    border: none !important;
+    padding: 7px 13px !important;
+    border-radius: 9px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .btn-logout-modern:hover { background: #dc2626 !important; }
+
+  .dash-body { padding: 18px 20px 20px; }
+
+  .dash-section-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #64748b;
+    margin: 0 0 10px;
+  }
+
+  .dash-sync-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .btn-sync-card {
+    border: none !important;
+    border-radius: 14px !important;
+    padding: 12px 14px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left !important;
+    line-height: 1.3;
+    transition: transform 0.15s;
+  }
+
+  .btn-sync-card:hover { transform: translateY(-2px); }
+
+  .btn-sync-pull {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 14px -4px rgba(2, 132, 199, 0.4) !important;
+  }
+
+  .btn-sync-push {
+    background: linear-gradient(135deg, #fb923c, #ea580c) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 14px -4px rgba(234, 88, 12, 0.4) !important;
+  }
+
+  .dash-menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .menu-tile {
+    background: #f8fafc !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    padding: 13px 14px !important;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left !important;
+    transition: all 0.18s ease;
+  }
+
+  .menu-tile:hover {
+    background: #ffffff !important;
+    border-color: #3b82f6 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px -6px rgba(30, 58, 138, 0.15) !important;
+  }
+
+  .menu-tile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .menu-icon-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+  }
+
+  .menu-title-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a !important;
+    line-height: 1.3;
+  }
+
+  .menu-tile-wide {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .dash-admin-wrap {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-admin-row {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 11px 14px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .btn-admin-row:hover { background: #0f172a !important; }
+
+  .dash-footer {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 11.5px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  @media (max-width: 420px) {
+    .dash-sync-grid, .dash-menu-grid { grid-template-columns: 1fr; }
+    .menu-tile-wide { grid-column: span 1; }
+  }
+#splash{position:fixed;inset:0;background:#200d5f;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;text-align:center;transition:
 #splash img{width:196px;height:196px;border-radius:38px;animation:splashPop .8s ease}
 #splash h1{color:#fff;font-size:30px;line-height:1.25;margin:26px 16px 8px;animation:splashPop 1s ease}
 #splash p{color:#f5c400;font-size:17px;margin:0}
@@ -505,65 +744,117 @@ setTimeout(function(){
     </div>
   </div>
 </div>
-<div id="dashboardMenu" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#f4f6f9; z-index:9998; display:none; align-items:center; justify-content:center; padding:15px; box-sizing:border-box; overflow-y:auto;">
-  <div style="background:#fff; padding:30px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1); width:100%; max-width:440px; font-family:sans-serif;">
-    <div style="text-align:center; margin-bottom:20px; border-bottom:2px solid #0d6efd; padding-bottom:15px;">
-      <div style="font-size:17px; font-weight:bold; color:#0d6efd; letter-spacing:0.4px;">PT PRIMA JAYA PERSADA NUSANTARA</div>
-      <div style="font-size:14px; font-weight:600; color:#333; margin-top:4px;">Job Site TCM</div>
-      <div style="font-size:13px; color:#666; margin-top:2px;">Plant Departement (Offline)</div>
+<div id="dashboardMenu">
+  <div class="dash-card">
+    <div class="dash-header">
+      <div class="dash-brand">
+        <img src="logo.jpg" alt="Logo PJPN">
+        <div>
+          <div class="dash-company">PT PRIMA JAYA PERSADA NUSANTARA</div>
+          <div class="dash-dept">Job Site TCM &bull; Plant Departemen (Offline)</div>
+        </div>
+      </div>
+
+      <div class="dash-user-bar">
+        <div class="dash-user-info">
+          <span>Halo, <strong id="displayUserName">-</strong></span>
+          <span class="dash-user-role" id="displayUserRole">-</span>
+        </div>
+        <button type="button" class="btn-logout-modern" onclick="prosesLogout()">Logout</button>
+      </div>
     </div>
-    <div style="background:#eef4ff; padding:10px 14px; border-radius:6px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; font-size:13px;">
-      <span>Halo, <strong id="displayUserName">-</strong> (<span id="displayUserRole">-</span>)</span>
-      <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; font-size:12px;">Logout</button>
+
+    <div class="dash-body">
+      <div class="dash-section-label">Sinkronisasi Data</div>
+      <div class="dash-sync-grid">
+        <button type="button" class="btn-sync-card btn-sync-pull" onclick="sinkronDataDariSheet(true)">
+          <span>🔄 Sync Master &amp; User</span>
+          <span>↻</span>
+        </button>
+        <button type="button" id="btnUploadGS" class="btn-sync-card btn-sync-push" onclick="kirimSemuaKeGoogleSheet()">
+          <span>☁️ Kirim Offline ke Sheet</span>
+          <span id="badgeBelumSync" style="background:#fff; color:#ea580c; padding:2px 8px; border-radius:99px; font-size:12px; font-weight:800;">0</span>
+        </button>
+      </div>
+
+      <div class="dash-section-label">Menu Operasional Plant</div>
+      <div class="dash-menu-grid">
+        <button type="button" id="menuReport" class="menu-tile" onclick="bukaFormReport()">
+          <div class="menu-tile-top">
+            <div class="menu-icon-box" style="background:#dbeafe; color:#1d4ed8;">📝</div>
+            <span style="color:#94a3b8; font-weight:bold;">➔</span>
+          </div>
+          <div class="menu-title-text">1. Report Work Order</div>
+        </button>
+
+        <button type="button" id="menuApproval" class="menu-tile" onclick="cekAksesApproval()">
+          <div class="menu-tile-top">
+            <div class="menu-icon-box" style="background:#dcfce7; color:#15803d;">✅</div>
+            <span style="display:flex; align-items:center; gap:6px;">
+              <span id="badgePending" style="display:none; background:#dc2626; color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px;">0</span>
+              <span style="color:#94a3b8; font-weight:bold;">➔</span>
+            </span>
+          </div>
+          <div class="menu-title-text">2. Approval Work Order</div>
+        </button>
+
+        <button type="button" id="menuHistory" class="menu-tile" onclick="bukaHalaman('history')">
+          <div class="menu-tile-top">
+            <div class="menu-icon-box" style="background:#f1f5f9; color:#334155;">📂</div>
+            <span style="color:#94a3b8; font-weight:bold;">➔</span>
+          </div>
+          <div class="menu-title-text">3. Historical Work Order</div>
+        </button>
+
+        <button type="button" id="menuCekBL" class="menu-tile" onclick="bukaHalamanCekBL()">
+          <div class="menu-tile-top">
+            <div class="menu-icon-box" style="background:#ccfbf1; color:#0f766e;">📦</div>
+            <span style="color:#94a3b8; font-weight:bold;">➔</span>
+          </div>
+          <div class="menu-title-text">4. Cek Backlog Ready SCM</div>
+        </button>
+
+        <button type="button" id="menuPrfA2B" class="menu-tile" style="display:none;" onclick="bukaHalamanPrfA2B()">
+          <div class="menu-tile-top">
+            <div class="menu-icon-box" style="background:#e0f2fe; color:#0369a1;">🚜</div>
+            <span style="color:#94a3b8; font-weight:bold;">➔</span>
+          </div>
+          <div class="menu-title-text">5. Monitoring PRF A2B (GL up)</div>
+        </button>
+
+        <button type="button" id="menuServiceTCM" class="menu-tile" onclick="bukaHalamanServiceTCM()">
+          <div class="menu-tile-top">
+            <div class="menu-icon-box" style="background:#f3e8ff; color:#7e22ce;">🛠️</div>
+            <span style="color:#94a3b8; font-weight:bold;">➔</span>
+          </div>
+          <div class="menu-title-text">6. Service (Plan &amp; Hist)</div>
+        </button>
+
+        <button type="button" id="menuDashboardKPI" class="menu-tile menu-tile-wide" onclick="bukaHalamanDashboardKPI()">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="menu-icon-box" style="background:#fef3c7; color:#b45309;">📊</div>
+            <div class="menu-title-text">7. Dashboard KPI Plant</div>
+          </div>
+          <span style="color:#94a3b8; font-weight:bold;">➔</span>
+        </button>
+      </div>
+
+      <div class="dash-admin-wrap">
+        <button type="button" id="btnAdminLogLogin" class="btn-admin-row" onclick="bukaHalamanLogLogin()">
+          <span>📓 History Log Login (Admin)</span><span>➔</span>
+        </button>
+        <button type="button" id="btnMenuKelolaUser" class="btn-admin-row" onclick="bukaHalamanKelolaUser()">
+          <span>👥 Kelola Akun User (Admin)</span><span>➔</span>
+        </button>
+        <button type="button" id="btnMenuMasterPOP" class="btn-admin-row" onclick="bukaHalamanMasterPOP()">
+          <span>⚙️ Kelola Lokasi, Unit &amp; Approval (Admin)</span><span>➔</span>
+        </button>
+      </div>
+
+      <div class="dash-footer">Versi Offline by PLANT &bull; Job Site TCM</div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:12px;">
-      <button type="button" onclick="sinkronDataDariSheet(true)" style="padding:12px 16px; background:#0dcaf0; color:#000; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
-        <span>🔄 Sync Data Unit, Lokasi & User</span>
-        <span>↻</span>
-      </button>
-   <button type="button" id="btnUploadGS" onclick="kirimSemuaKeGoogleSheet()" style="padding:12px 16px; background:#fd7e14; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
-     <span>☁️ Kirim Data Offline ke Google Sheets</span>
-     <span id="badgeBelumSync" style="background:#fff; color:#fd7e14; padding:2px 8px; border-radius:50px; font-size:12px;">0</span>
-   </button>
-      <button type="button" id="menuReport" onclick="bukaFormReport()" style="padding:14px 16px; background:#0d6efd; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
-        <span>1. Report Work Order</span><span>➔</span>
-      </button>
-      <button type="button" id="menuApproval" onclick="cekAksesApproval()" style="padding:14px 16px; background:#198754; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
-        <span>2. Approval Work Order</span>
-        <span style="display:flex; align-items:center; gap:10px;">
-          <span id="badgePending" style="display:none; background:#dc3545; color:#fff; font-size:12px; font-weight:bold; padding:2px 8px; border-radius:50px;">0</span>
-          <span>➔</span>
-        </span>
-      </button>
-      <button type="button" id="menuHistory" onclick="bukaHalaman('history')" style="padding:14px 16px; background:#6c757d; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center;">
-        <span>3. Historical Work Order</span><span>➔</span>
-      </button>
-<button type="button" id="menuCekBL" onclick="bukaHalamanCekBL()" style="display:flex; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
-  <span>4. Cek Backlog Ready di SCM</span><span>➔</span>
-</button>
-<button type="button" id="menuPrfA2B" onclick="bukaHalamanPrfA2B()" style="display:none; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#0369a1; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
-  <span>5. Monitoring PRF A2B (GL up)</span><span>➔</span>
-</button>
-<button type="button" id="menuServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:flex; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#7c3aed; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
-  <span>6. Service (Plan & Historical)</span><span>➔</span>
-</button>
-<button type="button" id="menuDashboardKPI" onclick="bukaHalamanDashboardKPI()" style="display:flex; width:100%; box-sizing:border-box; margin:0; padding:14px 16px; background:#d97706; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:left; justify-content:space-between; align-items:center;">
-  <span>7. Dashboard KPI Plant📊</span><span>➔</span>
-</button>
-      <button type="button" id="btnAdminLogLogin" onclick="bukaHalamanLogLogin()" style="display:none; padding:12px 16px; background:#1e293b; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
-        <span>📓 History Log Login (Admin)</span><span>→</span>
-      </button>
-      <button type="button" id="btnMenuKelolaUser" onclick="bukaHalamanKelolaUser()" style="display:none; padding:12px 16px; background:#334155; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; justify-content:space-between; align-items:center;">
-        <span>👥 Kelola Akun User (Admin)</span><span>→</span>
-      </button>
-        <button type="button" id="btnMenuMasterPOP" onclick="bukaHalamanMasterPOP()" style="display:none; padding:12px 16px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer; justify-content:space-between; align-items:center;">
-          <span>⚙️ Kelola Lokasi, Unit & Approval (Admin)</span><span>→</span>
-        </button>        
-    </div>
-    <div style="text-align:center; margin-top:22px; font-size:12px; color:#888; font-style:italic;">Versi Offline by PLANT</div>
   </div>
 </div>
-
 <div id="modalAkses" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; display:none; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
   <div style="background:#fff; padding:26px 24px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.2); width:100%; max-width:340px; text-align:center; font-family:sans-serif;">
     <div style="width:54px; height:54px; background:#fdecea; color:#d93025; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto; font-size:26px; font-weight:bold;">🔒</div>
