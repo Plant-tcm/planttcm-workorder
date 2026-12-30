@@ -1,13 +1,11 @@
 {
-  "name": "WO Plant TCM",
+  "name": "Aplikasi Work Order Plant-TCM",
   "short_name": "Plant TCM",
-  "description": "Work Order Plant TCM",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-"background_color": "#180a4f",
-"theme_color": "#180a4f",
+  "background_color": "#200d5f",
+  "theme_color": "#200d5f",
   "icons": [
     {
       "src": "icon-192.png",
@@ -22,7 +20,7 @@
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
