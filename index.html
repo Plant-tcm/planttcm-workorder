@@ -596,7 +596,148 @@
   font-size: 13.5px !important;
   color: #0f172a !important;
 }
+/* =========================================================
+   MODERNISASI HALAMAN HISTORICAL WORK ORDER (#pageHistory)
+   ========================================================= */
+#pageHistory.box {
+  background: #ffffff !important;
+  border-radius: 18px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.1) !important;
+  padding: 20px 22px !important;
+}
 
+/* Header Judul Lebih Ringkas & Elegan */
+#pageHistory > div:first-of-type {
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 14px !important;
+}
+
+#pageHistory h2 {
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  color: #0a1f44 !important;
+  margin-bottom: 2px !important;
+}
+
+/* Tab Section (SEMUA SECTION, SUPPORT, WHEEL, dll.) */
+#tabSectionHistory {
+  background: #f1f5f9;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  gap: 6px !important;
+  margin-bottom: 12px !important;
+}
+
+#tabSectionHistory button {
+  border-radius: 9px !important;
+  padding: 6px 13px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  transition: all 0.15s ease;
+}
+
+/* Bar Pencarian, Filter & Tombol Export */
+#pageHistory input[type="text"],
+#pageHistory select {
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  font-size: 12.5px !important;
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  transition: all 0.15s ease;
+}
+
+#pageHistory input[type="text"]:focus,
+#pageHistory select:focus {
+  border-color: #2563eb !important;
+  background-color: #ffffff !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+}
+
+#pageHistory button[onclick*="PDF"],
+#pageHistory button[onclick*="Pdf"],
+#pageHistory button[onclick*="CSV"],
+#pageHistory button[onclick*="Excel"] {
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Pembungkus Tabel dengan Sudut Membulat */
+#pageHistory .table-wrap,
+#pageHistory div[style*="overflow"] {
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+}
+
+/* Tabel Lebih Padat (Compact), Rapi & Mudah Dibaca */
+#pageHistory table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  font-size: 12.5px !important;
+}
+
+#pageHistory thead th {
+  background: linear-gradient(180deg, #0f2a52 0%, #163a6b 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  padding: 10px 10px !important;
+  font-size: 12px !important;
+  letter-spacing: 0.2px;
+  border: none !important;
+  white-space: nowrap;
+}
+
+#pageHistory tbody td {
+  padding: 9px 10px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  border-left: none !important;
+  border-right: none !important;
+  vertical-align: middle !important;
+  color: #1e293b !important;
+  line-height: 1.35 !important;
+}
+
+/* Efek Zebra & Hover pada Baris Tabel */
+#pageHistory tbody tr:nth-child(even) {
+  background-color: #f8fafc !important;
+}
+
+#pageHistory tbody tr:hover {
+  background-color: #eff6ff !important;
+}
+
+/* Tombol Aksi Cetak/PDF di dalam Tabel */
+#pageHistory tbody button {
+  border-radius: 7px !important;
+  padding: 5px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+}
+
+/* Bar Pagination Bawah */
+#pageHistory > div:last-of-type {
+  margin-top: 12px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12.5px !important;
+}
+
+#pageHistory > div:last-of-type button {
+  border-radius: 8px !important;
+  padding: 5px 11px !important;
+  font-weight: 700 !important;
+}
   </style>
 </head>
 <body>
