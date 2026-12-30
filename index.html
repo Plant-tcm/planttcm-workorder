@@ -243,9 +243,23 @@ setTimeout(function(){
 </div>
 <style>
   @keyframes putarSpinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.login-header{background:linear-gradient(135deg,#0f2a52,#163a6b);color:#fff;display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;margin:-14px -14px 18px;text-align:left}
+.login-header img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+.login-title{font-weight:800;font-size:16px;line-height:1.25}
+.login-subtitle{font-size:12px;opacity:.85;margin-top:3px}
+#btnLogin,button[onclick*="login"],button[onclick*="Login"]{background:linear-gradient(135deg,#fb923c,#f97316)!important;color:#fff!important;border:1px solid #ea580c!important;border-radius:14px!important;padding:15px!important;font-weight:800!important;width:100%!important;box-shadow:0 6px 16px rgba(249,115,22,.35)!important}
+#loginOverlay input[type="text"],#loginOverlay input[type="password"]{border-radius:14px!important;padding:15px!important;border:1.5px solid #d1d5db!important}
+#loginOverlay input:focus{border-color:#f97316!important;outline:none!important;box-shadow:0 0 0 3px rgba(249,115,22,.18)!important}
 </style>
 
 <div id="loginOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#f4f6f9; z-index:9999; display:flex; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
+<div class="login-header">
+  <img src="logo.jpg" alt="Logo">
+  <div>
+    <div class="login-title">PT Prima Jaya Persada Nusantara</div>
+    <div class="login-subtitle">Job Site TCM &bull; Plant Departemen</div>
+  </div>
+</div>
   <div style="background:#fff; padding:30px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1); width:100%; max-width:380px; font-family:sans-serif;">
     <div style="text-align:center; margin-bottom:22px; border-bottom:1px solid #eee; padding-bottom:15px;">
       <div style="font-size:16px; font-weight:bold; color:#0d6efd;">PT Prima Jaya Persada Nusantara</div>
