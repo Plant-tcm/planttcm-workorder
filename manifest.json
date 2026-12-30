@@ -1,6 +1,6 @@
 {
   "name": "WO Plant TCM",
-  "short_name": "WO TCM",
+  "short_name": "Plant TCM",
   "description": "Work Order Plant TCM",
   "start_url": "./index.html",
   "scope": "./",
