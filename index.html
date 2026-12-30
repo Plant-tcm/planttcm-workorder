@@ -768,6 +768,259 @@
   padding: 5px 11px !important;
   font-weight: 700 !important;
 }
+/* =========================================================
+   DESAIN MODERN RESPONSIF (KARTU DI HP, TABEL RAPI DI WEB)
+   ========================================================= */
+
+/* 1. Header Gelap Elegan untuk Semua Halaman Utama */
+#pageApproval > h2,
+#pageHistory > h2,
+#pageCekBL > div:first-child h2,
+#pagePrfA2B > div:first-child h2,
+#pageServiceTCM > div:first-child h2 {
+  background: linear-gradient(135deg, #0b192c 0%, #162b4d 100%) !important;
+  color: #ffffff !important;
+  padding: 16px 18px 6px !important;
+  margin: -12px -12px 0 -12px !important;
+  border-radius: 14px 14px 0 0 !important;
+  text-align: left !important;
+  font-size: 18px !important;
+}
+
+#pageApproval > .sub,
+#pageHistory > .sub,
+#pageCekBL > div:first-child .sub,
+#pagePrfA2B > div:first-child .sub,
+#pageServiceTCM > div:first-child .sub {
+  background: #162b4d !important;
+  color: #cbd5e1 !important;
+  padding: 2px 18px 14px !important;
+  margin: 0 -12px 14px -12px !important;
+  border-radius: 0 0 14px 14px !important;
+  text-align: left !important;
+  font-size: 12px !important;
+}
+
+/* 2. Pil Tab Section & Sub-Menu (Mirip Contoh Gambar) */
+#tabSectionApproval button,
+#tabSectionHistory button {
+  border-radius: 99px !important;
+  padding: 7px 14px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+}
+
+/* 3. Tampilan Khusus HP (Layar <= 768px): Ubah Tabel Menjadi Kartu Vertikal */
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 72px !important; /* Ruang untuk Bottom Nav */
+    background: #eef2f6 !important;
+  }
+
+  /* Hilangkan batas min-width tabel agar muat 100% lebar HP */
+  #pageApproval table,
+  #pageHistory table,
+  #pageCekBL table,
+  #pagePrfA2B table,
+  #pageServiceTCM table {
+    min-width: 100% !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  #pageApproval thead,
+  #pageHistory thead,
+  #pageCekBL thead,
+  #pagePrfA2B thead,
+  #pageServiceTCM thead {
+    display: none !important; /* Sembunyikan header tabel di HP */
+  }
+
+  #pageApproval tbody,
+  #pageHistory tbody,
+  #pageCekBL tbody,
+  #pagePrfA2B tbody,
+  #pageServiceTCM tbody {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  /* Setiap Baris <tr> Menjadi Kartu Putih Modern */
+  #pageApproval tbody tr,
+  #pageHistory tbody tr,
+  #pageCekBL tbody tr,
+  #pagePrfA2B tbody tr,
+  #pageServiceTCM tbody tr {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px 10px !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 14px !important;
+    padding: 12px !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #pageApproval tbody td,
+  #pageHistory tbody td,
+  #pageCekBL tbody td,
+  #pagePrfA2B tbody td,
+  #pageServiceTCM tbody td {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    border: none !important;
+    padding: 3px 0 !important;
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    font-size: 12.5px !important;
+  }
+
+  /* --- KHUSUS KARTU APPROVAL WORK ORDER --- */
+  #pageApproval tbody td:nth-child(1), /* No WO & Tgl */
+  #pageApproval tbody td:nth-child(2), /* Unit & Lokasi */
+  #pageApproval tbody td:nth-child(7), /* Component */
+  #pageApproval tbody td:nth-child(8), /* Problem */
+  #pageApproval tbody td:nth-child(9), /* Detail Action */
+  #pageApproval tbody td:nth-child(10), /* Tombol Approve/Reject/Edit */
+  #pageApproval tbody td:nth-child(16) /* Foto */ {
+    grid-column: 1 / -1 !important;
+  }
+
+  #pageApproval tbody td:nth-child(2) strong {
+    font-size: 17px !important;
+    color: #0f172a !important;
+  }
+
+  #pageApproval tbody td:nth-child(9) {
+    background: #fffbeb !important;
+    border: 1px solid #fde68a !important;
+    border-radius: 8px !important;
+    padding: 8px 10px !important;
+  }
+
+  /* Tombol Approve / Reject / Edit Jejer 3 Kolom Penuh */
+  #pageApproval tbody td:nth-child(10) {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+    margin-top: 4px !important;
+  }
+  #pageApproval tbody td:nth-child(10) button {
+    width: 100% !important;
+    padding: 9px 4px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+  }
+
+  /* --- KHUSUS KARTU HISTORICAL WORK ORDER --- */
+  #pageHistory tbody td:nth-child(2), /* No WO */
+  #pageHistory tbody td:nth-child(4), /* Unit & Lokasi */
+  #pageHistory tbody td:nth-child(9), /* Component */
+  #pageHistory tbody td:nth-child(10), /* Problem */
+  #pageHistory tbody td:nth-child(11), /* Detail Action */
+  #pageHistory tbody td:nth-child(13), /* Cetak & Hapus */
+  #pageHistory tbody td:nth-child(19) /* Foto */ {
+    grid-column: 1 / -1 !important;
+  }
+
+  #pageHistory tbody td:nth-child(13) {
+    display: flex !important;
+    gap: 8px !important;
+    margin-top: 6px !important;
+  }
+  #pageHistory tbody td:nth-child(13) button {
+    flex: 1 !important;
+    padding: 9px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+  }
+
+  /* --- KHUSUS KARTU CEK BACKLOG, PRF A2B & SERVICE --- */
+  #pageCekBL tbody td:nth-child(4), /* Part Number */
+  #pageCekBL tbody td:nth-child(5), /* Description */
+  #pagePrfA2B tbody td:nth-child(6), /* DOC PRF */
+  #pagePrfA2B tbody td:nth-child(8), /* Desc ERP */
+  #pagePrfA2B tbody td:nth-child(9), /* Desc Manual */
+  #tbodySvcPlan td:nth-child(5), /* Unit Plan */
+  #tbodySvcPlan td:nth-child(12), /* No WO */
+  #tbodySvcHist td:nth-child(4), /* Unit Hist */
+  #tbodySvcHist td:nth-child(22), /* Temuan */
+  #tbodySvcHist td:nth-child(23) /* No WO */ {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Label Mini Otomatis pada Kolom Jam & HM di HP */
+  #pageApproval tbody td:nth-child(3)::before,
+  #pageHistory tbody td:nth-child(5)::before { content: "HM: "; color: #64748b; font-weight: normal; }
+  #pageApproval tbody td:nth-child(4)::before,
+  #pageHistory tbody td:nth-child(6)::before { content: "Jam BD: "; color: #64748b; }
+  #pageApproval tbody td:nth-child(5)::before,
+  #pageHistory tbody td:nth-child(7)::before { content: "Action: "; color: #64748b; }
+  #pageApproval tbody td:nth-child(6)::before,
+  #pageHistory tbody td:nth-child(8)::before { content: "RFU: "; color: #64748b; }
+
+  /* Pembungkus tabel tidak perlu border kotak luar di HP */
+  .table-wrap,
+  #boxSvcPlanTrans > div:nth-child(2),
+  #boxSvcHistTrans > div:nth-child(2) {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}
+
+/* 4. Bottom Navigation Bar Khusus HP (Seperti Menu Bawah Gambar) */
+#mobileBottomNav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  #mobileBottomNav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: #ffffff;
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 9990;
+    box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.08);
+  }
+  .m-nav-item {
+    background: none !important;
+    border: none !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    cursor: pointer;
+    padding: 4px 8px;
+    gap: 2px;
+  }
+  .m-nav-item span.ico {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .m-nav-item:active, .m-nav-item:hover {
+    color: #ea580c;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -10588,6 +10841,26 @@ function renderRekapGreasingDashboard(semuaWO, targetBulan, targetTahun, secFilt
     return tr + '</tr>';
   }).join("");
 }
+<!-- BOTTOM NAVIGATION BAR KHUSUS HP -->
+<div id="mobileBottomNav">
+  <button type="button" class="m-nav-item" onclick="kembaliKeMenu()">
+    <span class="ico">🏠</span>
+    <span>Beranda</span>
+  </button>
+  <button type="button" class="m-nav-item" onclick="bukaHalamanServiceTCM()">
+    <span class="ico">⚙️</span>
+    <span>Service</span>
+  </button>
+  <button type="button" class="m-nav-item" onclick="bukaHalamanServiceTCM(); setTimeout(function(){ gantiTabService('pap'); }, 150);">
+    <span class="ico">🧪</span>
+    <span>PAP</span>
+  </button>
+  <button type="button" class="m-nav-item" onclick="bukaHalamanDashboardKPI()">
+    <span class="ico">📊</span>
+    <span>KPI</span>
+  </button>
+</div>
+
 </script>
 </body>
 </html>
