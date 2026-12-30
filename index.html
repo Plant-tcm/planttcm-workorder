@@ -1203,8 +1203,73 @@
       .grid-kpi-2kolom {
         grid-template-columns: 1fr !important;
       }
+
+      /* 1. Rampingkan grafik batang PS Compliance & Downtime Unit di HP */
+      #wadahMultiPSCompliance > div > div > div:nth-child(2) > div,
+      #chartDashUnit > div[style*="display:flex"] {
+        gap: 5px !important;
+        font-size: 10px !important;
+      }
+      #wadahMultiPSCompliance > div > div > div:nth-child(2) > div > div:first-child {
+        width: 68px !important;
+        flex-shrink: 0 !important;
+        font-size: 9.5px !important;
+      }
+      #wadahMultiPSCompliance > div > div > div:nth-child(2) > div > div:last-child,
+      #chartDashUnit > div[style*="display:flex"] > div:last-child {
+        width: 76px !important;
+        flex-shrink: 0 !important;
+        font-size: 9.5px !important;
+      }
+
+      /* 2. Sesuaikan lebar 5 kolom tabel PS Compliance agar muat 1 layar HP */
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 10px !important;
+      }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th,
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td {
+        padding: 5px 2px !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        white-space: normal !important;
+      }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(1),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(1) { width: 25% !important; }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(2),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(2) { width: 17% !important; }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(3),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(3) { width: 17% !important; }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(4),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(4) { width: 19% !important; }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) th:nth-child(5),
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:not(:last-child) td:nth-child(5) { width: 22% !important; }
+
+      /* 3. Rapikan tabel Daftar Unit Not Comply (9 kolom) agar tetap terbaca & bisa digeser mulus */
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child table {
+        min-width: 560px !important;
+        font-size: 10px !important;
+      }
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child th,
+      #cardKPIPS > #wadahMultiPSCompliance > div > div:last-child td {
+        padding: 4px 5px !important;
+      }
+
+      /* 4. Rapikan tabel Downtime Per Unit & Component di HP */
+      #cardKPIUnit table,
+      #cardKPIComp table {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 10.5px !important;
+      }
+      #cardKPIUnit th, #cardKPIUnit td,
+      #cardKPIComp th, #cardKPIComp td {
+        padding: 5px 4px !important;
+      }
     }
-        #pageDashboardKPI .table-wrap {
+    #pageDashboardKPI .table-wrap {
       max-height: none !important;
       overflow-y: visible !important;
       overflow-x: auto !important;
