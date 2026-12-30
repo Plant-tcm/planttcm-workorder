@@ -1492,7 +1492,6 @@
       </table>
     </div>
   </div>
-</div> <!-- Penutup #pageDashboardKPI -->
   <!-- 7. REKAP PENAMBAHAN OLI PER SHIFT & PER UNIT (TANGGAL 1 - AKHIR BULAN) -->
   <div id="cardKPIOli" style="min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-top:20px;">
     <div class="sec" style="margin-top:0; border-left-color:#d97706;">6. Rekap Penambahan Oli Per Unit & Per Shift (Tanggal 1 - Akhir Bulan)</div>
@@ -1512,7 +1511,7 @@
       </table>
     </div>
   </div>
-
+</div> <!-- Penutup #pageDashboardKPI -->
   <!-- MODAL UPDATE TINDAKAN PAP -->
 <div id="modalUpdatePap" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:9999; justify-content:center; align-items:center;">
   <div style="background:#fff; padding:20px; border-radius:10px; width:500px; max-width:92%; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
@@ -7826,8 +7825,10 @@ function bukaHalamanDashboardKPI() {
   var now = new Date();
   document.getElementById("dashBulan").value = now.getMonth();
   document.getElementById("dashTahun").value = now.getFullYear();
+  pilihViewDashboard(viewAktifDashboard || "ALL");
   renderDashboardKPI();
 }
+
 
 function parseTanggalFlexible(str) {
   var s = String(str || "").trim();
@@ -8293,6 +8294,13 @@ function pilihViewDashboard(viewKey) {
 
   var isAll = (viewAktifDashboard === "ALL");
 
+  var cardOli = document.getElementById("cardKPIOli");
+  if (cardOli) {
+    cardOli.style.display = (isAll || viewAktifDashboard === "OLI") ? "block" : "none";
+    var wrapOli = cardOli.querySelector(".table-wrap");
+    if (wrapOli) wrapOli.style.maxHeight = (viewAktifDashboard === "OLI") ? "72vh" : "460px";
+  }
+  
   // 2. Tampilkan/sembunyikan masing-masing kartu sesuai pilihan
   cardPS.style.display   = (isAll || viewAktifDashboard === "PS") ? "block" : "none";
   cardUnit.style.display = (isAll || viewAktifDashboard === "UNIT") ? "block" : "none";
