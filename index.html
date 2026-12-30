@@ -8648,51 +8648,39 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
     });
 
     function cariTypeOliDariMasterPS(unitKode, komponen) {
-      var uClean = String(unitKode || "").trim().toUpperCase();
-      var uNoPJ = uClean.replace(/^PJ/, "");
+      var uClean  = String(unitKode || "").trim().toUpperCase();
+      var uNoPJ   = uClean.replace(/^PJ/, "");
       var egiUnit = mapUnitEgi[uClean] || mapUnitEgi["PJ" + uNoPJ] || mapUnitEgi[uNoPJ] || "";
+      var egiNorm = egiUnit.replace(/[^A-Z0-9]/g, "");
       var kompLow = String(komponen || "").toLowerCase();
 
-      // Kata kunci pencocokan nama part oli di Master PS / DPPS
-      var regexKomp = /oli|oil/;
-      if (/eng|mesin/.test(kompLow)) regexKomp = /engine|15w|40/;
-      else if (/hyd|hidr/.test(kompLow)) regexKomp = /hyd|10w|46|68/;
-      else if (/trans/.test(kompLow)) regexKomp = /trans|to-?4|30|10w/;
-      else if (/final|fd\b|diff|gardan/.test(kompLow)) regexKomp = /final|diff|gear|85w|90|50|60/;
-      else if (/swing/.test(kompLow)) regexKomp = /swing|30|50/;
+      var regexKomp = /oli|oil|sae|15w|10w|40|30|90|140/;
+      if (/eng|mesin/.test(kompLow)) regexKomp = /engine|15w|40|meditran|rimula|delvac|rubia|cf-?4|ci-?4/;
+      else if (/hyd|hidr/.test(kompLow)) regexKomp = /hyd|10w|46|68|turalik|tellus|azolla/;
+      else if (/trans/.test(kompLow)) regexKomp = /trans|to-?4|30|10w|atf|dexron/;
+      else if (/final|fd\b|diff|gardan/.test(kompLow)) regexKomp = /final|diff|gear|85w|90|50|60|spirax|rotran/;
+      else if (/swing/.test(kompLow)) regexKomp = /swing|30|50|to-?4/;
+
+      var cekKataOli = /\b(oli|oil|sae|meditran|turalik|rimula|delvac|tellus|spirax|rotran|rubia|azolla|15w|10w|85w|80w)\b/i;
 
       var kandidat = allParts.filter(function(pt) {
-        var nm = String(pt.partName || "").toLowerCase();
-        if (!/\b(oli|oil|sae|meditran|turalik|rimula|delvac|tellus|spirax)\b/.test(nm)) return false;
+        var nm = String(pt.partName || "").trim();
+        if (!cekKataOli.test(nm) || !regexKomp.test(nm.toLowerCase())) return false;
 
-        var uPt = String(pt.unit || "").trim().toUpperCase();
-        var egiPt = String(pt.type || pt.egi || "").trim().toUpperCase();
-        var cocokUnitAtauEgi = (uPt === uClean || uPt.replace(/^PJ/, "") === uNoPJ) ||
-                               (egiUnit && egiPt && (egiPt.indexOf(egiUnit) > -1 || egiUnit.indexOf(egiPt) > -1));
-        return cocokUnitAtauEgi && regexKomp.test(nm);
+        var uPt   = String(pt.unit || "").trim().toUpperCase();
+        var egiPt = String(pt.type || pt.egi || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        return (uPt === uClean || uPt.replace(/^PJ/, "") === uNoPJ) ||
+               (egiNorm && egiPt && (egiPt.indexOf(egiNorm) > -1 || egiNorm.indexOf(egiPt) > -1));
       });
 
-      // Fallback jika filter unit/EGI terlalu spesifik: cari berdasarkan regexKomp di daftar part oli
-      if (!kandidat.length) {
-        kandidat = allParts.filter(function(pt) {
-          var nm = String(pt.partName || "").toLowerCase();
-          return /\b(oli|oil|sae|meditran|turalik|rimula|delvac|tellus|spirax)\b/.test(nm) && regexKomp.test(nm);
-        });
-      }
-
       if (kandidat.length > 0) {
-        var namaPart = String(kandidat[0].partName || "").trim();
-        var mSae = namaPart.match(/(?:SAE\s*)?\d{1,2}W[-\/]?\d{2,3}|(?:SAE|ISO\s*VG|VG)\s*\d{2,3}|TO-?\d|ATF/i);
-        if (mSae) return mSae[0].toUpperCase();
-        return namaPart;
+        var denganSpec = kandidat.find(function(pt) {
+          return /(?:sae|15w|10w|85w|80w|\b30\b|\b40\b|\b46\b|\b68\b|\b90\b|\b140\b)/i.test(String(pt.partName || ""));
+        });
+        return String((denganSpec || kandidat[0]).partName || "").trim();
       }
 
-      // Default standar jika belum ada di Master PS
-      if (/eng|mesin/.test(kompLow)) return "SAE 15W-40";
-      if (/hyd|hidr/.test(kompLow)) return "SAE 10W";
-      if (/trans/.test(kompLow)) return "SAE 30";
-      if (/final|fd\b|diff|gardan/.test(kompLow)) return "SAE 85W-140";
-      return "-";
+      return egiUnit ? ("- (" + egiUnit + ")") : "-";
     }
 
     var logOli = [];
