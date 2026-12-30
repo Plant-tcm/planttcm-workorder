@@ -8611,76 +8611,104 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
     { name: "5_Timeline_Harian", rows: rowsTimeline, hasDraw: false }
   ];
 
-  // Tambahkan sheet Rekap Oli (Semua Jenis + Per Masing-Masing Jenis Oli)
-  if (typeof cacheDataOliDashboard !== "undefined" && cacheDataOliDashboard && cacheDataOliDashboard.semuaBaris && cacheDataOliDashboard.semuaBaris.length > 0) {
-    var jmlHariOli = cacheDataOliDashboard.jumlahHari;
-    var semuaBarisOli = cacheDataOliDashboard.semuaBaris.slice().sort(function(a, b) {
-      return b.total - a.total;
+  // Tambahkan 1 sheet Rekap_Oli (memanjang ke bawah per Tanggal, Shift, Unit, HM, Type Oli, Liter, Jam & Mekanik)
+  (function tambahSheetRekapOliTunggal() {
+    var blnEl = document.getElementById("dashBulan");
+    var thnEl = document.getElementById("dashTahun");
+    if (!blnEl || !thnEl) return;
+
+    var blnInt = parseInt(blnEl.value, 10);
+    var thnInt = parseInt(thnEl.value, 10);
+    var secFilter = (typeof sectionAktifDashboard !== "undefined" && sectionAktifDashboard) ? sectionAktifDashboard : "ALL";
+    var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
+    var logOli = [];
+
+    semuaWO.forEach(function(w) {
+      if (String(w.statusApproval || "").toUpperCase() === "REJECTED") return;
+      var dt = parseTanggalFlexible(w.tanggal);
+      if (!dt || isNaN(dt.getTime())) return;
+      if (dt.getMonth() !== blnInt || dt.getFullYear() !== thnInt) return;
+
+      var actType = String(w.actionType || "").trim().toLowerCase();
+      var probLower = String(w.problemUnit || "").toLowerCase();
+      if (actType === "service" || probLower.indexOf("periodic service") !== -1) return;
+
+      var unit = String(w.nomorUnit || "Unknown").trim().toUpperCase();
+      var sec = (typeof getSectionDariUnit === "function") ? getSectionDariUnit(unit) : "OTHER";
+      if (secFilter !== "ALL" && sec !== secFilter) return;
+
+      var teksGabung = [w.detailAction || "", w.problemUnit || "", w.partReplacement || ""].join(" ; ");
+      var segmen = teksGabung.split(/[;\n>|]+/);
+      var shiftLow = String(w.shift || "").trim().toLowerCase();
+      var shiftLabel = (shiftLow.indexOf("malam") !== -1 || shiftLow === "m" || shiftLow === "night") ? "Malam" : "Siang";
+      var tglLabel = (typeof formatTanggalDdMmmYy === "function") ? formatTanggalDdMmmYy(w.tanggal) : String(w.tanggal || "-").slice(0, 10);
+      var jStart = (typeof rapikanJamCetak === "function") ? rapikanJamCetak(w.jamStart) : (w.jamStart || "-");
+      var jRFU   = (typeof rapikanJamCetak === "function") ? rapikanJamCetak(w.jamRFU) : (w.jamRFU || "-");
+      var mekanikStr = String(w.manPower || w.nama1 || "-").replace(/\s+/g, " ").trim();
+      var hmStr = String(w.hmUnit || "-").trim();
+
+      segmen.forEach(function(seg) {
+        var low = seg.trim().toLowerCase();
+        if (!/\b(oli|oil)\b/.test(low)) return;
+
+        var mLiter = low.match(/(\d+(?:[.,]\d+)?)\s*(?:liter|ltr|l\b)/i);
+        if (!mLiter) return;
+
+        var liter = parseFloat(mLiter[1].replace(",", "."));
+        if (isNaN(liter) || liter <= 0) return;
+
+        var jenis = "Oli Lainnya";
+        if (/hyd|hidr/.test(low)) jenis = "Hydraulic";
+        else if (/eng|mesin/.test(low)) jenis = "Engine";
+        else if (/trans/.test(low)) jenis = "Transmission";
+        else if (/final|fd\b/.test(low)) jenis = "Final Drive";
+        else if (/swing/.test(low)) jenis = "Swing";
+        else if (/diff|gardan/.test(low)) jenis = "Differential";
+        else if (/steer/.test(low)) jenis = "Steering";
+        else if (/brake|rem/.test(low)) jenis = "Brake";
+        else if (w.component) jenis = String(w.component).replace(/ System/i, "").trim();
+
+        logOli.push({
+          timeMs: dt.getTime(),
+          tanggal: tglLabel,
+          shift: shiftLabel,
+          unit: unit,
+          hm: hmStr,
+          typeOli: jenis,
+          liter: Number(liter.toFixed(1)),
+          jamAction: jStart,
+          jamRFU: jRFU,
+          mekanik: mekanikStr
+        });
+      });
     });
 
-    function buatRowsSheetOli(dataBaris) {
-      var hdr = ["No", "Unit", "Section", "Jenis Oli", "Siang (L)", "Malam (L)", "Total (L)"];
-      for (var d = 1; d <= jmlHariOli; d++) hdr.push("Tgl " + d);
-      var rows = [hdr];
+    logOli.sort(function(a, b) {
+      if (a.timeMs !== b.timeMs) return a.timeMs - b.timeMs;
+      return a.unit.localeCompare(b.unit);
+    });
 
-      var sumS = 0, sumM = 0, sumT = 0;
-      var sumH = {};
+    var rowsOli = [[
+      "No", "Tanggal", "Shift", "Unit", "HM", "Type Oli",
+      "Jumlah Penambahan Oli (L)", "Jam Action", "Jam RFU", "Mekanik"
+    ]];
 
-      dataBaris.forEach(function(r, idx) {
-        sumS += r.siang;
-        sumM += r.malam;
-        sumT += r.total;
-        var baris = [
-          idx + 1,
-          r.unit,
-          r.section || "-",
-          r.jenis,
-          Number(r.siang.toFixed(1)),
-          Number(r.malam.toFixed(1)),
-          Number(r.total.toFixed(1))
-        ];
-        for (var d = 1; d <= jmlHariOli; d++) {
-          var sel = r.harian[d];
-          if (!sel) {
-            baris.push("");
-          } else {
-            sumH[d] = (sumH[d] || 0) + (sel.siang + sel.malam);
-            if (sel.siang > 0 && sel.malam > 0) baris.push("S:" + sel.siang + " | M:" + sel.malam);
-            else if (sel.siang > 0) baris.push("S:" + sel.siang);
-            else baris.push("M:" + sel.malam);
-          }
-        }
-        rows.push(baris);
+    if (logOli.length === 0) {
+      rowsOli.push(["-", "Tidak ada data penambahan oli pada bulan & section ini", "", "", "", "", "", "", "", ""]);
+    } else {
+      var totalLiter = 0;
+      logOli.forEach(function(item, idx) {
+        totalLiter += item.liter;
+        rowsOli.push([
+          idx + 1, item.tanggal, item.shift, item.unit, item.hm, item.typeOli,
+          item.liter, item.jamAction, item.jamRFU, item.mekanik
+        ]);
       });
-
-      var totRow = ["", "TOTAL", "", "", Number(sumS.toFixed(1)), Number(sumM.toFixed(1)), Number(sumT.toFixed(1))];
-      for (var d = 1; d <= jmlHariOli; d++) {
-        totRow.push(sumH[d] ? Number(sumH[d].toFixed(1)) : "");
-      }
-      rows.push(totRow);
-      return rows;
+      rowsOli.push(["", "TOTAL", "", "", "", "", Number(totalLiter.toFixed(1)), "", "", ""]);
     }
 
-    daftarSheetXlsx.push({
-      name: "Oli_Semua_Jenis",
-      rows: buatRowsSheetOli(semuaBarisOli),
-      hasDraw: false
-    });
-
-    var listJenis = Object.entries(cacheDataOliDashboard.totalPerJenis).sort(function(a, b) { return b[1] - a[1]; });
-    listJenis.forEach(function(entry) {
-      var jName = entry[0];
-      var subRows = semuaBarisOli.filter(function(r) { return r.jenis === jName; });
-      if (subRows.length > 0) {
-        var safeName = ("Oli_" + jName).replace(/[\\\/\?\*\[\]\:\s]+/g, "_").substring(0, 31);
-        daftarSheetXlsx.push({
-          name: safeName,
-          rows: buatRowsSheetOli(subRows),
-          hasDraw: false
-        });
-      }
-    });
-  }
+    daftarSheetXlsx.push({ name: "Rekap_Oli", rows: rowsOli, hasDraw: false });
+  })();
 (function tambahSheetRekapGreasing() {
     var blnEl = document.getElementById("dashBulan");
     var thnEl = document.getElementById("dashTahun");
