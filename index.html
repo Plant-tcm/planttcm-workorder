@@ -8511,18 +8511,111 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
     return enc.encode(out.join(""));
   }
 
+  // Susun daftar semua sheet (5 sheet utama + sheet Rekap Oli per jenis)
+  var daftarSheetXlsx = [
+    { name: "1_PS_Compliance", rows: rowsPS, hasDraw: false },
+    { name: "2_Downtime_Unit", rows: rowsUnit, hasDraw: false },
+    { name: "3_Pareto_Component", rows: rowsComp, hasDraw: Boolean(imgHrs || imgFrq) },
+    { name: "4_Pareto_Matrix", rows: rowsMatrix, hasDraw: false },
+    { name: "5_Timeline_Harian", rows: rowsTimeline, hasDraw: false }
+  ];
+
+  // Tambahkan sheet Rekap Oli (Semua Jenis + Per Masing-Masing Jenis Oli)
+  if (typeof cacheDataOliDashboard !== "undefined" && cacheDataOliDashboard && cacheDataOliDashboard.semuaBaris && cacheDataOliDashboard.semuaBaris.length > 0) {
+    var jmlHariOli = cacheDataOliDashboard.jumlahHari;
+    var semuaBarisOli = cacheDataOliDashboard.semuaBaris.slice().sort(function(a, b) {
+      return b.total - a.total;
+    });
+
+    function buatRowsSheetOli(dataBaris) {
+      var hdr = ["No", "Unit", "Section", "Jenis Oli", "Siang (L)", "Malam (L)", "Total (L)"];
+      for (var d = 1; d <= jmlHariOli; d++) hdr.push("Tgl " + d);
+      var rows = [hdr];
+
+      var sumS = 0, sumM = 0, sumT = 0;
+      var sumH = {};
+
+      dataBaris.forEach(function(r, idx) {
+        sumS += r.siang;
+        sumM += r.malam;
+        sumT += r.total;
+        var baris = [
+          idx + 1,
+          r.unit,
+          r.section || "-",
+          r.jenis,
+          Number(r.siang.toFixed(1)),
+          Number(r.malam.toFixed(1)),
+          Number(r.total.toFixed(1))
+        ];
+        for (var d = 1; d <= jmlHariOli; d++) {
+          var sel = r.harian[d];
+          if (!sel) {
+            baris.push("");
+          } else {
+            sumH[d] = (sumH[d] || 0) + (sel.siang + sel.malam);
+            if (sel.siang > 0 && sel.malam > 0) baris.push("S:" + sel.siang + " | M:" + sel.malam);
+            else if (sel.siang > 0) baris.push("S:" + sel.siang);
+            else baris.push("M:" + sel.malam);
+          }
+        }
+        rows.push(baris);
+      });
+
+      var totRow = ["", "TOTAL", "", "", Number(sumS.toFixed(1)), Number(sumM.toFixed(1)), Number(sumT.toFixed(1))];
+      for (var d = 1; d <= jmlHariOli; d++) {
+        totRow.push(sumH[d] ? Number(sumH[d].toFixed(1)) : "");
+      }
+      rows.push(totRow);
+      return rows;
+    }
+
+    daftarSheetXlsx.push({
+      name: "Oli_Semua_Jenis",
+      rows: buatRowsSheetOli(semuaBarisOli),
+      hasDraw: false
+    });
+
+    var listJenis = Object.entries(cacheDataOliDashboard.totalPerJenis).sort(function(a, b) { return b[1] - a[1]; });
+    listJenis.forEach(function(entry) {
+      var jName = entry[0];
+      var subRows = semuaBarisOli.filter(function(r) { return r.jenis === jName; });
+      if (subRows.length > 0) {
+        var safeName = ("Oli_" + jName).replace(/[\\\/\?\*\[\]\:\s]+/g, "_").substring(0, 31);
+        daftarSheetXlsx.push({
+          name: safeName,
+          rows: buatRowsSheetOli(subRows),
+          hasDraw: false
+        });
+      }
+    });
+  }
+
   var adaGbr = Boolean(imgHrs || imgFrq);
+  var ctOverrides = [
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+  ];
+  var wbSheetsXml = [];
+  var wbRelsXml = [];
+
+  daftarSheetXlsx.forEach(function(sh, idx) {
+    var num = idx + 1;
+    var rId = "rId" + num;
+    ctOverrides.push('<Override PartName="/xl/worksheets/sheet' + num + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
+    wbSheetsXml.push('<sheet name="' + escXml(sh.name) + '" sheetId="' + num + '" r:id="' + rId + '"/>');
+    wbRelsXml.push('<Relationship Id="' + rId + '" Type="' + nsRel + '/worksheet" Target="worksheets/sheet' + num + '.xml"/>');
+    files["xl/worksheets/sheet" + num + ".xml"] = buatSheet(sh.rows, sh.hasDraw);
+  });
+
+  var styleRelId = "rId" + (daftarSheetXlsx.length + 1);
+  wbRelsXml.push('<Relationship Id="' + styleRelId + '" Type="' + nsRel + '/styles" Target="styles.xml"/>');
+
   files["[Content_Types].xml"] = enc.encode([
     hXml, '<Types xmlns="', nsTyp, '">',
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
     '<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>',
-    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
-    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>',
-    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
-    '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
-    '<Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
-    '<Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
-    '<Override PartName="/xl/worksheets/sheet5.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    ctOverrides.join(""),
     adaGbr ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '',
     '</Types>'
   ].join(""));
@@ -8534,19 +8627,12 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
 
   files["xl/workbook.xml"] = enc.encode([
     hXml, '<workbook xmlns="', nsMain, '" xmlns:r="', nsRel, '"><sheets>',
-    '<sheet name="1_PS_Compliance" sheetId="1" r:id="rId1"/><sheet name="2_Downtime_Unit" sheetId="2" r:id="rId2"/>',
-    '<sheet name="3_Pareto_Component" sheetId="3" r:id="rId3"/><sheet name="4_Pareto_Matrix" sheetId="4" r:id="rId4"/>',
-    '<sheet name="5_Timeline_Harian" sheetId="5" r:id="rId5"/></sheets></workbook>'
+    wbSheetsXml.join(""), '</sheets></workbook>'
   ].join(""));
 
   files["xl/_rels/workbook.xml.rels"] = enc.encode([
     hXml, '<Relationships xmlns="', nsPkg, '">',
-    '<Relationship Id="rId1" Type="', nsRel, '/worksheet" Target="worksheets/sheet1.xml"/>',
-    '<Relationship Id="rId2" Type="', nsRel, '/worksheet" Target="worksheets/sheet2.xml"/>',
-    '<Relationship Id="rId3" Type="', nsRel, '/worksheet" Target="worksheets/sheet3.xml"/>',
-    '<Relationship Id="rId4" Type="', nsRel, '/worksheet" Target="worksheets/sheet4.xml"/>',
-    '<Relationship Id="rId5" Type="', nsRel, '/worksheet" Target="worksheets/sheet5.xml"/>',
-    '<Relationship Id="rId6" Type="', nsRel, '/styles" Target="styles.xml"/></Relationships>'
+    wbRelsXml.join(""), '</Relationships>'
   ].join(""));
 
   files["xl/styles.xml"] = enc.encode([
@@ -8556,12 +8642,6 @@ function siapkanPaketXmlXlsx(rowsPS, rowsUnit, rowsComp, rowsMatrix, rowsTimelin
     '<borders count="2"><border/><border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border></borders>',
     '<cellXfs count="3"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf borderId="1" applyBorder="1"/></cellXfs></styleSheet>'
   ].join(""));
-
-  files["xl/worksheets/sheet1.xml"] = buatSheet(rowsPS, false);
-  files["xl/worksheets/sheet2.xml"] = buatSheet(rowsUnit, false);
-  files["xl/worksheets/sheet3.xml"] = buatSheet(rowsComp, adaGbr);
-  files["xl/worksheets/sheet4.xml"] = buatSheet(rowsMatrix, false);
-  files["xl/worksheets/sheet5.xml"] = buatSheet(rowsTimeline, false);
 
   if (adaGbr) {
     var rStart = rowsComp.length + 2;
