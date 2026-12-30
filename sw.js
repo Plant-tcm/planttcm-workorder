@@ -1,7 +1,10 @@
-const CACHE_NAME = 'wo-offline-auto-v3';
+const CACHE_NAME = 'wo-offline-auto-v4';
 const ASSETS_TO_CACHE = [
   './',
-  './index.html'
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
