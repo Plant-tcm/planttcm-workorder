@@ -8237,7 +8237,7 @@ function tampilkanKomposisiPartPS(unit, typePS, egi) {
     var satAsli = String(pt.satuan || "").trim();
     return '<tr style="border-bottom:1px solid #e2e8f0; background:#ffffff;">' +
       '<td style="width:36px; text-align:center; vertical-align:middle; padding:5px 4px;">' +
-        '<input type="checkbox" class="chk-part-ps" checked style="width:16px; height:16px; margin:0; cursor:pointer;">' +
+        '<input type="checkbox" class="chk-part-ps" style="width:16px; height:16px; margin:0; cursor:pointer;">' +
       '</td>' +
       '<td style="padding:5px 4px;">' +
         '<div style="display:flex; gap:5px; align-items:center; flex-wrap:nowrap;">' +
@@ -11531,6 +11531,30 @@ function simpanEditHistoryWO() {
     kirimSemuaKeGoogleSheet(true);
   }
 }
+// =========================================================================
+// VALIDASI WAJIB MINIMAL 1 ITEM PART DPPS DICENTANG SAAT SIMPAN WO
+// =========================================================================
+(function initValidasiPartDPPS() {
+  var origKirimForm = window.kirimForm;
+  if (typeof origKirimForm === "function") {
+    window.kirimForm = function(e) {
+      var boxPart = document.getElementById("boxKomposisiPartPS");
+      // Cek hanya jika kotak Komposisi Spare Part PS sedang tampil & punya baris checkbox
+      if (boxPart && boxPart.offsetParent !== null) {
+        var semuaChk = boxPart.querySelectorAll(".chk-part-ps");
+        var tercentang = boxPart.querySelectorAll(".chk-part-ps:checked");
+        if (semuaChk.length > 0 && tercentang.length === 0) {
+          if (e && typeof e.preventDefault === "function") e.preventDefault();
+          alert("⚠️ Wajib mencentang minimal 1 item pada daftar Komposisi Spare Part Periodic Service yang terpasang!");
+          boxPart.scrollIntoView({ behavior: "smooth", block: "center" });
+          return false;
+        }
+      }
+      return origKirimForm.apply(this, arguments);
+    };
+  }
+})();
+
 </script>
 <!-- BOTTOM NAVIGATION BAR KHUSUS HP -->
 <div id="mobileBottomNav">
