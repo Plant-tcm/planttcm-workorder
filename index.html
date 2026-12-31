@@ -12102,14 +12102,28 @@ async function prosesImportUpdateHM() {
     .then(function(res) { return res.json(); })
     .then(function(res) {
         if (res.status === "ok") {
+          window._daftarTolakHM = res.ditolak || [];
           var htmlLog = '<div style="padding:8px 10px; border-radius:6px; background:#dcfce7; border:1px solid #22c55e; color:#14532d;">' +
-                        '<b>Selesai!</b> Berhasil update: <b>' + res.berhasil + '</b> data. Ditolak/Dilewati: <b>' + res.ditolak.length + '</b> data.</div>';
-          if (res.ditolak && res.ditolak.length > 0) {
-            htmlLog += '<ul style="margin:6px 0 0 0; padding-left:18px; color:#b91c1c;">';
-            res.ditolak.forEach(function(err) {
-              htmlLog += '<li>Baris ' + err.barisExcel + ' (<b>' + err.unit + '</b>): ' + err.alasan + '</li>';
+                        '<b>Selesai!</b> Berhasil update: <b>' + res.berhasil + '</b> data. Ditolak/Dilewati: <b>' + window._daftarTolakHM.length + '</b> data.</div>';
+
+          if (window._daftarTolakHM.length > 0) {
+            htmlLog += '<div style="margin-top:8px; background:#fff; border:1px solid #fca5a5; border-radius:6px; padding:8px 10px;">' +
+                       '<div style="font-weight:bold; color:#991b1b; margin-bottom:6px;">⚠️ Koreksi Manual Data HM yang Ditolak:</div>' +
+                       '<div style="display:flex; flex-direction:column; gap:6px;">';
+
+            window._daftarTolakHM.forEach(function(err, idx) {
+              htmlLog += '<div id="rowKoreksiHM_' + idx + '" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; background:#fef2f2; border-radius:5px; border:1px solid #fecaca;">' +
+                           '<div style="color:#b91c1c; flex:1; min-width:240px;">' +
+                             'Baris ' + err.barisExcel + ' (<b>' + err.unit + '</b> | ' + (err.tanggal || '-') + ' Shift ' + (err.shift || '-') + '): ' + err.alasan +
+                           '</div>' +
+                           '<div style="display:flex; align-items:center; gap:6px;">' +
+                             '<input type="number" step="0.1" id="inputKoreksiHM_' + idx + '" value="' + (err.hmBaru || '') + '" style="width:95px !important; margin:0; padding:4px 6px; border:1px solid #94a3b8; border-radius:4px; font-size:12px;">' +
+                             '<button type="button" id="btnKoreksiHM_' + idx + '" onclick="simpanKoreksiHM(' + idx + ')" style="width:auto !important; margin:0; background:#d97706; color:#fff; border:none; padding:5px 10px; border-radius:4px; font-size:11.5px; font-weight:bold; cursor:pointer;">Simpan &amp; Paksa Update</button>' +
+                           '</div>' +
+                         '</div>';
             });
-            htmlLog += '</ul>';
+
+            htmlLog += '</div></div>';
           }
           logBox.innerHTML = htmlLog;
           fileInput.value = "";
@@ -12124,6 +12138,62 @@ async function prosesImportUpdateHM() {
   } catch (err) {
     alert("Gagal membaca file Excel: " + err.message);
   }
+}
+
+function simpanKoreksiHM(idx) {
+  var item = (window._daftarTolakHM || [])[idx];
+  if (!item) return;
+
+  var inp = document.getElementById("inputKoreksiHM_" + idx);
+  var btn = document.getElementById("btnKoreksiHM_" + idx);
+  var rowEl = document.getElementById("rowKoreksiHM_" + idx);
+  var hmKoreksi = parseFloat(String(inp.value || "").replace(/,/g, "."));
+
+  if (isNaN(hmKoreksi) || hmKoreksi <= 0) {
+    return alert("Masukkan angka HM yang valid!");
+  }
+
+  if (!confirm("Simpan HM " + hmKoreksi + " untuk unit " + item.unit + " (" + item.tanggal + " Shift " + item.shift + ") ke sheet update HM?")) {
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Menyimpan...";
+
+  fetch(SERVICE_WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "importUpdateHM",
+      paksaSimpan: true,
+      items: [{
+        barisExcel: item.barisExcel,
+        tanggal: item.tanggal,
+        shift: item.shift,
+        unit: item.unit,
+        hm: hmKoreksi
+      }]
+    })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(res) {
+    if (res.status === "ok" && res.berhasil > 0) {
+      rowEl.style.background = "#dcfce7";
+      rowEl.style.borderColor = "#86efac";
+      rowEl.innerHTML = '<div style="color:#166534; font-weight:bold;">✅ Berhasil disimpan: <b>' + item.unit + '</b> (' + item.tanggal + ' Shift ' + item.shift + ') → HM <b>' + hmKoreksi + '</b></div>';
+      if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
+    } else {
+      btn.disabled = false;
+      btn.innerText = "Simpan & Paksa Update";
+      var msg = (res.ditolak && res.ditolak[0]) ? res.ditolak[0].alasan : (res.message || "Gagal menyimpan");
+      alert("Gagal: " + msg);
+    }
+  })
+  .catch(function(err) {
+    btn.disabled = false;
+    btn.innerText = "Simpan & Paksa Update";
+    alert("Error koneksi: " + err.message);
+  });
 }
 </script>
 </body>
