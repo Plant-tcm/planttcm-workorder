@@ -5942,7 +5942,7 @@ function exportCSVTerfilter() {
     var mp = ambilArrayMekanik(w);
     var tglFormatted = formatTanggalDdMmmYy(w.tanggal);
     var jamBD = rapikanJamCetak(w.jamBD);
-    var jamAction = rapikanJamCetak(w.jamAction); // Ambil Jam Action
+    var jamAction = rapikanJamCetak(w.jamAction || w.startAction); // Antisipasi variasi nama properti
     var jamRFU = rapikanJamCetak(w.jamRFU);
     var hmFormatted = formatHMKoma(w.hmUnit);
 
@@ -5958,11 +5958,11 @@ function exportCSVTerfilter() {
     var durasi = hitungDurasiJam(w.jamBD, w.jamRFU);
     var durasiStr = (durasi !== null) ? durasi.toFixed(2).replace(".", ",") : "";
 
-    var kolAH = "";
+    var kolAH = ""; // Kolom AH: B3
     var kolAI = ""; // Kolom AI: B4
-    var kolAN = "";
+    var kolAN = ""; // Kolom AN: B9
 
-    // 1. Logika B3 (kolAH) dan B9 (kolAN) tetap dari BD ke RFU
+    // 1. Kolom B3 (kolAH) & B9 (kolAN)
     if (durasi !== null && durasi > 0) {
       if (rUp === "SCM CLOSE" && sUp === "SERVICE") {
         kolAN = durasiStr;
@@ -5971,22 +5971,19 @@ function exportCSVTerfilter() {
         rUp === "SCM CLOSE" ||
         rUp === "USM CLOSE"
       ) {
-        if (durasi <= 11) {
-          kolAH = durasiStr;
-        }
+        kolAH = durasiStr;
       }
     }
 
-    // 2. Logika BARU untuk Kolom B4 (kolAI):
-    // Jika Jam Action valid dan TIDAK SAMA dengan Jam BD, ambil durasinya (Jam Action - Jam BD)
+    // 2. Kolom AI (B4): Selisih durasi Jam Action dengan Jam BD (jika tidak sama)
     if (
       jamBD && jamAction &&
       jamBD !== "-" && jamAction !== "-" &&
       jamBD !== jamAction
     ) {
-      var durasiB4 = hitungDurasiJam(w.jamBD, w.jamAction);
-      if (durasiB4 !== null && durasiB4 > 0) {
-        kolAI = durasiB4.toFixed(2).replace(".", ",");
+      var durasiActionBD = hitungDurasiJam(jamBD, jamAction);
+      if (durasiActionBD !== null && durasiActionBD > 0) {
+        kolAI = durasiActionBD.toFixed(2).replace(".", ",");
       }
     }
 
@@ -6001,7 +5998,7 @@ function exportCSVTerfilter() {
       w.nomorUnit,                         // H: UNITNUMBER
       hmFormatted,                         // I: HM
       tglFormatted,                        // J: DATE (BD)
-      jamBD === "-" ? "" : jamBD,          // K: TIME (BD)
+      jamBD === "-" ? "" : jamBD,          // K: TIME (BD Unit)
       tglFormatted,                        // L: DATE (RFU)
       jamRFU === "-" ? "" : jamRFU,        // M: TIME (RFU)
       "",                                  // N: Jam Penambahan BD dari Timesheet
@@ -6025,7 +6022,7 @@ function exportCSVTerfilter() {
       "",                                  // AF: B1
       "",                                  // AG: B2
       kolAH,                               // AH: B3
-      kolAI,                               // AI: B4  <-- Terisi otomatis durasi Jam BD ke Jam Action
+      kolAI,                               // AI: B4 (Selisih Jam Action - Jam BD)
       "",                                  // AJ: B5
       "",                                  // AK: B6
       "",                                  // AL: B7
