@@ -5942,6 +5942,7 @@ function exportCSVTerfilter() {
     var mp = ambilArrayMekanik(w);
     var tglFormatted = formatTanggalDdMmmYy(w.tanggal);
     var jamBD = rapikanJamCetak(w.jamBD);
+    var jamAction = rapikanJamCetak(w.jamAction); // Ambil Jam Action
     var jamRFU = rapikanJamCetak(w.jamRFU);
     var hmFormatted = formatHMKoma(w.hmUnit);
 
@@ -5958,9 +5959,10 @@ function exportCSVTerfilter() {
     var durasiStr = (durasi !== null) ? durasi.toFixed(2).replace(".", ",") : "";
 
     var kolAH = "";
-    var kolAI = "";
+    var kolAI = ""; // Kolom AI: B4
     var kolAN = "";
 
+    // 1. Logika B3 (kolAH) dan B9 (kolAN) tetap dari BD ke RFU
     if (durasi !== null && durasi > 0) {
       if (rUp === "SCM CLOSE" && sUp === "SERVICE") {
         kolAN = durasiStr;
@@ -5969,11 +5971,22 @@ function exportCSVTerfilter() {
         rUp === "SCM CLOSE" ||
         rUp === "USM CLOSE"
       ) {
-        if (durasi > 11) {
-          kolAI = durasiStr;
-        } else {
+        if (durasi <= 11) {
           kolAH = durasiStr;
         }
+      }
+    }
+
+    // 2. Logika BARU untuk Kolom B4 (kolAI):
+    // Jika Jam Action valid dan TIDAK SAMA dengan Jam BD, ambil durasinya (Jam Action - Jam BD)
+    if (
+      jamBD && jamAction &&
+      jamBD !== "-" && jamAction !== "-" &&
+      jamBD !== jamAction
+    ) {
+      var durasiB4 = hitungDurasiJam(w.jamBD, w.jamAction);
+      if (durasiB4 !== null && durasiB4 > 0) {
+        kolAI = durasiB4.toFixed(2).replace(".", ",");
       }
     }
 
@@ -6012,7 +6025,7 @@ function exportCSVTerfilter() {
       "",                                  // AF: B1
       "",                                  // AG: B2
       kolAH,                               // AH: B3
-      kolAI,                               // AI: B4
+      kolAI,                               // AI: B4  <-- Terisi otomatis durasi Jam BD ke Jam Action
       "",                                  // AJ: B5
       "",                                  // AK: B6
       "",                                  // AL: B7
@@ -6026,6 +6039,7 @@ function exportCSVTerfilter() {
 
     csv += baris.map(esc).join(";") + "\n";
   });
+
 
   var totalCb = document.querySelectorAll(".cb-tgl-export").length;
   var labelTanggal = "";
