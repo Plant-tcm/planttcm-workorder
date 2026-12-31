@@ -1666,9 +1666,12 @@
     background: #ffffff !important;
   }
 }
-  @media (max-width:768px){
+@media (max-width:768px){
+  #navAtas{display:none!important}
   #navServiceTCM,#navDashboardKPI{display:none!important}
   #navAtas button[onclick="kembaliKeMenu()"]{display:none!important}
+  #mobileBottomNav{z-index:10000!important}
+  #loginOverlay{z-index:10001!important}
 }
   </style>
 </head>
@@ -12458,6 +12461,34 @@ window.addEventListener("load",cekNotifApproval);
 window.addEventListener("online",function(){setTimeout(cekNotifApproval,3000);});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)cekNotifApproval();});
 setInterval(cekNotifApproval,30000);
+</script>
+  <script>
+// MENU LACI DARI NAVBAR ATAS (HP)
+(function(){
+  var nav=document.getElementById("mobileBottomNav");
+  if(!nav||document.getElementById("btnMenuLaci"))return;
+  var panel=document.createElement("div");
+  panel.id="panelMenuLaci";
+  panel.style.cssText="position:fixed;left:12px;right:12px;bottom:72px;background:#0a1f44;border-radius:16px;padding:12px;z-index:9999;display:none;box-shadow:0 12px 32px rgba(0,0,0,.35)";
+  panel.innerHTML=
+   '<button onclick="tutupMenuLaci();bukaFormReport()" style="width:100%;margin:4px 0;padding:14px;border:none;border-radius:10px;background:#0d6efd;color:#fff;font-weight:700">1. Report WO</button>'+
+   '<button onclick="tutupMenuLaci();cekAksesApproval()" style="width:100%;margin:4px 0;padding:14px;border:none;border-radius:10px;background:#198754;color:#fff;font-weight:700">2. Approval WO</button>'+
+   '<button onclick="tutupMenuLaci();bukaHalaman(\'history\')" style="width:100%;margin:4px 0;padding:14px;border:none;border-radius:10px;background:#5a6268;color:#fff;font-weight:700">3. Historical WO</button>'+
+   '<button onclick="tutupMenuLaci();bukaHalamanCekBL()" style="width:100%;margin:4px 0;padding:14px;border:none;border-radius:10px;background:#0f766e;color:#fff;font-weight:700">4. Cek Backlog SCM</button>'+
+   '<button id="laciPrf" onclick="tutupMenuLaci();bukaHalamanPrfA2B()" style="width:100%;margin:4px 0;padding:14px;border:none;border-radius:10px;background:#0369a1;color:#fff;font-weight:700">5. Monitoring PRF A2B (GL Up)</button>'+
+   '<button onclick="tutupMenuLaci();prosesLogout()" style="width:100%;margin:4px 0;padding:14px;border:none;border-radius:10px;background:#dc3545;color:#fff;font-weight:700">Logout</button>';
+  document.body.appendChild(panel);
+  var btn=document.createElement("button");
+  btn.id="btnMenuLaci";btn.className="m-nav-item";btn.type="button";
+  btn.innerHTML='<span class="ico">☰</span>Menu';
+  btn.onclick=function(){
+    var prf=document.getElementById("navPrfA2B");
+    document.getElementById("laciPrf").style.display=(prf&&prf.style.display==="none")?"none":"block";
+    panel.style.display=(panel.style.display==="block")?"none":"block";
+  };
+  nav.appendChild(btn);
+  window.tutupMenuLaci=function(){panel.style.display="none";};
+})();
 </script>
 </body>
 </html>
