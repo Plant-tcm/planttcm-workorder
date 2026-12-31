@@ -2016,7 +2016,13 @@ setTimeout(function(){
           <span class="dash-user-role" id="displayUserRole">-</span>
         </div>
       </div>
-      <button type="button" class="btn-logout-modern" onclick="prosesLogout()">Logout ➔</button>
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <div id="signalBadge" class="signal-badge status-checking">
+      <span class="signal-dot"></span>
+      <span id="signalText">Mengecek...</span>
+    </div>
+    <button type="button" class="btn-logout-modern" onclick="prosesLogout()">Logout ➜</button>
+  </div>
     </div>
 
     <div class="dash-body">
