@@ -1557,6 +1557,30 @@
     margin-top: 2px !important;
   }
 }
+/* =========================================================
+   PENYEMPURNAAN KARTU LOG LOGIN FULL-WIDTH & HAPUS HEADER BIRU DI HP
+   ========================================================= */
+@media (max-width: 768px) {
+  /* 1. Buat tabel & tbodyLogLogin 100% lebar layar HP */
+  table:has(#tbodyLogLogin),
+  #tbodyLogLogin {
+    display: block !important;
+    width: 100% !important;
+    min-width: 100% !important;
+  }
+
+  /* 2. Sembunyikan bar biru gelap (No | Tanggal | Jam | NRP) di HP */
+  table:has(#tbodyLogLogin) thead {
+    display: none !important;
+  }
+
+  /* 3. Setiap kartu Log Login penuh 100% lebar kotak */
+  #tbodyLogLogin tr {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin-bottom: 8px !important;
+  }
+}
 
   </style>
 </head>
