@@ -11871,238 +11871,224 @@ function simpanEditHistoryWO() {
   }
 })();
 // =========================================================================
-// IMPORT EXCEL UPDATE HM (AUTO UPDATE SHEET 'update HM' SERVICE TCM)
+// IMPORT EXCEL UPDATE HM (100% MANDIRI TANPA TERGANTUNG CDN LAMBAT)
 // =========================================================================
 function downloadTemplateUpdateHM() {
-  if (typeof XLSX === "undefined") {
-    return alert("Library Excel (XLSX) belum termuat. Pastikan internet aktif lalu refresh halaman.");
-  }
-
   var tglHariIni = new Date().toISOString().slice(0, 10);
-  var dataTemplate = [];
+  var rows = [["TANGGAL", "SHIFT", "UNIT", "HM_SEBELUMNYA", "HM"]];
 
-  // Otomatis isi daftar unit & HM terakhir dari cache Service TCM agar tinggal isi HM baru
   var sumberUnit = (cacheDataServiceTCM && Array.isArray(cacheDataServiceTCM.openList)) ? cacheDataServiceTCM.openList : [];
   if (sumberUnit.length > 0) {
-    sumberUnit.slice(0, 30).forEach(function(item) {
-      dataTemplate.push({
-        TANGGAL: tglHariIni,
-        SHIFT: 1,
-        UNIT: item.unit || "",
-        HM_SEBELUMNYA: item.hmUpdate || "",
-        HM: ""
-      });
+    sumberUnit.slice(0, 40).forEach(function(item) {
+      rows.push([tglHariIni, 1, item.unit || "", item.hmUpdate || "", ""]);
     });
   } else {
-    dataTemplate = [
-      { TANGGAL: tglHariIni, SHIFT: 1, UNIT: "DT012", HM_SEBELUMNYA: 17142, HM: "" },
-      { TANGGAL: tglHariIni, SHIFT: 2, UNIT: "DT012", HM_SEBELUMNYA: 17142, HM: "" }
-    ];
+    rows.push([tglHariIni, 1, "DT012", 17142, ""]);
+    rows.push([tglHariIni, 2, "DT012", 17142, ""]);
   }
 
-  var ws = XLSX.utils.json_to_sheet(dataTemplate);
-  ws["!cols"] = [{ wch: 14 }, { wch: 8 }, { wch: 14 }, { wch: 16 }, { wch: 14 }];
-  var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Update_HM");
-  XLSX.writeFile(wb, "Template_Update_HM_" + tglHariIni + ".xlsx");
+  // Buat langsung file .xlsx menggunakan generator bawaan aplikasi Anda (instan & offline-ready)
+  if (typeof kemasFilesKeXlsxBlob === "function") {
+    var enc = new TextEncoder();
+    var escXml = function(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    };
+    var colLetter = function(n) {
+      var s = "";
+      while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
+      return s;
+    };
+
+    var hXml = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + '>';
+    var nsMain = "http://openxmlformats.org";
+    var nsRel  = "http://openxmlformats.org";
+    var nsPkg  = "http://openxmlformats.org";
+    var nsTyp  = "http://openxmlformats.org";
+
+    var shOut = [hXml, '<worksheet xmlns="', nsMain, '"><sheetData>'];
+    rows.forEach(function(row, rIdx) {
+      var rNum = rIdx + 1;
+      shOut.push('<row r="' + rNum + '">');
+      row.forEach(function(val, cIdx) {
+        var ref = colLetter(cIdx) + rNum;
+        if (rIdx > 0 && val !== "" && !isNaN(Number(val))) {
+          shOut.push('<c r="' + ref + '"><v>' + Number(val) + '</v></c>');
+        } else {
+          shOut.push('<c r="' + ref + '" t="inlineStr"><is><t>' + escXml(val) + '</t></is></c>');
+        }
+      });
+      shOut.push('</row>');
+    });
+    shOut.push('</sheetData></worksheet>');
+
+    var files = {
+      "[Content_Types].xml": enc.encode(hXml + '<Types xmlns="' + nsTyp + '"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'),
+      "_rels/.rels": enc.encode(hXml + '<Relationships xmlns="' + nsPkg + '"><Relationship Id="rId1" Type="' + nsRel + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
+      "xl/workbook.xml": enc.encode(hXml + '<workbook xmlns="' + nsMain + '" xmlns:r="' + nsRel + '"><sheets><sheet name="Update_HM" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/_rels/workbook.xml.rels": enc.encode(hXml + '<Relationships xmlns="' + nsPkg + '"><Relationship Id="rId1" Type="' + nsRel + '/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+      "xl/worksheets/sheet1.xml": enc.encode(shOut.join(""))
+    };
+
+    var blob = kemasFilesKeXlsxBlob(files);
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "Template_Update_HM_" + tglHariIni + ".xlsx";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    return;
+  }
+
+  // Fallback CSV jika fungsi xlsx belum termuat
+  var csv = "\uFEFFsep=;\n" + rows.map(function(r) { return r.join(";"); }).join("\n");
+  var blobCsv = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  var aCsv = document.createElement("a");
+  aCsv.href = URL.createObjectURL(blobCsv);
+  aCsv.download = "Template_Update_HM_" + tglHariIni + ".csv";
+  document.body.appendChild(aCsv);
+  aCsv.click();
+  document.body.removeChild(aCsv);
 }
 
-function prosesImportUpdateHM() {
+// Pembaca file .xlsx & .csv mandiri (tanpa library eksternal)
+async function bacaFileExcelAtauCsvMandiri(file) {
+  var namaFile = String(file.name || "").toLowerCase();
+  var buf = await file.arrayBuffer();
+  var bytes = new Uint8Array(buf);
+
+  // 1. Jika file CSV / Teks biasa
+  if (namaFile.endsWith(".csv") || bytes[0] !== 0x50 || bytes[1] !== 0x4B) {
+    var teks = new TextDecoder("utf-8").decode(bytes).replace(/^\uFEFF/, "");
+    var lines = teks.split(/\r?\n/).filter(function(l) { return l.trim() && l.indexOf("sep=") !== 0; });
+    if (lines.length < 2) return [];
+    var sep = lines[0].indexOf(";") !== -1 ? ";" : ",";
+    var headers = lines[0].split(sep).map(function(h) { return h.replace(/^"|"$/g, "").trim().toUpperCase(); });
+    return lines.slice(1).map(function(line) {
+      var cols = line.split(sep).map(function(c) { return c.replace(/^"|"$/g, "").trim(); });
+      var obj = {};
+      headers.forEach(function(h, idx) { obj[h] = cols[idx] || ""; });
+      return obj;
+    });
+  }
+
+  // 2. Jika file Excel .xlsx (ZIP berisi XML) -> ekstrak memakai DecompressionStream bawaan Chrome/Edge
+  var dv = new DataView(buf);
+  var entries = {};
+  var pos = 0;
+  while (pos + 30 < bytes.length) {
+    if (dv.getUint32(pos, true) !== 0x04034b50) break;
+    var compMethod = dv.getUint16(pos + 8, true);
+    var compSize = dv.getUint32(pos + 18, true);
+    var nameLen = dv.getUint16(pos + 26, true);
+    var extraLen = dv.getUint16(pos + 28, true);
+    var entryName = new TextDecoder().decode(bytes.slice(pos + 30, pos + 30 + nameLen));
+    var dataStart = pos + 30 + nameLen + extraLen;
+    var rawSlice = bytes.slice(dataStart, dataStart + compSize);
+
+    if (compMethod === 0) {
+      entries[entryName] = new TextDecoder("utf-8").decode(rawSlice);
+    } else if (compMethod === 8 && typeof DecompressionStream !== "undefined") {
+      var ds = new DecompressionStream("deflate-raw");
+      var writer = ds.writable.getWriter();
+      writer.write(rawSlice);
+      writer.close();
+      var respBuf = await new Response(ds.readable).arrayBuffer();
+      entries[entryName] = new TextDecoder("utf-8").decode(respBuf);
+    }
+    pos = dataStart + compSize;
+  }
+
+  var parser = new DOMParser();
+  var sharedStrings = [];
+  if (entries["xl/sharedStrings.xml"]) {
+    var ssDoc = parser.parseFromString(entries["xl/sharedStrings.xml"], "application/xml");
+    ssDoc.querySelectorAll("si").forEach(function(si) {
+      sharedStrings.push(si.textContent || "");
+    });
+  }
+
+  var sheetKey = Object.keys(entries).find(function(k) { return /^xl\/worksheets\/sheet1\.xml$/i.test(k); });
+  if (!sheetKey) return [];
+
+  var shDoc = parser.parseFromString(entries[sheetKey], "application/xml");
+  var matrix = [];
+  shDoc.querySelectorAll("row").forEach(function(rowEl) {
+    var rowArr = [];
+    rowEl.querySelectorAll("c").forEach(function(cEl) {
+      var ref = cEl.getAttribute("r") || "";
+      var colLetters = ref.replace(/[0-9]/g, "");
+      var colIdx = 0;
+      for (var i = 0; i < colLetters.length; i++) {
+        colIdx = colIdx * 26 + (colLetters.charCodeAt(i) - 64);
+      }
+      colIdx = Math.max(0, colIdx - 1);
+
+      var tAttr = cEl.getAttribute("t") || "";
+      var vEl = cEl.querySelector("v");
+      var isEl = cEl.querySelector("is t");
+      var val = "";
+      if (tAttr === "s" && vEl) {
+        val = sharedStrings[parseInt(vEl.textContent, 10)] || "";
+      } else if (tAttr === "inlineStr" && isEl) {
+        val = isEl.textContent || "";
+      } else if (vEl) {
+        val = vEl.textContent || "";
+        // Konversi serial tanggal Excel (misal 46387) jika berada di kolom pertama (A)
+        if (colIdx === 0 && /^\d{5}(\.\d+)?$/.test(val)) {
+          var dExcel = new Date(Math.round((parseFloat(val) - 25569) * 86400 * 1000));
+          if (!isNaN(dExcel.getTime())) val = dExcel.toISOString().slice(0, 10);
+        }
+      }
+      rowArr[colIdx] = val;
+    });
+    matrix.push(rowArr);
+  });
+
+  if (matrix.length < 2) return [];
+  var hdrs = matrix[0].map(function(h) { return String(h || "").trim().toUpperCase(); });
+  return matrix.slice(1).map(function(r) {
+    var obj = {};
+    hdrs.forEach(function(h, i) { if (h) obj[h] = r[i] !== undefined ? r[i] : ""; });
+    return obj;
+  });
+}
+
+async function prosesImportUpdateHM() {
   var fileInput = document.getElementById("inputExcelUpdateHM");
   var logBox = document.getElementById("logHasilImportHM");
   if (!fileInput || !fileInput.files.length) {
-    return alert("Pilih file Excel (.xlsx) terlebih dahulu!");
+    return alert("Pilih file Excel (.xlsx / .csv) terlebih dahulu!");
   }
 
-  var file = fileInput.files[0];
-  var reader = new FileReader();
+  try {
+    var rows = await bacaFileExcelAtauCsvMandiri(fileInput.files[0]);
+    if (!rows.length) return alert("File Excel kosong atau format kolom tidak terbaca!");
 
-  reader.onload = function(e) {
-    try {
-      var data = new Uint8Array(e.target.result);
-      var workbook = XLSX.read(data, { type: "array", cellDates: true });
-      var sheetPertama = workbook.Sheets[workbook.SheetNames[0]];
-      var rows = XLSX.utils.sheet_to_json(sheetPertama, { defval: "" });
+    var payload = [];
+    rows.forEach(function(r, index) {
+      var rawTgl = r.TANGGAL || r.DATE || "";
+      var tglStr = normalisasiTanggalYMD(String(rawTgl).trim());
+      var shiftVal = parseInt(String(r.SHIFT || "").replace(/[^0-9]/g, ""), 10);
+      var unitVal = String(r.UNIT || r.UNITNUMBER || "").trim().toUpperCase();
+      var hmRaw = String(r.HM || r["HM AKHIR"] || "").replace(/,/g, ".");
+      var hmVal = parseFloat(hmRaw);
 
-      if (!rows.length) return alert("File Excel kosong!");
-
-      var payload = [];
-      rows.forEach(function(r, index) {
-        var rawTgl = r.TANGGAL || r.Tanggal || r.tanggal || r.DATE || "";
-        var tglStr = "";
-        if (rawTgl instanceof Date && !isNaN(rawTgl)) {
-          var offsetMs = rawTgl.getTimezoneOffset() * 60000;
-          tglStr = new Date(rawTgl.getTime() - offsetMs).toISOString().slice(0, 10);
-        } else {
-          tglStr = normalisasiTanggalYMD(String(rawTgl).trim());
-        }
-
-        var shiftVal = parseInt(String(r.SHIFT || r.Shift || r.shift || "").replace(/[^0-9]/g, ""), 10);
-        var unitVal = String(r.UNIT || r.Unit || r.unit || r.UNITNUMBER || "").trim().toUpperCase();
-        var hmRaw = String(r.HM || r.hm || r["HM AKHIR"] || "").replace(/,/g, ".");
-        var hmVal = parseFloat(hmRaw);
-
-        if (tglStr && (shiftVal === 1 || shiftVal === 2) && unitVal && !isNaN(hmVal) && hmVal > 0) {
-          payload.push({
-            barisExcel: index + 2,
-            tanggal: tglStr,
-            shift: shiftVal,
-            unit: unitVal,
-            hm: hmVal
-          });
-        }
-      });
-
-      if (!payload.length) {
-        return alert("Tidak ada baris valid! Pastikan kolom TANGGAL, SHIFT (1/2), UNIT, dan HM terisi angka.");
+      if (tglStr && (shiftVal === 1 || shiftVal === 2) && unitVal && !isNaN(hmVal) && hmVal > 0) {
+        payload.push({
+          barisExcel: index + 2,
+          tanggal: tglStr,
+          shift: shiftVal,
+          unit: unitVal,
+          hm: hmVal
+        });
       }
+    });
 
-      logBox.innerHTML = '<span style="color:#0284c7; font-weight:bold;">⏳ Memvalidasi & mengirim ' + payload.length + ' data HM ke Google Sheets...</span>';
-
-      fetch(SERVICE_WEB_APP_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "importUpdateHM",
-          maxSelisihShift: 24,
-          items: payload
-        })
-      })
-      .then(function(res) { return res.json(); })
-      .then(function(res) {
-        if (res.status === "ok") {
-          var htmlLog = '<div style="padding:8px 10px; border-radius:6px; background:#dcfce7; border:1px solid #22c55e; color:#14532d;">' +
-                        '<b>✅ Selesai!</b> Berhasil update: <b>' + res.berhasil + '</b> data. Ditolak/Dilewati: <b>' + res.ditolak.length + '</b> data.</div>';
-          if (res.ditolak && res.ditolak.length > 0) {
-            htmlLog += '<ul style="margin:6px 0 0 0; padding-left:18px; color:#b91c1c;">';
-            res.ditolak.forEach(function(err) {
-              htmlLog += '<li>Baris ' + err.barisExcel + ' (<b>' + err.unit + '</b>): ' + err.alasan + '</li>';
-            });
-            htmlLog += '</ul>';
-          }
-          logBox.innerHTML = htmlLog;
-          fileInput.value = "";
-          if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
-        } else {
-          logBox.innerHTML = '<span style="color:#dc2626;">❌ Gagal: ' + (res.message || "Terjadi kesalahan") + '</span>';
-        }
-      })
-      .catch(function(err) {
-        logBox.innerHTML = '<span style="color:#dc2626;">❌ Gagal terhubung ke server Apps Script: ' + err.message + '</span>';
-      });
-    } catch (err) {
-      alert("Gagal membaca file Excel: " + err.message);
+    if (!payload.length) {
+      return alert("Tidak ada baris valid! Pastikan kolom TANGGAL, SHIFT (1/2), UNIT, dan HM terisi angka.");
     }
-  };
-
-  reader.readAsArrayBuffer(file);
-}
-
-</script>
-<!-- BOTTOM NAVIGATION BAR KHUSUS HP -->
-<div id="mobileBottomNav">
-  <button type="button" class="m-nav-item" onclick="kembaliKeMenu()">
-    <span class="ico">🏠</span>
-    <span>Beranda</span>
-  </button>
-  <button type="button" class="m-nav-item" onclick="bukaHalamanServiceTCM()">
-    <span class="ico">⚙️</span>
-    <span>Service</span>
-  </button>
-  <button type="button" class="m-nav-item" onclick="bukaHalamanServiceTCM(); setTimeout(function(){ gantiTabService('pap'); }, 150);">
-    <span class="ico">🧪</span>
-    <span>PAP</span>
-  </button>
-  <button type="button" class="m-nav-item" onclick="bukaHalamanDashboardKPI()">
-    <span class="ico">📊</span>
-    <span>KPI</span>
-  </button>
-</div>
-<!-- MODAL EDIT HISTORICAL WO (KHUSUS ROLE EDITOR / ADMINISTRATOR) -->
-<div id="modalEditHistoryWO" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:10005; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;">
-  <div style="background:#ffffff; border-radius:14px; max-width:520px; width:100%; max-height:92vh; overflow-y:auto; padding:20px; box-shadow:0 15px 35px rgba(0,0,0,0.3); font-family:sans-serif;">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
-      <div>
-        <h3 style="margin:0; color:#001f5b; font-size:16px;">✏️ Edit Data Historical Work Order</h3>
-        <div id="infoEditWOHistory" style="font-size:12px; color:#64748b; margin-top:2px;">-</div>
-      </div>
-      <button type="button" onclick="tutupModalEditHistoryWO()" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer;">✕</button>
-    </div>
-
-    <input type="hidden" id="editHistIdWO">
-
-    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:10px;">
-      <div>
-        <label style="font-size:12px; font-weight:bold; color:#1e293b;">HM Unit</label>
-        <input type="text" id="editHistHM" placeholder="Contoh: 12540">
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:bold; color:#1e293b;">Status Unit</label>
-        <select id="editHistStatusUnit">
-          <option value="RFU">RFU</option>
-          <option value="BD">BD</option>
-        </select>
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:bold; color:#1e293b;">Jam BD (24 Jam)</label>
-        <input type="text" id="editHistJamBD" oninput="formatJam(this)" maxlength="5" placeholder="08:00">
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:bold; color:#1e293b;">Jam Action (24 Jam)</label>
-        <input type="text" id="editHistJamStart" oninput="formatJam(this)" maxlength="5" placeholder="08:30">
-      </div>
-      <div style="grid-column:1 / -1;">
-        <label style="font-size:12px; font-weight:bold; color:#1e293b;">Jam RFU (24 Jam)</label>
-        <input type="text" id="editHistJamRFU" oninput="formatJam(this)" maxlength="5" placeholder="10:00">
-      </div>
-    </div>
-
-    <div style="margin-bottom:10px;">
-      <label style="font-size:12px; font-weight:bold; color:#1e293b;">Component</label>
-      <select id="editHistComponent">
-        <option value="Engine System">Engine System</option>
-        <option value="Clutch System">Clutch System</option>
-        <option value="Transmission System">Transmission System</option>
-        <option value="Steering System">Steering System</option>
-        <option value="Under Carriage System">Under Carriage System</option>
-        <option value="Main Frame And Guard">Main Frame And Guard</option>
-        <option value="Brake System">Brake System</option>
-        <option value="Suspension System">Suspension System</option>
-        <option value="Hydraulic System">Hydraulic System</option>
-        <option value="Swing System">Swing System</option>
-        <option value="Attachment / Work Equipment">Attachment / Work Equipment</option>
-        <option value="Optional Accessories">Optional Accessories</option>
-        <option value="Electrical System">Electrical System</option>
-        <option value="Pneumatic System">Pneumatic System</option>
-        <option value="Traveling System">Traveling System</option>
-        <option value="Final Drive System">Final Drive System</option>
-        <option value="Differential">Differential</option>
-        <option value="Maintenance">Maintenance</option>
-        <option value="Other">Other</option>
-      </select>
-    </div>
-
-    <div style="margin-bottom:10px;">
-      <label style="font-size:12px; font-weight:bold; color:#1e293b;">Sub Component</label>
-      <input type="text" id="editHistSubComponent" placeholder="Masukkan Sub Component (opsional)">
-    </div>
-
-    <div style="margin-bottom:10px;">
-      <label style="font-size:12px; font-weight:bold; color:#1e293b;">Problem</label>
-      <textarea id="editHistProblem" rows="2"></textarea>
-    </div>
-
-    <div style="margin-bottom:16px;">
-      <label style="font-size:12px; font-weight:bold; color:#1e293b;">Detail Action</label>
-      <textarea id="editHistDetailAction" rows="3"></textarea>
-    </div>
-
-    <div style="display:flex; gap:8px;">
-      <button type="button" onclick="simpanEditHistoryWO()" style="flex:1; background:#16a34a; color:#fff; border:none; padding:11px; border-radius:8px; font-weight:bold; cursor:pointer;">💾 Simpan Perubahan</button>
-      <button type="button" onclick="tutupModalEditHistoryWO()" style="flex:1; background:#64748b; color:#fff; border:none; padding:11px; border-radius:8px; font-weight:bold; cursor:pointer;">Batal</button>
-    </div>
-  </div>
-</div>
 
 </body>
 </html>
