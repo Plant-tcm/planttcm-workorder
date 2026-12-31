@@ -11877,7 +11877,10 @@ function downloadTemplateUpdateHM() {
   var tglHariIni = new Date().toISOString().slice(0, 10);
   var rows = [["TANGGAL", "SHIFT", "UNIT", "HM_SEBELUMNYA", "HM"]];
 
-  var sumberUnit = (cacheDataServiceTCM && Array.isArray(cacheDataServiceTCM.openList)) ? cacheDataServiceTCM.openList : [];
+  var sumberUnit = (typeof cacheDataServiceTCM !== "undefined" && cacheDataServiceTCM && Array.isArray(cacheDataServiceTCM.openList))
+    ? cacheDataServiceTCM.openList
+    : [];
+
   if (sumberUnit.length > 0) {
     sumberUnit.slice(0, 40).forEach(function(item) {
       rows.push([tglHariIni, 1, item.unit || "", item.hmUpdate || "", ""]);
@@ -11887,7 +11890,6 @@ function downloadTemplateUpdateHM() {
     rows.push([tglHariIni, 2, "DT012", 17142, ""]);
   }
 
-  // Buat langsung file .xlsx menggunakan generator bawaan aplikasi Anda (instan & offline-ready)
   if (typeof kemasFilesKeXlsxBlob === "function") {
     var enc = new TextEncoder();
     var escXml = function(s) {
@@ -11900,10 +11902,11 @@ function downloadTemplateUpdateHM() {
     };
 
     var hXml = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + '>';
-    var nsMain = "http://openxmlformats.org";
-    var nsRel  = "http://openxmlformats.org";
-    var nsPkg  = "http://openxmlformats.org";
-    var nsTyp  = "http://openxmlformats.org";
+    var host = "schemas.openxmlformats.org";
+    var nsMain = "http://" + host + "/spreadsheetml/2006/main";
+    var nsRel  = "http://" + host + "/officeDocument/2006/relationships";
+    var nsPkg  = "http://" + host + "/package/2006/relationships";
+    var nsTyp  = "http://" + host + "/package/2006/content-types";
 
     var shOut = [hXml, '<worksheet xmlns="', nsMain, '"><sheetData>'];
     rows.forEach(function(row, rIdx) {
@@ -11941,7 +11944,6 @@ function downloadTemplateUpdateHM() {
     return;
   }
 
-  // Fallback CSV jika fungsi xlsx belum termuat
   var csv = "\uFEFFsep=;\n" + rows.map(function(r) { return r.join(";"); }).join("\n");
   var blobCsv = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   var aCsv = document.createElement("a");
@@ -11952,13 +11954,11 @@ function downloadTemplateUpdateHM() {
   document.body.removeChild(aCsv);
 }
 
-// Pembaca file .xlsx & .csv mandiri (tanpa library eksternal)
 async function bacaFileExcelAtauCsvMandiri(file) {
   var namaFile = String(file.name || "").toLowerCase();
   var buf = await file.arrayBuffer();
   var bytes = new Uint8Array(buf);
 
-  // 1. Jika file CSV / Teks biasa
   if (namaFile.endsWith(".csv") || bytes[0] !== 0x50 || bytes[1] !== 0x4B) {
     var teks = new TextDecoder("utf-8").decode(bytes).replace(/^\uFEFF/, "");
     var lines = teks.split(/\r?\n/).filter(function(l) { return l.trim() && l.indexOf("sep=") !== 0; });
@@ -11973,7 +11973,6 @@ async function bacaFileExcelAtauCsvMandiri(file) {
     });
   }
 
-  // 2. Jika file Excel .xlsx (ZIP berisi XML) -> ekstrak memakai DecompressionStream bawaan Chrome/Edge
   var dv = new DataView(buf);
   var entries = {};
   var pos = 0;
@@ -12035,7 +12034,6 @@ async function bacaFileExcelAtauCsvMandiri(file) {
         val = isEl.textContent || "";
       } else if (vEl) {
         val = vEl.textContent || "";
-        // Konversi serial tanggal Excel (misal 46387) jika berada di kolom pertama (A)
         if (colIdx === 0 && /^\d{5}(\.\d+)?$/.test(val)) {
           var dExcel = new Date(Math.round((parseFloat(val) - 25569) * 86400 * 1000));
           if (!isNaN(dExcel.getTime())) val = dExcel.toISOString().slice(0, 10);
@@ -12090,5 +12088,43 @@ async function prosesImportUpdateHM() {
       return alert("Tidak ada baris valid! Pastikan kolom TANGGAL, SHIFT (1/2), UNIT, dan HM terisi angka.");
     }
 
+    logBox.innerHTML = '<span style="color:#0284c7; font-weight:bold;">⏳ Memvalidasi & mengirim ' + payload.length + ' data HM ke Google Sheets...</span>';
+
+    fetch(SERVICE_WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "importUpdateHM",
+        maxSelisihShift: 24,
+        items: payload
+      })
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(res) {
+        if (res.status === "ok") {
+          var htmlLog = '<div style="padding:8px 10px; border-radius:6px; background:#dcfce7; border:1px solid #22c55e; color:#14532d;">' +
+                        '<b>Selesai!</b> Berhasil update: <b>' + res.berhasil + '</b> data. Ditolak/Dilewati: <b>' + res.ditolak.length + '</b> data.</div>';
+          if (res.ditolak && res.ditolak.length > 0) {
+            htmlLog += '<ul style="margin:6px 0 0 0; padding-left:18px; color:#b91c1c;">';
+            res.ditolak.forEach(function(err) {
+              htmlLog += '<li>Baris ' + err.barisExcel + ' (<b>' + err.unit + '</b>): ' + err.alasan + '</li>';
+            });
+            htmlLog += '</ul>';
+          }
+          logBox.innerHTML = htmlLog;
+          fileInput.value = "";
+          if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
+        } else {
+          logBox.innerHTML = '<span style="color:#dc2626;">Gagal: ' + (res.message || "Terjadi kesalahan") + '</span>';
+        }
+      })
+      .catch(function(err) {
+        logBox.innerHTML = '<span style="color:#dc2626;">Gagal terhubung ke server Apps Script: ' + err.message + '</span>';
+      });
+  } catch (err) {
+    alert("Gagal membaca file Excel: " + err.message);
+  }
+}
+</script>
 </body>
 </html>
