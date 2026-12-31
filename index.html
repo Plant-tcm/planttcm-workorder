@@ -3077,29 +3077,43 @@ function sinkronDataDariSheet(manual) {
     if (typeof tutupLoadingSync === "function") tutupLoadingSync();
     if (!res || res.status !== "success") return;
 
-    // 1. Proses Sheet POP (A[0]=Lokasi, B[1]=Section, C[2]=CN/Unit, AB[27]=Atasan, AC[28]=Jabatan)
+    // 1. Proses Sheet POP (A[0]=Lokasi, B[1]=Site, C[2]=CN, D[3]=Type, F[5]=EGI, I[8]=Section, P[15]=Register PJ)
     if (res.pop && res.pop.length > 2) {
-      var lokSet = [], unitSet = [], appSet = [], mapUnitSec = {};
+      var lokSet = [], unitSet = [], appSet = [], mapUnitSec = {}, mapPopDetail = {};
       for (var i = 2; i < res.pop.length; i++) {
         var l = String(res.pop[i][0] || "").trim();
-        var sec = "";
-        for (var c = 0; c < res.pop[i].length; c++) {
-          var valCol = String(res.pop[i][c] || "").trim().toUpperCase();
-          if (valCol === "TRACK" || valCol === "WHEEL" || valCol === "SUPPORT" || valCol === "TRANSPORT") {
-            sec = valCol;
-            break;
+        var siteVal = String(res.pop[i][1] || "").trim();
+        var u = String(res.pop[i][2] || "").trim();
+        var typeVal = String(res.pop[i][3] || "").trim();
+        var egiVal = String(res.pop[i][5] || "").trim();
+        var sec = String(res.pop[i][8] || "").trim().toUpperCase();
+        var regPjVal = String(res.pop[i][15] || "").trim();
+        var nmAtasan = String(res.pop[i][27] || "").trim();
+        var jbAtasan = String(res.pop[i][28] || "").trim();
+
+        if (!sec) {
+          for (var c = 0; c < res.pop[i].length; c++) {
+            var valCol = String(res.pop[i][c] || "").trim().toUpperCase();
+            if (valCol === "TRACK" || valCol === "WHEEL" || valCol === "SUPPORT" || valCol === "TRANSPORT") {
+              sec = valCol;
+              break;
+            }
           }
         }
         if (!sec) sec = "OTHER";
 
-        var u = String(res.pop[i][2] || "").trim();
-        var nmAtasan = String(res.pop[i][27] || "").trim();
-        var jbAtasan = String(res.pop[i][28] || "").trim();
-
         if (l && lokSet.indexOf(l) === -1) lokSet.push(l);
         if (u) {
           if (unitSet.indexOf(u) === -1) unitSet.push(u);
-          mapUnitSec[u.toUpperCase()] = sec;
+          var uKey = u.toUpperCase();
+          mapUnitSec[uKey] = sec;
+          mapPopDetail[uKey] = {
+            site: siteVal,
+            unitClass: typeVal,
+            unitModel: egiVal,
+            section: sec,
+            registerPJ: regPjVal
+          };
         }
         if (nmAtasan && !appSet.some(function(a) { return a.nama === nmAtasan; })) {
           appSet.push({ nama: nmAtasan, jabatan: jbAtasan });
@@ -3109,6 +3123,7 @@ function sinkronDataDariSheet(manual) {
       if (unitSet.length) { DATA_UNIT = unitSet; localStorage.setItem("MASTER_UNIT", JSON.stringify(unitSet)); }
       if (appSet.length)  { DATA_APPROVER = appSet; localStorage.setItem("MASTER_APPROVER", JSON.stringify(appSet)); }
       localStorage.setItem("MAP_UNIT_SECTION", JSON.stringify(mapUnitSec));
+      localStorage.setItem("MAP_POP_DETAIL", JSON.stringify(mapPopDetail));
       isiDropdownMaster();
     }
 
@@ -5384,11 +5399,13 @@ function exportCSVTerfilter() {
     return (Number(a.id) || 0) - (Number(b.id) || 0);
   });
 
-  // Helper: Ribuan rapat tanpa pemisah, hanya desimal pakai koma (contoh: 12345.5 -> 12345,5)
+  // Ambil peta detail dari master POP (Kolom B=SITE, D=UNIT CLASS, F=UNIT MODEL, I=SECTION, P=REGISTER PJ)
+  var mapPopDetail = {};
+  try { mapPopDetail = JSON.parse(localStorage.getItem("MAP_POP_DETAIL") || "{}"); } catch (e) {}
+
   function formatHMKoma(val) {
     var s = String(val || "").trim();
     if (!s || s === "-") return "";
-    // Ubah koma bawaan menjadi titik dulu untuk memudahkan pemisahan
     s = s.replace(/,/g, ".");
     var parts = s.split(".");
     var bulatStr = parts[0].replace(/[^0-9]/g, "");
@@ -5403,7 +5420,6 @@ function exportCSVTerfilter() {
     return bulatStr;
   }
 
-  // Helper: Hitung durasi dalam desimal jam (contoh: 2,50)
   function hitungDurasiJam(jamBD, jamRFU) {
     var bd = rapikanJamCetak(jamBD);
     var rfu = rapikanJamCetak(jamRFU);
@@ -5417,7 +5433,7 @@ function exportCSVTerfilter() {
   }
 
   var header = [
-    "REPORTDATE", "", "SITE", "UNIT CLASS", "STATUSUNIT", "UNITMODEL",
+    "REPORTDATE", "SECTION", "SITE", "UNIT CLASS", "STATUSUNIT", "UNITMODEL",
     "REGISTER PJ", "UNITNUMBER", "HM", "DATE", "TIME", "DATE", "TIME",
     "Jam Penambahan BD dari Timesheet", "LEAD TIMEHOURS", "LEADTIMEHOURSbyTimesheet",
     "DeviasiDowntime", "SCM/USM/NOOPT", "TYPE", "COMPONENT", "SUBCOMPONENT",
@@ -5441,17 +5457,21 @@ function exportCSVTerfilter() {
     var jamRFU = rapikanJamCetak(w.jamRFU);
     var hmFormatted = formatHMKoma(w.hmUnit);
 
-    var kolR = String(w.typeBreakdown || "").trim(); // R: SCM/USM/NOOPT
-    var kolS = String(w.actionType || "").trim();    // S: TYPE (Action Type)
+    var unitKey = String(w.nomorUnit || "").trim().toUpperCase();
+    var infoPop = mapPopDetail[unitKey] || {};
+    var secVal = infoPop.section || w._section || getSectionDariUnit(w.nomorUnit) || "";
+
+    var kolR = String(w.typeBreakdown || "").trim();
+    var kolS = String(w.actionType || "").trim();
     var rUp = kolR.toUpperCase();
     var sUp = kolS.toUpperCase();
 
     var durasi = hitungDurasiJam(w.jamBD, w.jamRFU);
     var durasiStr = (durasi !== null) ? durasi.toFixed(2).replace(".", ",") : "";
 
-    var kolAH = ""; // B3
-    var kolAI = ""; // B4
-    var kolAN = ""; // B9
+    var kolAH = "";
+    var kolAI = "";
+    var kolAN = "";
 
     if (durasi !== null && durasi > 0) {
       if (rUp === "SCM CLOSE" && sUp === "SERVICE") {
@@ -5470,27 +5490,27 @@ function exportCSVTerfilter() {
     }
 
     var baris = [
-      "",                                  // A: REPORTDATE (Kosong - Rumus)
-      "",                                  // B: Kosong
-      "",                                  // C: SITE (Kosong - Rumus)
-      "",                                  // D: UNIT CLASS (Kosong - Rumus)
+      tglFormatted,                        // A: REPORTDATE (= Kolom J)
+      secVal,                              // B: SECTION (POP Kolom I)
+      infoPop.site || "",                  // C: SITE (POP Kolom B)
+      infoPop.unitClass || "",             // D: UNIT CLASS (POP Kolom D)
       w.statusUnit || "BD",                // E: STATUSUNIT
-      "",                                  // F: UNITMODEL (Kosong - Rumus)
-      "",                                  // G: REGISTER PJ (Kosong - Rumus)
+      infoPop.unitModel || "",             // F: UNITMODEL (POP Kolom F)
+      infoPop.registerPJ || "",            // G: REGISTER PJ (POP Kolom P)
       w.nomorUnit,                         // H: UNITNUMBER
-      hmFormatted,                         // I: HM (Desimal pakai koma, ribuan rapat)
+      hmFormatted,                         // I: HM
       tglFormatted,                        // J: DATE (BD)
       jamBD === "-" ? "" : jamBD,          // K: TIME (BD)
       tglFormatted,                        // L: DATE (RFU)
       jamRFU === "-" ? "" : jamRFU,        // M: TIME (RFU)
-      "",                                  // N: Jam Penambahan BD dari Timesheet (Kosong - Rumus)
-      "",                                  // O: LEAD TIMEHOURS (Kosong - Rumus)
-      "",                                  // P: LEADTIMEHOURSbyTimesheet (Kosong - Rumus)
-      "",                                  // Q: DeviasiDowntime (Kosong - Rumus)
+      "",                                  // N: Jam Penambahan BD dari Timesheet
+      "",                                  // O: LEAD TIMEHOURS
+      "",                                  // P: LEADTIMEHOURSbyTimesheet
+      "",                                  // Q: DeviasiDowntime
       kolR,                                // R: SCM/USM/NOOPT
       kolS,                                // S: TYPE
       w.component,                         // T: COMPONENT
-      "",                                  // U: SUBCOMPONENT
+      w.subComponent || "",                // U: SUBCOMPONENT
       w.problemUnit,                       // V: DESCRIPTIONOFPROBLEM
       w.detailAction,                      // W: ACTIONTAKEN(REPAIRACTION)
       mp[0] === "-" ? "" : mp[0],          // X: MECHANIC1
@@ -5499,8 +5519,8 @@ function exportCSVTerfilter() {
       mp[3] === "-" ? "" : mp[3],          // AA: MECHANIC4
       mp[4] === "-" ? "" : mp[4],          // AB: MECHANIC5
       "",                                  // AC: MECHANIC6
-      "",                                  // AD: BDAGINGDAYS (Kosong - Rumus)
-      "",                                  // AE: BDAGINGDAYS (Kosong - Rumus)
+      "",                                  // AD: BDAGINGDAYS
+      "",                                  // AE: BDAGINGDAYS
       "",                                  // AF: B1
       "",                                  // AG: B2
       kolAH,                               // AH: B3
@@ -5513,13 +5533,12 @@ function exportCSVTerfilter() {
       "",                                  // AO: B10
       "",                                  // AP: B11
       "",                                  // AQ: B12
-      ""                                   // AR: TOTALHOURS (Kosong - Rumus)
+      ""                                   // AR: TOTALHOURS
     ];
 
     csv += baris.map(esc).join(";") + "\n";
   });
 
-  // Penyesuaian nama file otomatis berdasarkan tanggal yang dicentang
   var totalCb = document.querySelectorAll(".cb-tgl-export").length;
   var labelTanggal = "";
 
