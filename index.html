@@ -1390,6 +1390,61 @@
     border: 1px solid #cbd5e1 !important;
   }
 }
+/* =========================================================
+   PERBAIKAN LEBAR KARTU HP AGAR TIDAK TERDORONG KE KANAN
+   ========================================================= */
+@media (max-width: 768px) {
+  #pageApproval table,
+  #pageHistory table {
+    min-width: 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: block !important;
+  }
+
+  #pageApproval tbody,
+  #pageHistory tbody {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  #pageApproval tbody tr,
+  #pageHistory tbody tr {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Kembalikan lebar tombol Approve, Reject, Edit agar pas 3 kolom */
+  #pageApproval td:nth-child(10) {
+    min-width: 0 !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+  }
+  #pageApproval td:nth-child(10) .btn-mini {
+    min-width: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  /* Sembunyikan kotak mekanik kosong ("-") di layar HP agar kartu lebih ringkas */
+  #pageApproval tbody td:nth-child(12):empty,
+  #pageApproval tbody td:nth-child(13):empty,
+  #pageApproval tbody td:nth-child(14):empty,
+  #pageApproval tbody td:nth-child(15):empty {
+    display: none !important;
+  }
+
+  /* Pastikan galeri foto tetap 4 kotak berjejer rapi */
+  #pageApproval tbody td:nth-child(16) > div {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+  }
+}
 
   </style>
 </head>
