@@ -1609,6 +1609,34 @@
     gap: 4px;
   }
 }
+@media (min-width: 768px) {
+  /* Paksa wadah pagination sejajar mendatar di kanan */
+  div:has(> button),
+  div:has(> a) {
+    flex-direction: row !important;
+  }
+
+  /* Paksa semua tombol halaman (baik <button>, <a>, maupun <span>) tidak melar ke bawah */
+  #paginationLogin button,
+  #paginationLogin a,
+  #paginationLogin span,
+  [id*="pagin"] button,
+  [id*="pagin"] a,
+  [class*="pagin"] button,
+  [class*="pagin"] a,
+  button[onclick*="halaman"],
+  button[onclick*="page"],
+  button[onclick*="Page"] {
+    width: auto !important;
+    min-width: 34px !important;
+    max-width: fit-content !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 6px 12px !important;
+    margin: 2px !important;
+  }
+}
 
   </style>
 </head>
