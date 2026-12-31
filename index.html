@@ -1445,6 +1445,118 @@
     gap: 6px !important;
   }
 }
+/* =========================================================
+   PERAPIAN HALAMAN HISTORY LOG LOGIN DI HP
+   ========================================================= */
+@media (max-width: 768px) {
+  /* 1. Rapikan tombol halaman (< 1 2 3 ... 20 >) agar berjejer horizontal & ringkas */
+  #paginationLogLogin {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    margin-top: 6px !important;
+  }
+
+  #paginationLogLogin button {
+    width: auto !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    padding: 4px 10px !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  #infoHalamanLogLogin {
+    width: 100% !important;
+    text-align: center !important;
+    font-size: 12px !important;
+  }
+
+  /* 2. Ubah tabel History Log Login menjadi kartu ringkas yang muat 100% di HP */
+  #tbodyLogLogin {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  #tbodyLogLogin tr {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    gap: 4px 8px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 10px 12px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  #tbodyLogLogin tr td {
+    border: none !important;
+    padding: 2px 0 !important;
+    font-size: 12px !important;
+  }
+
+  /* Sembunyikan kolom No (kolom 1) agar lebih ringkas di HP */
+  #tbodyLogLogin tr td:nth-child(1) {
+    display: none !important;
+  }
+
+  /* Tanggal (kolom 2) & Jam (kolom 3) di baris atas */
+  #tbodyLogLogin tr td:nth-child(2) {
+    color: #64748b !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+  }
+  #tbodyLogLogin tr td:nth-child(3) {
+    color: #64748b !important;
+    font-size: 11.5px !important;
+    text-align: right !important;
+  }
+
+  /* Nama (kolom 5) & NRP (kolom 4) di baris tengah */
+  #tbodyLogLogin tr td:nth-child(5) {
+    grid-column: 1 / 2 !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    font-size: 13.5px !important;
+  }
+  #tbodyLogLogin tr td:nth-child(4) {
+    grid-column: 1 / 2 !important;
+    color: #475569 !important;
+    font-size: 11.5px !important;
+  }
+  #tbodyLogLogin tr td:nth-child(4)::before {
+    content: "NRP: ";
+    color: #94a3b8;
+  }
+
+  /* Badge Status (kolom 6) di kanan tengah */
+  #tbodyLogLogin tr td:nth-child(6) {
+    grid-column: 2 / 3 !important;
+    grid-row: 2 / 4 !important;
+    align-self: center !important;
+    text-align: right !important;
+  }
+
+  /* Keterangan (kolom 7) di bagian bawah jika ada */
+  #tbodyLogLogin tr td:nth-child(7) {
+    grid-column: 1 / -1 !important;
+    color: #64748b !important;
+    font-size: 11.5px !important;
+    border-top: 1px dashed #e2e8f0 !important;
+    padding-top: 4px !important;
+    margin-top: 2px !important;
+  }
+}
 
   </style>
 </head>
