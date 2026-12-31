@@ -1638,6 +1638,51 @@
     margin: 2px !important;
   }
 }
+.signal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.signal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Hijau: Online Stabil */
+.status-green .signal-dot {
+  background-color: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  animation: pulse-green 2s infinite;
+}
+
+/* Kuning: Jaringan Lambat / Lemah */
+.status-yellow .signal-dot {
+  background-color: #eab308;
+  box-shadow: 0 0 8px #eab308;
+}
+
+/* Merah: Offline */
+.status-red .signal-dot {
+  background-color: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+}
+
+@keyframes pulse-green {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
 
   </style>
 </head>
@@ -12152,6 +12197,49 @@ async function prosesImportUpdateHM() {
     alert("Gagal membaca file Excel: " + err.message);
   }
 }
+async function updateSignalStatus() {
+  const badge = document.getElementById('signalBadge');
+  const text = document.getElementById('signalText');
+
+  if (!navigator.onLine) {
+    setSignalUI('red', 'Offline');
+    return;
+  }
+
+  const startTime = Date.now();
+  try {
+    // Ping ringan untuk mengukur kecepatan respons jaringan
+    await fetch('https://google.com', { 
+      mode: 'no-cors', 
+      cache: 'no-store' 
+    });
+    const latency = Date.now() - startTime;
+
+    if (latency > 1500) {
+      // Jika respons lebih dari 1.5 detik, tandai kuning (sinyal lemah)
+      setSignalUI('yellow', `Sinyal Lemah (${latency}ms)`);
+    } else {
+      setSignalUI('green', 'Online • Stabil');
+    }
+  } catch (error) {
+    setSignalUI('red', 'Offline');
+  }
+}
+
+function setSignalUI(color, label) {
+  const badge = document.getElementById('signalBadge');
+  const text = document.getElementById('signalText');
+  
+  badge.className = `signal-badge status-${color}`;
+  text.textContent = label;
+}
+
+// Jalankan otomatis saat status berubah & cek berkala setiap 10 detik
+window.addEventListener('online', updateSignalStatus);
+window.addEventListener('offline', updateSignalStatus);
+setInterval(updateSignalStatus, 10000);
+updateSignalStatus();
+
 </script>
 </body>
 </html>
