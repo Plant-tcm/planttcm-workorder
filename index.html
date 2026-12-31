@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#001f5b">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="mobile-web-app-capable" content="yes">
+    <script src="https://sheetjs.com"></script>
 <style>
   /* =========================================================
      DESAIN MENU UTAMA SIMPEL & RESPONSIF (WEB & HP)
@@ -2617,6 +2618,22 @@ setTimeout(function(){
     <button type="button" id="tabSvcPap" onclick="gantiTabService('pap')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">🧪 PAP</button>
     <button type="button" onclick="muatDataServiceTCM()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh Data</button>
   </div>
+    <!-- BOX IMPORT EXCEL UPDATE HM -->
+  <div class="role-jadwal-only" style="background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-weight:bold; color:#166534; font-size:13px;">📥 Update HM Unit via Import Excel (Auto Update Sheet "update HM")</div>
+        <div style="font-size:11.5px; color:#15803d;">Validasi otomatis: HM tidak boleh lebih kecil dari HM sebelumnya &amp; tidak melompat melebihi jam kerja normal (+24 jam/shift).</div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <button type="button" onclick="downloadTemplateUpdateHM()" style="width:auto !important; margin:0; background:#0284c7; color:#fff; border:none; padding:7px 13px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">📄 Download Template</button>
+        <input type="file" id="inputExcelUpdateHM" accept=".xlsx, .xls, .csv" style="width:auto !important; margin:0; font-size:12px; background:#fff; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px;">
+        <button type="button" onclick="prosesImportUpdateHM()" style="width:auto !important; margin:0; background:#16a34a; color:#fff; border:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">🚀 Upload &amp; Update HM</button>
+      </div>
+    </div>
+    <div id="logHasilImportHM" style="margin-top:8px; font-size:12px;"></div>
+  </div>
+
   <!-- PANEL 1: SCHEDULING DARI DATA STATUS PS = OPEN -->
   <div id="panelSvcPlan">
     <!-- Bar Action Set Tanggal untuk Unit Open Terpilih -->
@@ -11853,6 +11870,133 @@ function simpanEditHistoryWO() {
     };
   }
 })();
+// =========================================================================
+// IMPORT EXCEL UPDATE HM (AUTO UPDATE SHEET 'update HM' SERVICE TCM)
+// =========================================================================
+function downloadTemplateUpdateHM() {
+  if (typeof XLSX === "undefined") {
+    return alert("Library Excel (XLSX) belum termuat. Pastikan internet aktif lalu refresh halaman.");
+  }
+
+  var tglHariIni = new Date().toISOString().slice(0, 10);
+  var dataTemplate = [];
+
+  // Otomatis isi daftar unit & HM terakhir dari cache Service TCM agar tinggal isi HM baru
+  var sumberUnit = (cacheDataServiceTCM && Array.isArray(cacheDataServiceTCM.openList)) ? cacheDataServiceTCM.openList : [];
+  if (sumberUnit.length > 0) {
+    sumberUnit.slice(0, 30).forEach(function(item) {
+      dataTemplate.push({
+        TANGGAL: tglHariIni,
+        SHIFT: 1,
+        UNIT: item.unit || "",
+        HM_SEBELUMNYA: item.hmUpdate || "",
+        HM: ""
+      });
+    });
+  } else {
+    dataTemplate = [
+      { TANGGAL: tglHariIni, SHIFT: 1, UNIT: "DT012", HM_SEBELUMNYA: 17142, HM: "" },
+      { TANGGAL: tglHariIni, SHIFT: 2, UNIT: "DT012", HM_SEBELUMNYA: 17142, HM: "" }
+    ];
+  }
+
+  var ws = XLSX.utils.json_to_sheet(dataTemplate);
+  ws["!cols"] = [{ wch: 14 }, { wch: 8 }, { wch: 14 }, { wch: 16 }, { wch: 14 }];
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Update_HM");
+  XLSX.writeFile(wb, "Template_Update_HM_" + tglHariIni + ".xlsx");
+}
+
+function prosesImportUpdateHM() {
+  var fileInput = document.getElementById("inputExcelUpdateHM");
+  var logBox = document.getElementById("logHasilImportHM");
+  if (!fileInput || !fileInput.files.length) {
+    return alert("Pilih file Excel (.xlsx) terlebih dahulu!");
+  }
+
+  var file = fileInput.files[0];
+  var reader = new FileReader();
+
+  reader.onload = function(e) {
+    try {
+      var data = new Uint8Array(e.target.result);
+      var workbook = XLSX.read(data, { type: "array", cellDates: true });
+      var sheetPertama = workbook.Sheets[workbook.SheetNames[0]];
+      var rows = XLSX.utils.sheet_to_json(sheetPertama, { defval: "" });
+
+      if (!rows.length) return alert("File Excel kosong!");
+
+      var payload = [];
+      rows.forEach(function(r, index) {
+        var rawTgl = r.TANGGAL || r.Tanggal || r.tanggal || r.DATE || "";
+        var tglStr = "";
+        if (rawTgl instanceof Date && !isNaN(rawTgl)) {
+          var offsetMs = rawTgl.getTimezoneOffset() * 60000;
+          tglStr = new Date(rawTgl.getTime() - offsetMs).toISOString().slice(0, 10);
+        } else {
+          tglStr = normalisasiTanggalYMD(String(rawTgl).trim());
+        }
+
+        var shiftVal = parseInt(String(r.SHIFT || r.Shift || r.shift || "").replace(/[^0-9]/g, ""), 10);
+        var unitVal = String(r.UNIT || r.Unit || r.unit || r.UNITNUMBER || "").trim().toUpperCase();
+        var hmRaw = String(r.HM || r.hm || r["HM AKHIR"] || "").replace(/,/g, ".");
+        var hmVal = parseFloat(hmRaw);
+
+        if (tglStr && (shiftVal === 1 || shiftVal === 2) && unitVal && !isNaN(hmVal) && hmVal > 0) {
+          payload.push({
+            barisExcel: index + 2,
+            tanggal: tglStr,
+            shift: shiftVal,
+            unit: unitVal,
+            hm: hmVal
+          });
+        }
+      });
+
+      if (!payload.length) {
+        return alert("Tidak ada baris valid! Pastikan kolom TANGGAL, SHIFT (1/2), UNIT, dan HM terisi angka.");
+      }
+
+      logBox.innerHTML = '<span style="color:#0284c7; font-weight:bold;">⏳ Memvalidasi & mengirim ' + payload.length + ' data HM ke Google Sheets...</span>';
+
+      fetch(SERVICE_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "importUpdateHM",
+          maxSelisihShift: 24,
+          items: payload
+        })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(res) {
+        if (res.status === "ok") {
+          var htmlLog = '<div style="padding:8px 10px; border-radius:6px; background:#dcfce7; border:1px solid #22c55e; color:#14532d;">' +
+                        '<b>✅ Selesai!</b> Berhasil update: <b>' + res.berhasil + '</b> data. Ditolak/Dilewati: <b>' + res.ditolak.length + '</b> data.</div>';
+          if (res.ditolak && res.ditolak.length > 0) {
+            htmlLog += '<ul style="margin:6px 0 0 0; padding-left:18px; color:#b91c1c;">';
+            res.ditolak.forEach(function(err) {
+              htmlLog += '<li>Baris ' + err.barisExcel + ' (<b>' + err.unit + '</b>): ' + err.alasan + '</li>';
+            });
+            htmlLog += '</ul>';
+          }
+          logBox.innerHTML = htmlLog;
+          fileInput.value = "";
+          if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
+        } else {
+          logBox.innerHTML = '<span style="color:#dc2626;">❌ Gagal: ' + (res.message || "Terjadi kesalahan") + '</span>';
+        }
+      })
+      .catch(function(err) {
+        logBox.innerHTML = '<span style="color:#dc2626;">❌ Gagal terhubung ke server Apps Script: ' + err.message + '</span>';
+      });
+    } catch (err) {
+      alert("Gagal membaca file Excel: " + err.message);
+    }
+  };
+
+  reader.readAsArrayBuffer(file);
+}
 
 </script>
 <!-- BOTTOM NAVIGATION BAR KHUSUS HP -->
