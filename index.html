@@ -2412,6 +2412,24 @@ setTimeout(function(){
     </table>
   </div>
 </div>
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:10px; border-top:1px solid #eee; font-size:13px; color:#555;">
+  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <span id="infoHalamanApproval">Menampilkan 0 - 0 dari 0 data</span>
+    <span style="color:#ccc;">|</span>
+    <span>View:</span>
+    <select id="pilihBatasBarisApproval" onchange="ubahBatasBarisApproval(this.value)" style="width:auto !important; min-width:95px; margin:0; padding:5px 8px; border:1px solid #ccc; border-radius:5px; font-size:12px; background:#fff; cursor:pointer;">
+      <option value="10" selected>10 baris</option>
+      <option value="50">50 baris</option>
+      <option value="100">100 baris</option>
+      <option value="1000">1000 baris</option>
+    </select>
+  </div>
+  <div style="display:flex; align-items:center; gap:6px;">
+    <button type="button" id="btnPrevApproval" onclick="gantiHalamanApproval(-1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">← Sebelumnya</button>
+    <span id="nomorHalamanApproval" style="padding:0 8px; font-weight:bold; color:#001f5b;">Hal. 1 / 1</span>
+    <button type="button" id="btnNextApproval" onclick="gantiHalamanApproval(1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">Berikutnya →</button>
+  </div>
+</div>
 <div id="pageLogLogin" class="box" style="display:none; max-width:960px; margin:20px auto; padding:24px;">
   <div style="text-align:center; margin-bottom:18px;">
     <h2 style="margin:0 0 4px 0; color:#001f5b; letter-spacing:0.5px;">HISTORY LOG LOGIN PENGGUNA</h2>
@@ -4865,11 +4883,23 @@ function formatMekanikBerbaris(w) {
 }
 
   var sectionAktifApproval = "ALL";
-
-  function pilihSectionApproval(sec) {
-    sectionAktifApproval = sec;
-    renderTabelApproval();
-  }
+var halamanApprovalAktif = 1;
+var BATAS_BARIS_APPROVAL = 10;
+function ubahBatasBarisApproval(nilai){
+  BATAS_BARIS_APPROVAL = parseInt(nilai,10) || 10;
+  halamanApprovalAktif = 1;
+  renderTabelApproval();
+}
+function gantiHalamanApproval(arah){
+  halamanApprovalAktif += arah;
+  if (halamanApprovalAktif < 1) halamanApprovalAktif = 1;
+  renderTabelApproval();
+}
+function pilihSectionApproval(sec) {
+  sectionAktifApproval = sec;
+  halamanApprovalAktif = 1;
+  renderTabelApproval();
+}
 function formatLinkDrive(rawUrl) {
   if (!rawUrl) return "";
   var url = String(rawUrl).trim();
@@ -4938,12 +4968,25 @@ function formatLinkDrive(rawUrl) {
     var pending = semuaPending.filter(function(w) {
       return (sectionAktifApproval === "ALL") || (w._section === sectionAktifApproval);
     });
+        var totalPending = pending.length;
+    var totalHalaman = Math.max(1, Math.ceil(totalPending / BATAS_BARIS_APPROVAL));
+    if (halamanApprovalAktif > totalHalaman) halamanApprovalAktif = totalHalaman;
+    var mulai = (halamanApprovalAktif - 1) * BATAS_BARIS_APPROVAL;
+    var pendingTampil = pending.slice(mulai, mulai + BATAS_BARIS_APPROVAL);
+    var info = document.getElementById("infoHalamanApproval");
+    if (info) info.innerText = "Menampilkan " + (totalPending ? (mulai+1) : 0) + " - " + (mulai + pendingTampil.length) + " dari " + totalPending + " data";
+    var nomor = document.getElementById("nomorHalamanApproval");
+    if (nomor) nomor.innerText = "Hal. " + halamanApprovalAktif + " / " + totalHalaman;
+    var btnPrev = document.getElementById("btnPrevApproval");
+    if (btnPrev) btnPrev.disabled = (halamanApprovalAktif <= 1);
+    var btnNext = document.getElementById("btnNextApproval");
+    if (btnNext) btnNext.disabled = (halamanApprovalAktif >= totalHalaman);
     tbody.innerHTML = "";
     if (!pending.length) {
       tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:16px;">Tidak ada Work Order PENDING pada section ini.</td></tr>';
       return;
     }
-    pending.forEach(function(w) {
+        pendingTampil.forEach(function(w) {
     var fotoHtml = "-";
     var fotosMurni = ambilFotoMurniWO(w);
     if (fotosMurni.length > 0) {
