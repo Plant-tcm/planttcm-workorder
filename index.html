@@ -4703,6 +4703,51 @@ var isRoleAll = (roleUser !== "USER" && roleUser !== "");
     '</tr>';
   });
 }
+function prosesApproval(idWO, statusBaru) {
+  var st = String(statusBaru || "").trim().toUpperCase();
+  var pesan = (st === "REJECTED")
+    ? "Yakin ingin REJECT Work Order ini?"
+    : "Yakin ingin memproses Work Order ini?";
+
+  if (!confirm(pesan)) return;
+
+  var list = ambilSemuaWO();
+  var idx = list.findIndex(function(w) {
+    return String(w.id) === String(idWO);
+  });
+
+  if (idx === -1) {
+    alert("Data Work Order tidak ditemukan!");
+    return;
+  }
+
+  // Simpan status REJECTED & cegah muncul kembali saat auto-sync
+  list[idx].statusApproval = st;
+  list[idx].status = st;
+  list[idx].sudahSyncGS = false;
+
+  if (list[idx].nomorWO) {
+    try {
+      var baruApp = JSON.parse(localStorage.getItem("pjpn_wo_baru_approved") || "{}");
+      baruApp[list[idx].nomorWO] = Date.now();
+      localStorage.setItem("pjpn_wo_baru_approved", JSON.stringify(baruApp));
+    } catch (e) {}
+  }
+
+  simpanSemuaWO(list);
+
+  // Refresh tampilan tabel & notifikasi
+  renderTabelApproval();
+  if (typeof renderTabelHistory === "function") renderTabelHistory();
+  if (typeof muatNotifApproval === "function") muatNotifApproval();
+  if (typeof updateBadgeBelumSync === "function") updateBadgeBelumSync();
+
+  // Kirim pembaruan status ke Google Sheets jika online
+  if (navigator.onLine && typeof kirimSemuaKeGoogleSheet === "function") {
+    kirimSemuaKeGoogleSheet(true);
+  }
+}
+
 var daftarFotoWOAktif = [];
 var indexFotoWOAktif = 0;
 var nomorWOFotoAktif = "WO";
@@ -5967,7 +6012,7 @@ function exportCSVTerfilter() {
     var mp = ambilArrayMekanik(w);
     var tglFormatted = formatTanggalDdMmmYy(w.tanggal);
     var jamBD = rapikanJamCetak(w.jamBD);
-    var jamAction = ambilJamActionWO(w); // <-- Otomatis mendeteksi properti Jam Action
+    var jamAction = rapikanJamCetak(w.jamStart); // <-- Nama asli properti di data WO Anda adalah w.jamStart
     var jamRFU = rapikanJamCetak(w.jamRFU);
     var hmFormatted = formatHMKoma(w.hmUnit);
 
