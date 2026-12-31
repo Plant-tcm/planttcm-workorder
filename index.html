@@ -1666,6 +1666,10 @@
     background: #ffffff !important;
   }
 }
+  @media (max-width:768px){
+  #navServiceTCM,#navDashboardKPI{display:none!important}
+  #navAtas button[onclick="kembaliKeMenu()"]{display:none!important}
+}
   </style>
 </head>
 <body>
@@ -12418,6 +12422,42 @@ window.addEventListener('offline', updateSignalStatus);
 setInterval(updateSignalStatus, 10000);
 updateSignalStatus();
 
+</script>
+  <script>
+// NOTIF + BADGE APPROVAL WO
+function cekNotifApproval(){
+  var list=[];
+  try{ list=JSON.parse(localStorage.getItem("DB_WORK_ORDER_PJPN_OFFLINE_V1")||"[]"); }catch(e){}
+  var jumlah=list.filter(function(w){return w.statusApproval==="PENDING";}).length;
+  if(navigator.setAppBadge){
+    if(jumlah>0) navigator.setAppBadge(jumlah).catch(function(){});
+    else if(navigator.clearAppBadge) navigator.clearAppBadge().catch(function(){});
+  }
+  var sebelum=parseInt(localStorage.getItem("jumlahApprovalTerakhir")||"0",10);
+  if(jumlah>sebelum && sebelum>=0 && localStorage.getItem("jumlahApprovalTerakhir")!==null){
+    if("Notification" in window && Notification.permission==="granted"){
+      navigator.serviceWorker.ready.then(function(reg){
+        reg.showNotification("Approval WO Masuk",{
+          body:"Ada "+jumlah+" WO menunggu approval.",
+          icon:"icon-192.png", badge:"icon-192.png",
+          tag:"approval-wo", renotify:true
+        });
+      }).catch(function(){});
+    }
+  }
+  localStorage.setItem("jumlahApprovalTerakhir",String(jumlah));
+  return jumlah;
+}
+document.addEventListener("click",function mintaIzinNotif(){
+  if("Notification" in window && Notification.permission==="default"){
+    Notification.requestPermission().then(function(){cekNotifApproval();});
+  }
+  document.removeEventListener("click",mintaIzinNotif);
+});
+window.addEventListener("load",cekNotifApproval);
+window.addEventListener("online",function(){setTimeout(cekNotifApproval,3000);});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)cekNotifApproval();});
+setInterval(cekNotifApproval,30000);
 </script>
 </body>
 </html>
