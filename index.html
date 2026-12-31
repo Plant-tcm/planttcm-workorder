@@ -1844,12 +1844,7 @@ setTimeout(function(){
     <table style="table-layout: fixed; width: 100%; min-width: 1750px;">
       <thead>
         <tr>
-          <th style="text-align:center; width:42px;">
-            <label style="display:inline-flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; font-size:10px; margin:0;">
-              <input type="checkbox" id="chkPilihSemuaHistory" onclick="togglePilihSemuaHistory(this)" style="width:15px; height:15px; cursor:pointer; margin:0;">
-              <span>Pilih</span>
-            </label>
-          </th>
+          <th style="width:130px; text-align:center;">Aksi</th>
           <th style="width:145px;">No. WO</th>
           <th style="width:85px;">Tanggal</th>
           <th style="width:95px;">Unit / Lokasi</th>
@@ -1863,13 +1858,18 @@ setTimeout(function(){
           <th style="width:170px; max-width:170px; white-space:normal; word-wrap:break-word;">Problem</th>
           <th style="width:190px; max-width:190px; white-space:normal; word-wrap:break-word;">Detail Action</th>
           <th style="width:85px; text-align:center;">Status</th>
-          <th style="width:110px; text-align:center;">Cetak / Hapus</th>
           <th style="width:105px;">Mekanik 1</th>
           <th style="width:105px;">Mekanik 2</th>
           <th style="width:105px;">Mekanik 3</th>
           <th style="width:105px;">Mekanik 4</th>
           <th style="width:105px;">Mekanik 5</th>
           <th style="width:220px;">Foto Dokumentasi</th>
+          <th style="text-align:center; width:48px;">
+            <label style="display:inline-flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; font-size:10px; margin:0;">
+              <input type="checkbox" id="chkPilihSemuaHistory" onclick="togglePilihSemuaHistory(this)" style="width:15px; height:15px; cursor:pointer; margin:0;">
+              <span>Pilih</span>
+            </label>
+          </th>
         </tr>
       </thead>
       <tbody id="tbodyHistory"></tbody>
@@ -4193,26 +4193,27 @@ var isRoleAll = (roleUser !== "USER" && roleUser !== "");
       : '';
 
     tbody.innerHTML += '<tr>' +
-      '<td><strong>' + w.nomorWO + '</strong><br>' + formatTanggalDdMmmYy(w.tanggal) + ' (' + w.shift + ')</td>' +
-      '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '<br>Status: ' + w.statusUnit + '</td>' +
+      '<td style="white-space:nowrap; text-align:center;">' + btnEditHtml + ' <button class="btn-mini" style="background:#0d6efd;" onclick="cetakWO(' + w.id + ')">Cetak/PDF</button>' + btnHapusHtml + '</td>' +
+      '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
+      '<td style="white-space:nowrap;">' + formatTanggalDdMmmYy(w.tanggal) + '</td>' +
+      '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '</td>' +
       '<td style="white-space:nowrap;"><strong>' + (w.hmUnit || '-') + '</strong></td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
+      '<td style="text-align:center; white-space:nowrap;">' + stUnitBadge + '</td>' +
       '<td><strong>' + (w.component || '-') + '</strong></td>' +
+      '<td>' + (w.subComponent || '-') + '</td>' +
       '<td>' + (w.problemUnit || '-') + '</td>' +
-      '<td style="width:300px; min-width:300px; max-width:300px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">' + (w.detailAction || '-') + '</td>' +
-      '<td style="white-space:nowrap;">' +
-        '<button class="btn-mini" style="background:#198754;" onclick="bukaModalApprove(' + w.id + ')">Approve</button> ' +
-        '<button class="btn-mini" style="background:#dc3545;" onclick="rejectWO(' + w.id + ')">Reject</button>' +
-        btnEditHtml +
-      '</td>' +
+      '<td style="width:190px; min-width:190px; max-width:190px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">' + (w.detailAction || '-') + '</td>' +
+      '<td style="text-align:center;"><span class="badge-status ' + cls + '">' + w.statusApproval + '</span></td>' +
       '<td style="white-space:nowrap;">' + mp[0] + '</td>' +
       '<td style="white-space:nowrap;">' + mp[1] + '</td>' +
       '<td style="white-space:nowrap;">' + mp[2] + '</td>' +
       '<td style="white-space:nowrap;">' + mp[3] + '</td>' +
       '<td style="white-space:nowrap;">' + mp[4] + '</td>' +
-      '<td style="min-width:220px;">' + fotoHtml + '</td>' +
+      '<td style="min-width:220px;">' + (fotoHtml || '-') + '</td>' +
+      '<td style="text-align:center;"><input type="checkbox" class="chk-wo-history" value="' + w.nomorWO + '" onclick="cekStatusPilihSemuaHistory()" style="width:15px; height:15px; cursor:pointer;"></td>' +
     '</tr>';
   });
 }
