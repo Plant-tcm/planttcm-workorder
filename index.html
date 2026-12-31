@@ -12464,22 +12464,24 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)cekN
 setInterval(cekNotifApproval,30000);
 </script>
 <script>
-// MENU LACI (HP)
+// NAV BAWAH + MENU LACI (HP)
 (function(){
-function pasang(){
-var nav=document.getElementById("mobileBottomNav");
-if(!nav)return false;
-if(document.getElementById("btnMenuLaci"))return true;
-nav.querySelectorAll(".m-nav-item").forEach(function(el){
-if(el.textContent.indexOf("KPI")>-1){window._kpi=el;el.style.display="none";}
-});
+var nav=document.createElement("div");
+nav.id="mobileBottomNav";
+nav.innerHTML=
+'<button class="m-nav-item" onclick="kembaliKeMenu()"><span class="ico">🏠</span>Home</button>'+
+'<button class="m-nav-item" onclick="bukaHalamanServiceTCM()"><span class="ico">🔧</span>Service</button>'+
+'<button class="m-nav-item" onclick="bukaHalamanServiceTCM();gantiTabService(\'pap\')"><span class="ico">🧪</span>PAP</button>'+
+'<button class="m-nav-item" id="btnMenuLaci"><span class="ico">☰</span>Menu</button>';
+document.body.appendChild(nav);
 var isi=[
 ["1. Report WO","#0d6efd","bukaFormReport()"],
 ["2. Approval WO","#198754","cekAksesApproval()"],
 ["3. Historical WO","#5a6268","bukaHalaman('history')"],
 ["4. Cek Backlog SCM","#0f766e","bukaHalamanCekBL()"],
 ["5. Monitoring PRF A2B (GL Up)","#0369a1","bukaHalamanPrfA2B()","laciPrf"],
-["KPI","#7c3aed","if(window._kpi)window._kpi.click()"],
+["6. Service","#7c3aed","bukaHalamanServiceTCM()"],
+["7. Dashboard KPI","#d97706","bukaHalamanDashboardKPI()"],
 ["Logout","#dc3545","prosesLogout()"]
 ];
 var panel=document.createElement("div");
@@ -12489,19 +12491,18 @@ panel.innerHTML=isi.map(function(b){
 return '<button '+(b[3]?'id="'+b[3]+'" ':'')+'onclick="tutupMenuLaci();'+b[2]+'" style="width:100%;margin:4px 0;padding:14px;border:none;border-radius:10px;background:'+b[1]+';color:#fff;font-weight:700">'+b[0]+'</button>';
 }).join("");
 document.body.appendChild(panel);
-var btn=document.createElement("button");
-btn.id="btnMenuLaci";btn.className="m-nav-item";btn.type="button";
-btn.innerHTML='<span class="ico">☰</span>Menu';
-btn.onclick=function(){
+window.tutupMenuLaci=function(){panel.style.display="none";};
+document.getElementById("btnMenuLaci").onclick=function(){
 var prf=document.getElementById("navPrfA2B");
 document.getElementById("laciPrf").style.display=(prf&&prf.style.display==="none")?"none":"block";
 panel.style.display=(panel.style.display==="block")?"none":"block";
 };
-nav.appendChild(btn);
-window.tutupMenuLaci=function(){panel.style.display="none";};
-return true;
-}
-if(!pasang()){var c=0,t=setInterval(function(){c++;if(pasang()||c>40)clearInterval(t);},500);}
+setInterval(function(){
+var atas=document.getElementById("navAtas");
+var tampil=atas&&atas.style.display&&atas.style.display!=="none";
+nav.style.display=tampil?"":"none";
+if(!tampil)panel.style.display="none";
+},500);
 })();
 </script>
 </body>
