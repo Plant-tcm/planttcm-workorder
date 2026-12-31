@@ -11855,18 +11855,32 @@ function bukaModalEditHistoryWO(id) {
   var w = ambilSemuaWO().find(function(item) { return String(item.id) === String(id); });
   if (!w) return alert("Data Work Order tidak ditemukan!");
 
-  document.getElementById("editHistIdWO").value = w.id;
-  document.getElementById("infoEditWOHistory").innerText = w.nomorWO + " | Unit: " + w.nomorUnit + " (" + formatTanggalDdMmmYy(w.tanggal) + ")";
+  var modal = document.getElementById("modalEditHistoryWO");
+  if (!modal) {
+    alert("Modal Edit Historical WO belum ditemukan di HTML!");
+    return;
+  }
 
-  document.getElementById("editHistHM").value = w.hmUnit || "";
-  document.getElementById("editHistStatusUnit").value = (String(w.statusUnit || "RFU").toUpperCase() === "BD") ? "BD" : "RFU";
+  var setVal = function(elId, val) {
+    var el = document.getElementById(elId);
+    if (el) el.value = val;
+  };
+
+  setVal("editHistIdWO", w.id);
+  var infoEl = document.getElementById("infoEditWOHistory");
+  if (infoEl) {
+    infoEl.innerText = w.nomorWO + " | Unit: " + w.nomorUnit + " (" + formatTanggalDdMmmYy(w.tanggal) + ")";
+  }
+
+  setVal("editHistHM", w.hmUnit || "");
+  setVal("editHistStatusUnit", (String(w.statusUnit || "RFU").toUpperCase() === "BD") ? "BD" : "RFU");
 
   var jBD = rapikanJamCetak(w.jamBD);
   var jStart = rapikanJamCetak(w.jamStart);
   var jRFU = rapikanJamCetak(w.jamRFU);
-  document.getElementById("editHistJamBD").value = (jBD === "-") ? "" : jBD;
-  document.getElementById("editHistJamStart").value = (jStart === "-") ? "" : jStart;
-  document.getElementById("editHistJamRFU").value = (jRFU === "-") ? "" : jRFU;
+  setVal("editHistJamBD", (jBD === "-") ? "" : jBD);
+  setVal("editHistJamStart", (jStart === "-") ? "" : jStart);
+  setVal("editHistJamRFU", (jRFU === "-") ? "" : jRFU);
 
   var selComp = document.getElementById("editHistComponent");
   if (selComp) {
@@ -11880,28 +11894,29 @@ function bukaModalEditHistoryWO(id) {
     selComp.value = compVal;
   }
 
-  document.getElementById("editHistSubComponent").value = w.subComponent || "";
-  document.getElementById("editHistProblem").value = w.problemUnit || "";
-  document.getElementById("editHistDetailAction").value = w.detailAction || "";
+  setVal("editHistSubComponent", w.subComponent || "");
+  setVal("editHistProblem", w.problemUnit || "");
+  setVal("editHistDetailAction", w.detailAction || "");
 
-  document.getElementById("modalEditHistoryWO").style.display = "flex";
-}
-
-function tutupModalEditHistoryWO() {
-  document.getElementById("modalEditHistoryWO").style.display = "none";
+  modal.style.display = "flex";
 }
 
 function simpanEditHistoryWO() {
-  var idTarget = document.getElementById("editHistIdWO").value;
-  var hmBaru = document.getElementById("editHistHM").value.trim();
-  var stUnitBaru = document.getElementById("editHistStatusUnit").value.trim();
-  var jamBDBaru = document.getElementById("editHistJamBD").value.trim();
-  var jamStartBaru = document.getElementById("editHistJamStart").value.trim();
-  var jamRFUBaru = document.getElementById("editHistJamRFU").value.trim();
-  var compBaru = document.getElementById("editHistComponent").value.trim();
-  var subCompBaru = document.getElementById("editHistSubComponent").value.trim();
-  var probBaru = document.getElementById("editHistProblem").value.trim();
-  var detailBaru = document.getElementById("editHistDetailAction").value.trim();
+  var getVal = function(elId) {
+    var el = document.getElementById(elId);
+    return el ? el.value.trim() : "";
+  };
+
+  var idTarget = getVal("editHistIdWO");
+  var hmBaru = getVal("editHistHM");
+  var stUnitBaru = getVal("editHistStatusUnit") || "RFU";
+  var jamBDBaru = getVal("editHistJamBD");
+  var jamStartBaru = getVal("editHistJamStart");
+  var jamRFUBaru = getVal("editHistJamRFU");
+  var compBaru = getVal("editHistComponent");
+  var subCompBaru = getVal("editHistSubComponent");
+  var probBaru = getVal("editHistProblem");
+  var detailBaru = getVal("editHistDetailAction");
 
   if (!hmBaru || !jamBDBaru || !jamStartBaru || !jamRFUBaru || !probBaru || !detailBaru) {
     alert("HM, Jam BD, Jam Action, Jam RFU, Problem, dan Detail Action wajib diisi!");
