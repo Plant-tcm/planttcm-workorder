@@ -5938,13 +5938,39 @@ function exportCSVTerfilter() {
 
   var csv = "\uFEFFsep=;\n" + header.join(";") + "\n";
 
+  // Fungsi pembantu untuk mencari nilai Jam Action apa pun nama propertinya di objek w
+  function ambilJamActionWO(w) {
+    var kandidat = [
+      w.jamAction, w.jam_action, w.jamAct, w.jam_act,
+      w.jamMulaiAction, w.jamStartAction, w.startAction,
+      w.waktuAction, w.jamActionUnit, w.actionTime, w.jamMulai
+    ];
+    for (var i = 0; i < kandidat.length; i++) {
+      var val = rapikanJamCetak(kandidat[i]);
+      if (val && val !== "-" && val.indexOf(":") !== -1) return val;
+    }
+    // Pencarian otomatis jika nama properti di luar daftar di atas (misal: jamAction1, dll.)
+    var keys = Object.keys(w || {});
+    for (var j = 0; j < keys.length; j++) {
+      var k = keys[j];
+      var kLow = k.toLowerCase();
+      if ((kLow.indexOf("action") !== -1 || kLow.indexOf("act") !== -1) &&
+          kLow !== "actiontype" && kLow !== "detailaction" && kLow !== "actiontaken") {
+        var valAuto = rapikanJamCetak(w[k]);
+        if (valAuto && valAuto !== "-" && valAuto.indexOf(":") !== -1) return valAuto;
+      }
+    }
+    return "-";
+  }
+
   listUrutSubmit.forEach(function(w) {
     var mp = ambilArrayMekanik(w);
     var tglFormatted = formatTanggalDdMmmYy(w.tanggal);
     var jamBD = rapikanJamCetak(w.jamBD);
-    var jamAction = rapikanJamCetak(w.jamAction || w.startAction); // Antisipasi variasi nama properti
+    var jamAction = ambilJamActionWO(w); // <-- Otomatis mendeteksi properti Jam Action
     var jamRFU = rapikanJamCetak(w.jamRFU);
     var hmFormatted = formatHMKoma(w.hmUnit);
+
 
     var unitKey = String(w.nomorUnit || "").trim().toUpperCase();
     var infoPop = mapPopDetail[unitKey] || {};
@@ -5975,7 +6001,7 @@ function exportCSVTerfilter() {
       }
     }
 
-    // 2. Kolom AI (B4): Selisih durasi Jam Action dengan Jam BD (jika tidak sama)
+    // Kolom AI (B4): Selisih durasi Jam Action dengan Jam BD (jika tidak sama)
     if (
       jamBD && jamAction &&
       jamBD !== "-" && jamAction !== "-" &&
