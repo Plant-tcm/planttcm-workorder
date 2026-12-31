@@ -1581,6 +1581,34 @@
     margin-bottom: 8px !important;
   }
 }
+/* Perbaikan tampilan tombol Pagination & Refresh khusus layar Web / Desktop */
+@media (min-width: 768px) {
+  /* Mencegah tombol melar 100% dan bertumpuk vertikal */
+  button,
+  .btn,
+  [class*="pagination"] button,
+  [id*="pagination"] button {
+    width: auto !important;
+    min-width: 36px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px !important;
+    margin: 2px !important;
+  }
+
+  /* Merapikan baris bawah tabel (teks "Menampilkan 1-10" di kiri, tombol halaman di kanan) */
+  [class*="pagination"],
+  [id*="pagination"],
+  [id*="paging"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+}
 
   </style>
 </head>
