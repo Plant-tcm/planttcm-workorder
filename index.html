@@ -1195,6 +1195,202 @@
   min-width: 115px !important;
   white-space: nowrap !important;
 }
+/* =========================================================
+   UPGRADE DESAIN KARTU HP (APPROVAL & HISTORICAL WO)
+   ========================================================= */
+@media (max-width: 768px) {
+  /* 1. Pastikan seluruh elemen di dalam kartu pas 100% tanpa keluar garis */
+  #pageApproval tbody tr *,
+  #pageHistory tbody tr * {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+  }
+
+  #pageApproval tbody tr,
+  #pageHistory tbody tr {
+    padding: 14px !important;
+    border-radius: 16px !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07) !important;
+    gap: 8px 10px !important;
+  }
+
+  /* 2. Header Kartu Approval: Nomor WO & Tanggal Sebaris */
+  #pageApproval tbody td:nth-child(1) {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px dashed #cbd5e1 !important;
+    font-size: 11.5px !important;
+    color: #64748b !important;
+  }
+  #pageApproval tbody td:nth-child(1) strong {
+    color: #001f5b !important;
+    font-size: 12.5px !important;
+  }
+  #pageApproval tbody td:nth-child(1) br { display: none !important; }
+
+  /* 3. Badge Unit & Lokasi di Approval */
+  #pageApproval tbody td:nth-child(2) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: #f1f5f9 !important;
+    padding: 8px 12px !important;
+    border-radius: 10px !important;
+  }
+  #pageApproval tbody td:nth-child(2) strong {
+    font-size: 16px !important;
+    color: #0f172a !important;
+  }
+  #pageApproval tbody td:nth-child(2) br { display: none !important; }
+
+  /* 4. Kotak Mini Waktu & HM (Grid 2x2) */
+  #pageApproval tbody td:nth-child(3),
+  #pageApproval tbody td:nth-child(4),
+  #pageApproval tbody td:nth-child(5),
+  #pageApproval tbody td:nth-child(6),
+  #pageHistory tbody td:nth-child(5),
+  #pageHistory tbody td:nth-child(6),
+  #pageHistory tbody td:nth-child(7),
+  #pageHistory tbody td:nth-child(8) {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
+  }
+
+  /* 5. Component & Problem dengan Label Jelas */
+  #pageApproval tbody td:nth-child(7),
+  #pageHistory tbody td:nth-child(10) {
+    font-weight: 700 !important;
+    color: #0369a1 !important;
+    font-size: 12.5px !important;
+  }
+  #pageApproval tbody td:nth-child(7)::before,
+  #pageHistory tbody td:nth-child(10)::before {
+    content: "🔧 Component: ";
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  #pageApproval tbody td:nth-child(8),
+  #pageHistory tbody td:nth-child(12) {
+    color: #334155 !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+  }
+  #pageApproval tbody td:nth-child(8)::before,
+  #pageHistory tbody td:nth-child(12)::before {
+    content: "⚠️ Problem: ";
+    color: #b91c1c;
+    font-weight: 700;
+  }
+
+  /* 6. Kotak Kuning Detail Action Simetris 100% */
+  #pageApproval tbody td:nth-child(9),
+  #pageHistory tbody td:nth-child(13) {
+    width: 100% !important;
+    background: #fffbeb !important;
+    border: 1px solid #fcd34d !important;
+    border-left: 4px solid #f59e0b !important;
+    border-radius: 10px !important;
+    padding: 9px 12px !important;
+    color: #78350f !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+  }
+  #pageApproval tbody td:nth-child(9)::before,
+  #pageHistory tbody td:nth-child(13)::before {
+    content: "🛠️ Action: ";
+    font-weight: 700;
+    color: #b45309;
+  }
+
+  /* 7. Tombol Aksi di Approval & Historical */
+  #pageApproval tbody td:nth-child(10) {
+    gap: 8px !important;
+    margin: 4px 0 !important;
+  }
+  #pageApproval tbody td:nth-child(10) button {
+    padding: 10px 6px !important;
+    border-radius: 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+  }
+
+  /* Penyesuaian Kolom Kartu Historical di HP (Setelah Aksi Pindah ke Kolom 1) */
+  #pageHistory tbody td:nth-child(1),
+  #pageHistory tbody td:nth-child(2),
+  #pageHistory tbody td:nth-child(4),
+  #pageHistory tbody td:nth-child(10),
+  #pageHistory tbody td:nth-child(11),
+  #pageHistory tbody td:nth-child(12),
+  #pageHistory tbody td:nth-child(13),
+  #pageHistory tbody td:nth-child(20) {
+    grid-column: 1 / -1 !important;
+  }
+  #pageHistory tbody td:nth-child(1) {
+    display: flex !important;
+    gap: 6px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px dashed #cbd5e1 !important;
+  }
+  #pageHistory tbody td:nth-child(1) button {
+    flex: 1 !important;
+    padding: 8px 6px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+  }
+  #pageHistory tbody td:nth-child(11)::before {
+    content: "🔩 Sub Component: ";
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  /* 8. Mekanik 1 - 5 dalam Pill Rapi */
+  #pageApproval tbody td:nth-child(11),
+  #pageApproval tbody td:nth-child(12),
+  #pageApproval tbody td:nth-child(13),
+  #pageApproval tbody td:nth-child(14),
+  #pageApproval tbody td:nth-child(15) {
+    background: #f1f5f9 !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    color: #334155 !important;
+    font-weight: 600 !important;
+  }
+  #pageApproval tbody td:nth-child(11)::before,
+  #pageApproval tbody td:nth-child(12)::before,
+  #pageApproval tbody td:nth-child(13)::before,
+  #pageApproval tbody td:nth-child(14)::before,
+  #pageApproval tbody td:nth-child(15)::before { content: "👷 "; }
+
+  /* 9. Galeri Foto 4 Kolom Simetris */
+  #pageApproval tbody td:nth-child(16) > div,
+  #pageHistory tbody td:nth-child(20) > div {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+    margin-top: 4px !important;
+  }
+  #pageApproval tbody td:nth-child(16) img,
+  #pageHistory tbody td:nth-child(20) img {
+    width: 100% !important;
+    height: 68px !important;
+    object-fit: cover !important;
+    border-radius: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+}
+
   </style>
 </head>
 <body>
