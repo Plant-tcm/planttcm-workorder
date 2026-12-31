@@ -2016,15 +2016,14 @@ setTimeout(function(){
           <span>Halo, <strong id="displayUserName">-</strong></span>
           <span class="dash-user-role" id="displayUserRole">-</span>
         </div>
+    <div class="dash-user-actions">
+      <div id="signalBadge" class="signal-badge status-checking">
+        <span class="signal-dot"></span>
+        <span id="signalText">Mengecek...</span>
       </div>
-  <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
-    <div id="signalBadge" class="signal-badge status-checking">
-      <span class="signal-dot"></span>
-      <span id="signalText">Mengecek...</span>
+      <button type="button" class="btn-logout-modern" onclick="prosesLogout()">Logout ➜</button>
     </div>
-    <button type="button" class="btn-logout-modern" onclick="prosesLogout()">Logout ➜</button>
   </div>
-
 
     <div class="dash-body">
       <!-- Bagian Sinkronisasi -->
