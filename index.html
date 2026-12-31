@@ -1119,7 +1119,82 @@
     font-size: 11.5px !important;
   }
 }
+/* =========================================================
+   PERAPIAN TABEL APPROVAL WORK ORDER (#pageApproval)
+   ========================================================= */
+#pageApproval .table-wrap {
+  border-radius: 12px !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+  overflow-x: auto !important;
+}
 
+#pageApproval table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  min-width: 1650px !important; /* Cegah kolom Mekanik 3-5 tergencet */
+}
+
+#pageApproval th {
+  background: #0b192c !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  padding: 10px 10px !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+}
+
+#pageApproval td {
+  padding: 10px 10px !important;
+  vertical-align: top !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+}
+
+#pageApproval tbody tr:nth-child(even) {
+  background-color: #f8fafc !important;
+}
+
+#pageApproval tbody tr:hover {
+  background-color: #eff6ff !important;
+}
+
+/* Cegah teks Detail Action (kolom ke-9) menabrak tombol Aksi Approval */
+#pageApproval td:nth-child(8),
+#pageApproval td:nth-child(9) {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  min-width: 200px !important;
+  max-width: 240px !important;
+}
+
+/* Rapikan kolom Aksi Approval (kolom ke-10) agar 3 tombol berjejer rapi */
+#pageApproval td:nth-child(10) {
+  white-space: nowrap !important;
+  min-width: 175px !important;
+  text-align: center !important;
+}
+
+#pageApproval td:nth-child(10) .btn-mini {
+  padding: 6px 10px !important;
+  border-radius: 6px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  margin: 0 2px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Beri lebar proporsional untuk kolom Mekanik 1 - 5 (kolom ke-11 s/d 15) */
+#pageApproval td:nth-child(11),
+#pageApproval td:nth-child(12),
+#pageApproval td:nth-child(13),
+#pageApproval td:nth-child(14),
+#pageApproval td:nth-child(15) {
+  min-width: 115px !important;
+  white-space: nowrap !important;
+}
   </style>
 </head>
 <body>
