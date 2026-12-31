@@ -3644,6 +3644,97 @@ setTimeout(function(){
 </div>
 
   <div id="areaPrint" style="display:none;"></div>
+<!-- =========================================================
+     MODAL EDIT HISTORICAL WORK ORDER
+     ========================================================= -->
+<div id="modalEditHistoryWO" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); z-index: 9999; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;">
+  <div style="background: #ffffff; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); padding: 20px; box-sizing: border-box;">
+    
+    <!-- Header Modal -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px;">
+      <div>
+        <h3 style="margin: 0; font-size: 16px; color: #0f172a;">Edit Historical Work Order</h3>
+        <small id="infoEditWOHistory" style="color: #64748b; font-weight: 600;">-</small>
+      </div>
+      <button type="button" onclick="tutupModalEditHistoryWO()" style="background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; cursor: pointer; color: #475569;">✕</button>
+    </div>
+
+    <input type="hidden" id="editHistIdWO">
+
+    <!-- Baris 1: HM & Status Unit -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">HM Unit *</label>
+        <input type="number" step="any" id="editHistHM" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">Status Unit *</label>
+        <select id="editHistStatusUnit" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+          <option value="RFU">RFU</option>
+          <option value="BD">BD</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Baris 2: Jam BD, Jam Action, Jam RFU -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">Jam BD *</label>
+        <input type="text" id="editHistJamBD" placeholder="08:00" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">Jam Action *</label>
+        <input type="text" id="editHistJamStart" placeholder="08:15" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">Jam RFU *</label>
+        <input type="text" id="editHistJamRFU" placeholder="10:30" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+      </div>
+    </div>
+
+    <!-- Baris 3: Component & Sub Component -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">Component</label>
+        <select id="editHistComponent" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+          <option value="Engine">Engine</option>
+          <option value="Transmission">Transmission</option>
+          <option value="Hydraulic">Hydraulic</option>
+          <option value="Electrical">Electrical</option>
+          <option value="Undercarriage">Undercarriage</option>
+          <option value="Brake System">Brake System</option>
+          <option value="Steering">Steering</option>
+          <option value="Attachment">Attachment</option>
+          <option value="Periodic Service">Periodic Service</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">Sub Component</label>
+        <input type="text" id="editHistSubComponent" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+      </div>
+    </div>
+
+    <!-- Baris 4: Problem -->
+    <div style="margin-bottom: 12px;">
+      <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">Problem Unit *</label>
+      <textarea id="editHistProblem" rows="2" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box; font-family: inherit;"></textarea>
+    </div>
+
+    <!-- Baris 5: Detail Action -->
+    <div style="margin-bottom: 16px;">
+      <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">Detail Action *</label>
+      <textarea id="editHistDetailAction" rows="3" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box; font-family: inherit;"></textarea>
+    </div>
+
+    <!-- Tombol Aksi -->
+    <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
+      <button type="button" onclick="tutupModalEditHistoryWO()" style="padding: 9px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 600; font-size: 13px; cursor: pointer;">Batal</button>
+      <button type="button" onclick="simpanEditHistoryWO()" style="padding: 9px 18px; border-radius: 8px; border: none; background: #ea580c; color: #ffffff; font-weight: 600; font-size: 13px; cursor: pointer;">Simpan Perubahan</button>
+    </div>
+
+  </div>
+</div>
 <script>
   const DB_KEY = "DB_WORK_ORDER_PJPN_OFFLINE_V1";
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyyOU70mzibCD1qx9aYhWpZ7qJETUEhzbJMyRsqAG0LaD6izDqQvkSB2MA-_dfwlysn4g/exec"; // <-- Ganti dengan URL /exec Anda
