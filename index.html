@@ -1678,6 +1678,24 @@
 #loginPage{position:relative;z-index:9998!important}
   #loginOverlay{z-index:10001!important}
 }
+  /* =========================================================
+   RAPIKAN POSISI IKON LONCENG & TOMBOL LOGOUT DI TOPBAR
+   ========================================================= */
+/* Pastikan wadah lonceng tidak bertumpuk dengan tombol Logout */
+#btnNotifBell, .notif-bell-btn, #notifWrapper, .notif-container {
+  position: relative !important;
+  right: auto !important;
+  top: auto !important;
+  margin-right: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+/* Beri jarak aman di sisi kanan tombol Logout */
+.top-nav-bar, .nav-header, header {
+  padding-right: 16px !important;
+  gap: 8px !important;
+}
+
   </style>
 </head>
 <body>
