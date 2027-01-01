@@ -12556,12 +12556,16 @@ if(!tampil)panel.style.display="none";
 (function(){
   var b=document.createElement("button");
   b.innerHTML="🔔";
-  b.style.cssText="position:fixed;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:none;background:#ffffff;font-size:20px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer";
+  b.style.cssText="position:fixed;top:20px;right:14px;width:38px;height:38px;border-radius:50%;border:none;background:#ffffff;font-size:17px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;display:none";
   b.onclick=function(){
     if(typeof mintaIzinNotif==="function") mintaIzinNotif();
     else if("Notification" in window) Notification.requestPermission();
   };
   document.body.appendChild(b);
+  setInterval(function(){
+    var d=document.getElementById("dashboardMenu");
+    b.style.display=(d && d.style.display!=="none" && d.offsetParent!==null)?"block":"none";
+  },500);
 })();
 </script>
 </body>
