@@ -10,9 +10,6 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Plant TCM">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Plant TCM">
-  <script src="https://unpkg.com"></script>
 <style>
   /* =========================================================
      DESAIN MENU UTAMA SIMPEL & RESPONSIF (WEB & HP)
@@ -12570,17 +12567,32 @@ nav.style.display=tampil?"":"none";
 if(!tampil)panel.style.display="none";
 },500);
 })();
-</script>
-<script>
+</script><script>
 (function(){
-  var b=document.createElement("button");
-  b.innerHTML="🔔";
-  b.style.cssText="position:fixed;top:20px;right:14px;width:38px;height:38px;border-radius:50%;border:none;background:#ffffff;font-size:17px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer";
-  b.onclick=function(){
-    if(typeof mintaIzinNotif==="function") mintaIzinNotif();
-    else if("Notification" in window) Notification.requestPermission();
+  var nav = document.getElementById("navAtas");
+  var btnLogout = nav ? nav.querySelector('button[onclick="prosesLogout()"]') : null;
+  if (!nav || !btnLogout) return;
+
+  var wrap = document.createElement("div");
+  wrap.style.cssText = "display:inline-flex; align-items:center; gap:6px; margin-left:auto;";
+
+  var b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = "🔔";
+  b.title = "Aktifkan Notifikasi Approval";
+  b.style.cssText = "width:34px !important; height:34px; padding:0 !important; border-radius:8px; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.15); color:#fff; font-size:15px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;";
+  b.onclick = function(){
+    if ("Notification" in window) {
+      Notification.requestPermission().then(function(p){
+        alert(p === "granted" ? "🔔 Notifikasi aktif!" : "Izin notifikasi belum diaktifkan di browser.");
+        if (typeof cekNotifApproval === "function") cekNotifApproval();
+      });
+    }
   };
-  document.body.appendChild(b);
+
+  wrap.appendChild(b);
+  wrap.appendChild(btnLogout);
+  nav.appendChild(wrap);
 })();
 </script>
 </body>
