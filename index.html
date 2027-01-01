@@ -12980,6 +12980,31 @@ function hapusInfoAdmin(idTarget) {
   updateBadgeLoncengInfo();
   if (navigator.onLine) muatDataSheetInfo(false);
 })();
+function bukaHalamanPapMandiri() {
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "98%";
+  }
+  var pagePap = document.getElementById("pagePapMandiri");
+  if (pagePap) pagePap.style.display = "block";
+
+  var bolehJadwal = (typeof cekAksesJadwalService === "function") ? cekAksesJadwalService() : false;
+  document.querySelectorAll("#pagePapMandiri .role-jadwal-only").forEach(function(el) {
+    el.style.display = bolehJadwal ? "" : "none";
+  });
+
+  try {
+    var saved = localStorage.getItem("CACHE_SERVICE_TCM");
+    if (saved) cacheDataServiceTCM = JSON.parse(saved);
+  } catch (e) {}
+
+  if (typeof renderTabelSvcPap === "function") renderTabelSvcPap();
+  if ((!cacheDataServiceTCM || !cacheDataServiceTCM.pap || !cacheDataServiceTCM.pap.length) && navigator.onLine) {
+    if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
+  }
+}
 </script>
 </body>
 </html>
