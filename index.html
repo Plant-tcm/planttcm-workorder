@@ -12551,6 +12551,18 @@ nav.style.display=tampil?"":"none";
 if(!tampil)panel.style.display="none";
 },500);
 })();
+<script>
+(function(){
+  var b=document.createElement("button");
+  b.innerHTML="🔔";
+  b.style.cssText="position:fixed;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:none;background:#ffffff;font-size:20px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer";
+  b.onclick=function(){
+    if(typeof mintaIzinNotif==="function") mintaIzinNotif();
+    else if("Notification" in window) Notification.requestPermission();
+  };
+  document.body.appendChild(b);
+})();
+</script>
 </script>
 </body>
 </html>
