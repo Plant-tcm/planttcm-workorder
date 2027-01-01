@@ -10251,40 +10251,37 @@ function bukaHalamanDashboardKPI() {
   }
   document.getElementById("pageDashboardKPI").style.display = "block";
 
-  var now = new Date();
-  document.getElementById("dashBulan").value = now.getMonth();
-  document.getElementById("dashTahun").value = now.getFullYear();
+  // Cari tanggal terbaru dari data WO yang ada agar Dashboard langsung menampilkan data (tidak kosong di awal bulan baru)
+  var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
+  var tglTerbaru = null;
+  semuaWO.forEach(function(w) {
+    if (String(w.statusApproval || "").toUpperCase() === "REJECTED") return;
+    var dt = (typeof parseTanggalFlexible === "function") ? parseTanggalFlexible(w.tanggal) : null;
+    if (dt && !isNaN(dt.getTime())) {
+      if (!tglTerbaru || dt > tglTerbaru) tglTerbaru = dt;
+    }
+  });
+
+  var patokan = tglTerbaru || new Date();
+  var elBln = document.getElementById("dashBulan");
+  var elThn = document.getElementById("dashTahun");
+
+  if (elThn) {
+    var thnStr = String(patokan.getFullYear());
+    if (!Array.from(elThn.options).some(function(o) { return o.value === thnStr; })) {
+      var optThn = document.createElement("option");
+      optThn.value = thnStr;
+      optThn.textContent = thnStr;
+      elThn.appendChild(optThn);
+    }
+    elThn.value = thnStr;
+  }
+  if (elBln) {
+    elBln.value = String(patokan.getMonth());
+  }
+
   pilihViewDashboard(viewAktifDashboard || "ALL");
   renderDashboardKPI();
-}
-
-
-function parseTanggalFlexible(str) {
-  var s = String(str || "").trim();
-  if (!s || s === "-") return null;
-
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-    var p = s.slice(0, 10).split("-");
-    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-  }
-
-  var mapBln = {
-    jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5,
-    jul: 6, agu: 7, ags: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11
-  };
-  var parts = s.split(/[-\/]/);
-  if (parts.length === 3) {
-    var d = parseInt(parts[0], 10);
-    var mStr = parts[1].toLowerCase().slice(0, 3);
-    var m = isNaN(parseInt(parts[1], 10)) ? mapBln[mStr] : (parseInt(parts[1], 10) - 1);
-    var y = parseInt(parts[2], 10);
-    if (y < 100) y += 2000;
-    if (!isNaN(d) && m !== undefined && !isNaN(y)) {
-      return new Date(y, m, d);
-    }
-  }
-  var dt = new Date(s);
-  return isNaN(dt.getTime()) ? null : dt;
 }
 function lolosFilterPeriodeKPI(dateObj, targetBulan, targetTahun, periode) {
   if (!dateObj || isNaN(dateObj.getTime())) return false;
