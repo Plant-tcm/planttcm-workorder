@@ -3190,66 +3190,6 @@ html, body { overscroll-behavior-y: none; }
       </table>
     </div>
   </div>
-  <!-- Wadah 6: PAP (Program Analisa Pelumas) -->
-  <div id="boxSvcPap" style="display:none;">
-    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; align-items:flex-end;">
-      <div>
-        <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Section:</label>
-        <select id="filterPapSection" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
-          <option value="ALL">-- Semua Section --</option>
-        </select>
-      </div>
-      <div>
-        <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Severity:</label>
-        <select id="filterPapSeverity" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
-          <option value="ALL">-- Semua Severity --</option>
-          <option value="Critical">Critical</option>
-          <option value="Severe">Severe</option>
-          <option value="Caution">Caution</option>
-          <option value="Normal">Normal</option>
-        </select>
-      </div>
-      <div>
-        <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Status:</label>
-        <select id="filterPapStatus" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
-          <option value="Open">Open</option>
-          <option value="Close">Close</option>
-          <option value="ALL">-- Semua Status --</option>
-        </select>
-      </div>
-      <div style="flex:1; min-width:220px;">
-        <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Cari Unit / Komponen / No. Lab:</label>
-        <input type="text" id="cariSvcPap" onkeyup="renderTabelSvcPap()" placeholder="🔍 Cari Unit (cth: EX020, HD012), Komponen, atau No. Lab..." style="width:100%; padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px;">
-      </div>
-    </div>
-
-    <div style="overflow:auto; max-height:calc(100vh - 235px); min-height:580px; border:1px solid #cbd5e1; border-radius:8px;">
-      <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff; text-align:left;">
-        <thead style="position:sticky; top:0; z-index:2; background:#0f172a; color:#fff;">
-                   <tr>
-            <th style="padding:10px 8px; text-align:center;">No</th>
-            <th style="padding:10px 8px;">No. Lab</th>
-            <th style="padding:10px 8px;">Tgl Sample</th>
-            <th style="padding:10px 8px;">Section</th>
-            <th style="padding:10px 8px;">Unit</th>
-            <th style="padding:10px 8px;">Model Unit</th>
-            <th style="padding:10px 8px;">Komponen</th>
-            <th style="padding:10px 8px; text-align:center;">Severity</th>
-            <th style="padding:10px 8px;">Problem</th>
-            <th style="padding:10px 8px;">Rekomendasi</th>
-            <th style="padding:10px 8px; text-align:center;">HM</th>
-            <th style="padding:10px 8px; text-align:center;">Status PAP</th>
-                               <th style="padding:10px 8px; text-align:center;">Eviden</th>
-          </tr>
-
-        </thead>
-        <tbody id="tbodySvcPap">
-          <tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat data PAP...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div> <!-- Penutup #pageServiceTCM -->
   <!-- =========================================================================
      HALAMAN 8: MONITORING & TINDAKAN PAP (MANDIRI)
      ========================================================================= -->
