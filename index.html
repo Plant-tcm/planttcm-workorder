@@ -1692,6 +1692,45 @@
   padding-right: 16px !important;
   gap: 8px !important;
 }
+/* =========================================================
+   MAKSIMALKAN TAMPILAN MENU DI LAYAR LAPTOP / DESKTOP
+   ========================================================= */
+@media (min-width: 1024px) {
+  /* Perlebar wadah utama dashboard agar memanfaatkan layar laptop */
+  #dashboardMenu > div,
+  .dash-wrapper,
+  .dash-container,
+  .dash-header-banner,
+  .dash-user-bar,
+  .dash-body {
+    max-width: 1280px !important;
+    width: 94% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Susun tombol Menu Operasional menjadi 3 kolom yang lega di laptop */
+  .dash-grid-menu {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 14px !important;
+  }
+
+  /* Khusus bagian Sinkronisasi Data (2 tombol) tetap 2 kolom seimbang */
+  .dash-sync-grid,
+  .dash-grid-sync {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 14px !important;
+  }
+
+  /* Perbesar sedikit tinggi & kenyamanan klik kartu menu di laptop */
+  .dash-card-btn,
+  .menu-btn-modern {
+    padding: 16px 18px !important;
+  }
+}
 
   </style>
 </head>
