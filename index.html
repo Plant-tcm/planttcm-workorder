@@ -12564,7 +12564,7 @@ if(!tampil)panel.style.display="none";
   document.body.appendChild(b);
   setInterval(function(){
     var d=document.getElementById("dashboardMenu");
-    b.style.display=(d && d.style.display!=="none" && d.offsetParent!==null)?"block":"none";
+        b.style.display=(d && getComputedStyle(d).display!=="none")?"block":"none";
   },500);
 })();
 </script>
