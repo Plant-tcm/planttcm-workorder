@@ -12551,43 +12551,6 @@ nav.style.display=tampil?"":"none";
 if(!tampil)panel.style.display="none";
 },500);
 })();
-  (function(){
-  var startY = 0, narik = false, jarak = 0, lagiSync = false;
-  var indikator = document.createElement("div");
-  indikator.innerText = "↓ Tarik untuk Sync";
-  indikator.style.cssText = "position:fixed;top:0;left:50%;transform:translate(-50%,-60px);background:#001f5b;color:#fff;padding:8px 16px;border-radius:0 0 12px 12px;font-size:13px;font-weight:600;z-index:99999;transition:transform .2s;pointer-events:none;";
-  document.body.appendChild(indikator);
-
-  document.addEventListener("touchstart", function(e){
-    narik = (window.scrollY <= 0) && !e.target.closest(".table-wrap, select, textarea");
-    startY = e.touches[0].clientY;
-    jarak = 0;
-  }, {passive:true});
-
-  document.addEventListener("touchmove", function(e){
-    if (!narik || lagiSync) return;
-    jarak = e.touches[0].clientY - startY;
-    if (jarak > 10) {
-      indikator.innerText = jarak > 80 ? "↑ Lepas untuk Sync" : "↓ Tarik untuk Sync";
-      indikator.style.transform = "translate(-50%," + Math.min(jarak - 50, 10) + "px)";
-    }
-  }, {passive:true});
-
-  document.addEventListener("touchend", function(){
-    indikator.style.transform = "translate(-50%,-60px)";
-    if (narik && jarak > 80 && !lagiSync) {
-      var tombol = Array.from(document.querySelectorAll("button")).find(function(b){
-        return /sync|sinkron/i.test(b.innerText) && b.offsetParent !== null;
-      });
-      if (tombol) {
-        lagiSync = true;
-        tombol.click();
-        setTimeout(function(){ lagiSync = false; }, 3000);
-      }
-    }
-    narik = false; jarak = 0;
-  });
-})();
 </script>
 </body>
 </html>
