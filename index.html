@@ -3809,15 +3809,34 @@ html, body { overscroll-behavior-y: none; }
 
   </div>
 </div>
-  <div id="modalInfoSheet" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:10005; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
-  <div style="background:#ffffff; width:100%; max-width:480px; max-height:85vh; display:flex; flex-direction:column; border-radius:16px; box-shadow:0 20px 30px rgba(0,0,0,0.25); overflow:hidden;">
+<!-- =========================================================
+     MODAL PENGUMUMAN DARI SHEET INFO (+ INPUT ADMIN)
+     ========================================================= -->
+<div id="modalInfoSheet" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:10005; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+  <div style="background:#ffffff; width:100%; max-width:520px; max-height:88vh; display:flex; flex-direction:column; border-radius:16px; box-shadow:0 20px 30px rgba(0,0,0,0.25); overflow:hidden;">
+    
+    <!-- Header -->
     <div style="background:linear-gradient(135deg,#0b192c 0%,#162b4d 100%); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
       <div style="font-weight:800; font-size:15px;">📢 INFO &amp; PENGUMUMAN PLANT TCM</div>
       <button type="button" onclick="document.getElementById('modalInfoSheet').style.display='none'" style="background:rgba(255,255,255,0.15); border:none; color:#fff; width:30px; height:30px; border-radius:8px; font-size:15px; cursor:pointer;">✕</button>
     </div>
+
+    <!-- Form Tambah Info (Otomatis Tampil Hanya untuk ADMINISTRATOR) -->
+    <div id="panelAdminTambahInfo" style="display:none; background:#fff7ed; border-bottom:1px solid #fed7aa; padding:12px 16px;">
+      <div style="font-weight:800; font-size:12px; color:#c2410c; margin-bottom:8px;">➕ BUAT PENGUMUMAN BARU (KHUSUS ADMIN)</div>
+      <input type="text" id="inpJudulInfoAdmin" placeholder="Judul Pengumuman (cth: Jadwal PS / Info Part)" style="width:100%; padding:8px 10px; border:1px solid #fdba74; border-radius:8px; font-size:12.5px; margin-bottom:6px; box-sizing:border-box; background:#fff;">
+      <textarea id="inpIsiInfoAdmin" rows="2" placeholder="Tulis isi pengumuman untuk seluruh mekanik &amp; GL..." style="width:100%; padding:8px 10px; border:1px solid #fdba74; border-radius:8px; font-size:12.5px; margin-bottom:8px; box-sizing:border-box; font-family:inherit; background:#fff;"></textarea>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" id="btnKirimInfoAdmin" onclick="kirimInfoBaruAdmin()" style="background:#ea580c; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer;">📤 Posting Pengumuman</button>
+      </div>
+    </div>
+
+    <!-- Daftar Pengumuman -->
     <div id="isiModalInfoSheet" style="padding:16px; overflow-y:auto; flex:1; font-size:13.5px; color:#1e293b; line-height:1.5;">
       Memuat pengumuman dari sheet INFO...
     </div>
+
+    <!-- Footer -->
     <div style="padding:12px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; gap:8px;">
       <button type="button" onclick="muatDataSheetInfo(true)" style="background:#0284c7; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer;">🔄 Refresh Info</button>
       <button type="button" onclick="document.getElementById('modalInfoSheet').style.display='none'" style="background:#0f172a; color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer;">Tutup</button>
@@ -12583,17 +12602,42 @@ nav.style.display=tampil?"":"none";
 if(!tampil)panel.style.display="none";
 },500);
 })();
-</script><script>
+</script>
+<script>
 // =========================================================
-// SISTEM LONCENG PENGUMUMAN DARI SHEET "INFO"
+// SISTEM LONCENG PENGUMUMAN + STATUS SUDAH DIBACA PER USER
 // =========================================================
 var cacheDataInfoSheet = JSON.parse(localStorage.getItem("CACHE_SHEET_INFO") || "[]");
+
+function ambilDaftarInfoDibaca() {
+  var userAktif = (localStorage.getItem("user_name") || "guest").trim().toLowerCase();
+  try {
+    return JSON.parse(localStorage.getItem("INFO_SUDAH_DIBACA_" + userAktif) || "[]");
+  } catch (e) { return []; }
+}
+
+function tandaiSemuaInfoSudahDibaca() {
+  var userAktif = (localStorage.getItem("user_name") || "guest").trim().toLowerCase();
+  var semuaId = (cacheDataInfoSheet || []).map(function(item, idx) {
+    return String(item.id || item.row || (item.judul || "") + "_" + idx);
+  });
+  localStorage.setItem("INFO_SUDAH_DIBACA_" + userAktif, JSON.stringify(semuaId));
+  updateBadgeLoncengInfo();
+}
 
 function bukaModalInfoSheet() {
   var modal = document.getElementById("modalInfoSheet");
   if (!modal) return;
+
+  var roleAktif = (localStorage.getItem("user_role") || "").trim().toUpperCase();
+  var panelAdmin = document.getElementById("panelAdminTambahInfo");
+  if (panelAdmin) {
+    panelAdmin.style.display = (roleAktif === "ADMINISTRATOR") ? "block" : "none";
+  }
+
   modal.style.display = "flex";
   renderIsiModalInfo();
+  tandaiSemuaInfoSudahDibaca(); // Otomatis hilangkan badge merah begitu dibaca
   if (navigator.onLine) muatDataSheetInfo(false);
 }
 
@@ -12601,30 +12645,57 @@ function renderIsiModalInfo() {
   var box = document.getElementById("isiModalInfoSheet");
   if (!box) return;
 
+  var isAdmin = ((localStorage.getItem("user_role") || "").trim().toUpperCase() === "ADMINISTRATOR");
+  var sudahDibaca = ambilDaftarInfoDibaca();
+
   if (!cacheDataInfoSheet || !cacheDataInfoSheet.length) {
-    box.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">Belum ada pengumuman di sheet <b>INFO</b>.</div>';
+    box.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">Belum ada pemberitahuan aktif di sheet <b>INFO</b>.</div>';
     return;
   }
 
   box.innerHTML = cacheDataInfoSheet.map(function(item, idx) {
-    var judul = item.judul || item[1] || ("Info #" + (idx + 1));
-    var tgl   = item.tanggal || item[0] || "";
-    var isi   = item.isi || item.pesan || item[2] || (typeof item === "string" ? item : "");
-    return '<div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #f97316; border-radius:10px; padding:12px; margin-bottom:10px;">' +
-      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
-        '<strong style="color:#0f172a; font-size:13.5px;">' + judul + '</strong>' +
-        (tgl ? '<span style="font-size:11px; color:#64748b; white-space:nowrap;">' + tgl + '</span>' : '') +
+    var idInfo  = String(item.id || item.row || (item.judul || "") + "_" + idx);
+    var isBaru  = (sudahDibaca.indexOf(idInfo) === -1);
+    var judul   = item.judul || item.title || item[1] || ("Info #" + (idx + 1));
+    var tgl     = item.tanggal || item.waktu || item[0] || "";
+    var isi     = item.isi || item.pesan || item.keterangan || item[2] || (typeof item === "string" ? item : "");
+    var pembuat = item.oleh || item.createdBy || item.user || "";
+
+    var badgeBaru = isBaru
+      ? '<span style="background:#16a34a; color:#fff; font-size:10px; font-weight:800; padding:2px 7px; border-radius:99px;">BARU</span>'
+      : '';
+
+    var btnHapusAdmin = isAdmin
+      ? '<button type="button" onclick="hapusInfoAdmin(\'' + idInfo.replace(/'/g, "\\'") + '\')" title="Nonaktifkan / Hapus Info" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">🗑️ Hapus</button>'
+      : '';
+
+    return '<div style="background:' + (isBaru ? '#fffbeb' : '#f8fafc') + '; border:1px solid ' + (isBaru ? '#fcd34d' : '#cbd5e1') + '; border-left:4px solid #f97316; border-radius:10px; padding:12px; margin-bottom:10px;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:4px;">' +
+        '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+          '<strong style="color:#0f172a; font-size:13.5px;">' + judul + '</strong>' +
+          badgeBaru +
+        '</div>' +
+        '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+          (tgl ? '<span style="font-size:11px; color:#64748b; white-space:nowrap;">' + tgl + '</span>' : '') +
+          btnHapusAdmin +
+        '</div>' +
       '</div>' +
       '<div style="color:#334155; font-size:13px; white-space:pre-line;">' + isi + '</div>' +
+      (pembuat ? '<div style="font-size:11px; color:#94a3b8; margin-top:6px;">Oleh: ' + pembuat + '</div>' : '') +
     '</div>';
   }).join("");
 }
 
 function updateBadgeLoncengInfo() {
-  var jml = Array.isArray(cacheDataInfoSheet) ? cacheDataInfoSheet.length : 0;
+  var sudahDibaca = ambilDaftarInfoDibaca();
+  var belumDibaca = (cacheDataInfoSheet || []).filter(function(item, idx) {
+    var idInfo = String(item.id || item.row || (item.judul || "") + "_" + idx);
+    return sudahDibaca.indexOf(idInfo) === -1;
+  }).length;
+
   document.querySelectorAll(".badge-lonceng-info").forEach(function(el) {
-    el.innerText = jml;
-    el.style.display = jml > 0 ? "inline-flex" : "none";
+    el.innerText = belumDibaca;
+    el.style.display = belumDibaca > 0 ? "inline-flex" : "none";
   });
 }
 
@@ -12634,14 +12705,74 @@ function muatDataSheetInfo(manual) {
     return;
   }
   window.cbTerimaSheetInfo = function(res) {
-    var list = (res && Array.isArray(res.data)) ? res.data : (Array.isArray(res) ? res : []);
+    var list = (res && Array.isArray(res.data)) ? res.data :
+               (res && Array.isArray(res.info)) ? res.info :
+               (Array.isArray(res) ? res : []);
     cacheDataInfoSheet = list;
     localStorage.setItem("CACHE_SHEET_INFO", JSON.stringify(list));
-    updateBadgeLoncengInfo();
-    renderIsiModalInfo();
+
+    var modal = document.getElementById("modalInfoSheet");
+    if (modal && modal.style.display === "flex") {
+      renderIsiModalInfo();
+      tandaiSemuaInfoSudahDibaca();
+    } else {
+      updateBadgeLoncengInfo();
+    }
   };
   var sc = document.createElement("script");
-  sc.src = WEB_APP_URL + "?action=getInfo&callback=cbTerimaSheetInfo&t=" + Date.now();
+  sc.src = WEB_APP_URL + "?action=ambilInfo&callback=cbTerimaSheetInfo&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+function kirimInfoBaruAdmin() {
+  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk memposting pengumuman!");
+  var judul = document.getElementById("inpJudulInfoAdmin").value.trim();
+  var isi   = document.getElementById("inpIsiInfoAdmin").value.trim();
+  var oleh  = localStorage.getItem("user_name") || "Administrator";
+
+  if (!judul || !isi) return alert("Judul dan Isi pengumuman wajib diisi!");
+
+  var btn = document.getElementById("btnKirimInfoAdmin");
+  var teksAsli = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = "⏳ Mengirim...";
+
+  window.cbTambahInfoAdmin = function(res) {
+    btn.disabled = false;
+    btn.innerHTML = teksAsli;
+    if (res && (res.status === "ok" || res.status === "success")) {
+      document.getElementById("inpJudulInfoAdmin").value = "";
+      document.getElementById("inpIsiInfoAdmin").value = "";
+      alert("✅ Pengumuman berhasil diposting!");
+      muatDataSheetInfo(false);
+    } else {
+      alert("Gagal memposting info: " + (res ? res.message : "Error server"));
+    }
+  };
+
+  var url = WEB_APP_URL + "?action=tambahInfo" +
+            "&judul=" + encodeURIComponent(judul) +
+            "&isi=" + encodeURIComponent(isi) +
+            "&pesan=" + encodeURIComponent(isi) +
+            "&oleh=" + encodeURIComponent(oleh) +
+            "&callback=cbTambahInfoAdmin&t=" + Date.now();
+
+  var sc = document.createElement("script");
+  sc.src = url;
+  document.body.appendChild(sc);
+}
+
+function hapusInfoAdmin(idTarget) {
+  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk menghapus pengumuman!");
+  if (!confirm("Nonaktifkan / hapus pengumuman ini?")) return;
+
+  window.cbHapusInfoAdmin = function(res) {
+    alert("✅ Pengumuman telah dinonaktifkan!");
+    muatDataSheetInfo(false);
+  };
+
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=nonaktifkanInfo&id=" + encodeURIComponent(idTarget) + "&row=" + encodeURIComponent(idTarget) + "&callback=cbHapusInfoAdmin&t=" + Date.now();
   document.body.appendChild(sc);
 }
 
