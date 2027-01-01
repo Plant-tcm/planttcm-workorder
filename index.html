@@ -1731,6 +1731,35 @@
     padding: 16px 18px !important;
   }
 }
+/* Di bagian Header Gelap Elegan */
+#pagePapMandiri > div:first-child h2 {
+  background: linear-gradient(135deg, #0b192c 0%, #162b4d 100%) !important;
+  color: #ffffff !important;
+  padding: 16px 18px 6px !important;
+  margin: -12px -12px 0 -12px !important;
+  border-radius: 14px 14px 0 0 !important;
+  text-align: left !important;
+  font-size: 18px !important;
+}
+#pagePapMandiri > div:first-child .sub {
+  background: #162b4d !important;
+  color: #cbd5e1 !important;
+  padding: 2px 18px 14px !important;
+  margin: 0 -12px 14px -12px !important;
+  border-radius: 0 0 14px 14px !important;
+  text-align: left !important;
+  font-size: 12px !important;
+}
+
+/* Di dalam @media (max-width: 768px) */
+@media (max-width: 768px) {
+  #pagePapMandiri.box { width: 100% !important; max-width: 100% !important; margin: 8px 0 !important; padding: 12px !important; }
+  #pagePapMandiri table { min-width: 100% !important; width: 100% !important; display: block !important; }
+  #pagePapMandiri thead { display: none !important; }
+  #pagePapMandiri tbody { display: flex !important; flex-direction: column !important; gap: 12px !important; width: 100% !important; }
+  #pagePapMandiri tbody tr { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 6px 10px !important; background: #fff !important; border: 1px solid #cbd5e1 !important; border-radius: 14px !important; padding: 12px !important; }
+  #pagePapMandiri tbody td { display: block !important; border: none !important; padding: 3px 0 !important; white-space: normal !important; font-size: 12.5px !important; }
+}
 
   </style>
 </head>
@@ -2252,6 +2281,15 @@ html, body { overscroll-behavior-y: none; }
             <span class="arrow-circle">➔</span>
           </div>
         </button>
+                <button type="button" id="menuPapMandiri" class="menu-row-btn" onclick="bukaHalamanPapMandiri()">
+          <div class="menu-row-left">
+            <div class="menu-icon-sq" style="background:#0891b2;">🧪</div>
+            <div class="menu-row-title">8. Monitoring &amp; Tindakan PAP</div>
+          </div>
+          <div class="menu-row-right">
+            <span class="arrow-circle">➔</span>
+          </div>
+        </button>
 
         <!-- Menu Khusus Administrator (Otomatis muncul jika role ADMINISTRATOR) -->
         <button type="button" id="btnAdminLogLogin" class="menu-row-btn" style="display:none;" onclick="bukaHalamanLogLogin()">
@@ -2308,6 +2346,7 @@ html, body { overscroll-behavior-y: none; }
     <button type="button" id="navPrfA2B" onclick="bukaHalamanPrfA2B()" style="display:none; background:#0369a1; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">5. Monitoring PRF A2B (GL Up)</button>
     <button type="button" id="navServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:inline-block; background:#7c3aed; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">6. Service</button>
     <button type="button" id="navDashboardKPI" onclick="bukaHalamanDashboardKPI()" style="display:inline-block; background:#d97706; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">7. Dashboard📊</button>
+    <button type="button" id="navPapMandiri" onclick="bukaHalamanPapMandiri()" style="display:inline-block; background:#0891b2; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">8. PAP🧪</button>
   </div>
   <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">Logout</button>
 </div>
@@ -2814,8 +2853,7 @@ html, body { overscroll-behavior-y: none; }
     <button type="button" id="tabSvcPlanTrans" onclick="gantiTabService('plan_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📅 Plan Transport (Auto WO)</button>
     <button type="button" id="tabSvcHistTrans" onclick="gantiTabService('hist_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">🚐 Historical Transport</button>
     <button type="button" id="tabSvcDppsTrans" onclick="gantiTabService('dpps_trans')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">📑 DPPS Transport</button>
-    <button type="button" id="tabSvcPap" onclick="gantiTabService('pap')" style="padding:8px 18px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">🧪 PAP</button>
-    <button type="button" onclick="muatDataServiceTCM()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh Data</button>
+        <button type="button" onclick="muatDataServiceTCM()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🔄 Refresh Data</button>
   </div>
     <!-- BOX IMPORT EXCEL UPDATE HM -->
   <div class="role-jadwal-only" style="background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
@@ -3212,6 +3250,80 @@ html, body { overscroll-behavior-y: none; }
     </div>
   </div>
 </div> <!-- Penutup #pageServiceTCM -->
+  <!-- =========================================================================
+     HALAMAN 8: MONITORING & TINDAKAN PAP (MANDIRI)
+     ========================================================================= -->
+<div id="pagePapMandiri" class="box" style="display:none; max-width:98%; margin:20px auto; padding:24px;">
+  <div style="text-align:center; margin-bottom:16px;">
+    <h2 style="margin:0 0 4px 0; color:#001f5b;">🧪 MONITORING &amp; TINDAKAN PAP (PROGRAM ANALISA PELUMAS)</h2>
+    <div class="sub" style="color:#64748b; font-size:13px;">Input hasil lab baru, import Excel PAP, filter section/severity, dan update eviden perbaikan</div>
+  </div>
+
+  <!-- Filter & Tombol Aksi -->
+  <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; align-items:flex-end;">
+    <div>
+      <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Section:</label>
+      <select id="filterPapSection" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
+        <option value="ALL">-- Semua Section --</option>
+      </select>
+    </div>
+    <div>
+      <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Severity:</label>
+      <select id="filterPapSeverity" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
+        <option value="ALL">-- Semua Severity --</option>
+        <option value="Critical">Critical</option>
+        <option value="Severe">Severe</option>
+        <option value="Caution">Caution</option>
+        <option value="Normal">Normal</option>
+      </select>
+    </div>
+    <div>
+      <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Filter Status:</label>
+      <select id="filterPapStatus" onchange="renderTabelSvcPap()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
+        <option value="Open">Open</option>
+        <option value="Close">Close</option>
+        <option value="ALL">-- Semua Status --</option>
+      </select>
+    </div>
+    <div style="flex:1; min-width:200px;">
+      <label style="display:block; font-size:11px; font-weight:bold; color:#475569; margin-bottom:4px;">Cari Unit / Komponen / No. Lab:</label>
+      <input type="text" id="cariSvcPap" onkeyup="renderTabelSvcPap()" placeholder="🔍 Cari Unit (cth: EX020, HD012), Komponen, atau No. Lab..." style="width:100%; padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px;">
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" onclick="muatDataServiceTCM(true)" style="padding:8px 12px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:12px; cursor:pointer; white-space:nowrap;">🔄 Refresh</button>
+      <button type="button" class="role-jadwal-only" onclick="bukaModalTambahPap()" style="padding:8px 12px; border-radius:6px; border:none; background:#7c3aed; color:#fff; font-weight:bold; font-size:12px; cursor:pointer; white-space:nowrap;">➕ Tambah PAP</button>
+      <button type="button" class="role-jadwal-only" onclick="document.getElementById('inputExcelPapBaru').click()" style="padding:8px 12px; border-radius:6px; border:none; background:#16a34a; color:#fff; font-weight:bold; font-size:12px; cursor:pointer; white-space:nowrap;">📥 Import Excel</button>
+      <input type="file" id="inputExcelPapBaru" accept=".xlsx,.xls,.csv" style="display:none;" onchange="prosesImportExcelPap(this)">
+    </div>
+  </div>
+
+  <!-- Tabel PAP -->
+  <div class="table-wrap" style="overflow:auto; max-height:calc(100vh - 235px); min-height:580px; border:1px solid #cbd5e1; border-radius:8px;">
+    <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff; text-align:left;">
+      <thead style="position:sticky; top:0; z-index:2; background:#0f172a; color:#fff;">
+        <tr>
+          <th style="padding:10px 8px; text-align:center;">No</th>
+          <th style="padding:10px 8px;">No. Lab</th>
+          <th style="padding:10px 8px;">Tgl Sample</th>
+          <th style="padding:10px 8px;">Section</th>
+          <th style="padding:10px 8px;">Unit</th>
+          <th style="padding:10px 8px;">Model Unit</th>
+          <th style="padding:10px 8px;">Komponen</th>
+          <th style="padding:10px 8px; text-align:center;">Severity</th>
+          <th style="padding:10px 8px;">Problem</th>
+          <th style="padding:10px 8px;">Rekomendasi</th>
+          <th style="padding:10px 8px; text-align:center;">HM</th>
+          <th style="padding:10px 8px; text-align:center;">Status PAP</th>
+          <th style="padding:10px 8px; text-align:center;">Eviden</th>
+        </tr>
+      </thead>
+      <tbody id="tbodySvcPap">
+        <tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh untuk memuat data PAP...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 <!-- =========================================================================
      HALAMAN 7: DASHBOARD KPI PLANT (DOWNTIME & PS COMPLIANCE)
      ========================================================================= -->
