@@ -3809,6 +3809,22 @@ html, body { overscroll-behavior-y: none; }
 
   </div>
 </div>
+  <div id="modalInfoSheet" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:10005; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+  <div style="background:#ffffff; width:100%; max-width:480px; max-height:85vh; display:flex; flex-direction:column; border-radius:16px; box-shadow:0 20px 30px rgba(0,0,0,0.25); overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#0b192c 0%,#162b4d 100%); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-weight:800; font-size:15px;">📢 INFO &amp; PENGUMUMAN PLANT TCM</div>
+      <button type="button" onclick="document.getElementById('modalInfoSheet').style.display='none'" style="background:rgba(255,255,255,0.15); border:none; color:#fff; width:30px; height:30px; border-radius:8px; font-size:15px; cursor:pointer;">✕</button>
+    </div>
+    <div id="isiModalInfoSheet" style="padding:16px; overflow-y:auto; flex:1; font-size:13.5px; color:#1e293b; line-height:1.5;">
+      Memuat pengumuman dari sheet INFO...
+    </div>
+    <div style="padding:12px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; gap:8px;">
+      <button type="button" onclick="muatDataSheetInfo(true)" style="background:#0284c7; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer;">🔄 Refresh Info</button>
+      <button type="button" onclick="document.getElementById('modalInfoSheet').style.display='none'" style="background:#0f172a; color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer;">Tutup</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const DB_KEY = "DB_WORK_ORDER_PJPN_OFFLINE_V1";
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyyOU70mzibCD1qx9aYhWpZ7qJETUEhzbJMyRsqAG0LaD6izDqQvkSB2MA-_dfwlysn4g/exec"; // <-- Ganti dengan URL /exec Anda
@@ -12567,54 +12583,97 @@ nav.style.display=tampil?"":"none";
 if(!tampil)panel.style.display="none";
 },500);
 })();
-</script>
-<script>
-(function(){
-  // 1. Pasang tombol lonceng di baris navigasi atas (#navAtas) tepat di sebelah kiri Logout
+</script><script>
+// =========================================================
+// SISTEM LONCENG PENGUMUMAN DARI SHEET "INFO"
+// =========================================================
+var cacheDataInfoSheet = JSON.parse(localStorage.getItem("CACHE_SHEET_INFO") || "[]");
+
+function bukaModalInfoSheet() {
+  var modal = document.getElementById("modalInfoSheet");
+  if (!modal) return;
+  modal.style.display = "flex";
+  renderIsiModalInfo();
+  if (navigator.onLine) muatDataSheetInfo(false);
+}
+
+function renderIsiModalInfo() {
+  var box = document.getElementById("isiModalInfoSheet");
+  if (!box) return;
+
+  if (!cacheDataInfoSheet || !cacheDataInfoSheet.length) {
+    box.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">Belum ada pengumuman di sheet <b>INFO</b>.</div>';
+    return;
+  }
+
+  box.innerHTML = cacheDataInfoSheet.map(function(item, idx) {
+    var judul = item.judul || item[1] || ("Info #" + (idx + 1));
+    var tgl   = item.tanggal || item[0] || "";
+    var isi   = item.isi || item.pesan || item[2] || (typeof item === "string" ? item : "");
+    return '<div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #f97316; border-radius:10px; padding:12px; margin-bottom:10px;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
+        '<strong style="color:#0f172a; font-size:13.5px;">' + judul + '</strong>' +
+        (tgl ? '<span style="font-size:11px; color:#64748b; white-space:nowrap;">' + tgl + '</span>' : '') +
+      '</div>' +
+      '<div style="color:#334155; font-size:13px; white-space:pre-line;">' + isi + '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function updateBadgeLoncengInfo() {
+  var jml = Array.isArray(cacheDataInfoSheet) ? cacheDataInfoSheet.length : 0;
+  document.querySelectorAll(".badge-lonceng-info").forEach(function(el) {
+    el.innerText = jml;
+    el.style.display = jml > 0 ? "inline-flex" : "none";
+  });
+}
+
+function muatDataSheetInfo(manual) {
+  if (!navigator.onLine) {
+    if (manual) alert("Mode Offline: Menampilkan info terakhir yang tersimpan di perangkat.");
+    return;
+  }
+  window.cbTerimaSheetInfo = function(res) {
+    var list = (res && Array.isArray(res.data)) ? res.data : (Array.isArray(res) ? res : []);
+    cacheDataInfoSheet = list;
+    localStorage.setItem("CACHE_SHEET_INFO", JSON.stringify(list));
+    updateBadgeLoncengInfo();
+    renderIsiModalInfo();
+  };
+  var sc = document.createElement("script");
+  sc.src = WEB_APP_URL + "?action=getInfo&callback=cbTerimaSheetInfo&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
+(function pasangTombolLoncengInfo() {
+  var badgeHtml = '<span class="badge-lonceng-info" style="display:none; position:absolute; top:-4px; right:-4px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; min-width:17px; height:17px; border-radius:99px; align-items:center; justify-content:center; padding:0 4px;">0</span>';
+
   var nav = document.getElementById("navAtas");
   var btnLogout = nav ? nav.querySelector('button[onclick="prosesLogout()"]') : null;
   if (nav && btnLogout) {
     var bNav = document.createElement("button");
     bNav.type = "button";
-    bNav.id = "btnNotifNav";
-    bNav.innerHTML = "🔔 Notif";
-    bNav.title = "Aktifkan Notifikasi Approval";
-    bNav.style.cssText = "background:#0284c7 !important; color:#fff !important; border:none !important; padding:7px 12px !important; border-radius:9px !important; font-size:12px !important; font-weight:700 !important; cursor:pointer; margin-left:auto !important;";
-    bNav.onclick = mintaIzinNotifManual;
+    bNav.innerHTML = "🔔 Info" + badgeHtml;
+    bNav.title = "Lihat Info & Pengumuman";
+    bNav.style.cssText = "position:relative; background:#0284c7 !important; color:#fff !important; border:none !important; padding:7px 12px !important; border-radius:9px !important; font-size:12px !important; font-weight:700 !important; cursor:pointer; margin-left:auto !important;";
+    bNav.onclick = bukaModalInfoSheet;
     nav.insertBefore(bNav, btnLogout);
   }
 
-  // 2. Pasang juga tombol lonceng di Menu Utama (di dalam .dash-user-actions sebelah kiri Logout)
   var dashActions = document.querySelector(".dash-user-actions");
   var dashLogout = dashActions ? dashActions.querySelector('button[onclick="prosesLogout()"]') : null;
   if (dashActions && dashLogout) {
     var bDash = document.createElement("button");
     bDash.type = "button";
-    bDash.id = "btnNotifDash";
-    bDash.innerHTML = "🔔";
-    bDash.title = "Aktifkan Notifikasi Approval";
-    bDash.style.cssText = "width:34px !important; height:34px; padding:0 !important; border-radius:50% !important; border:1px solid #cbd5e1 !important; background:#f8fafc !important; font-size:15px !important; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;";
-    bDash.onclick = mintaIzinNotifManual;
+    bDash.innerHTML = "🔔" + badgeHtml;
+    bDash.title = "Lihat Info & Pengumuman";
+    bDash.style.cssText = "position:relative; width:36px !important; height:36px; padding:0 !important; border-radius:50% !important; border:1px solid #cbd5e1 !important; background:#f8fafc !important; font-size:16px !important; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;";
+    bDash.onclick = bukaModalInfoSheet;
     dashActions.insertBefore(bDash, dashLogout);
   }
 
-  function mintaIzinNotifManual() {
-    if (!("Notification" in window)) {
-      alert("Browser ini tidak mendukung notifikasi pop-up.");
-      return;
-    }
-    if (Notification.permission === "granted") {
-      alert("🔔 Notifikasi Approval sudah AKTIF!");
-      if (typeof cekNotifApproval === "function") cekNotifApproval();
-    } else if (Notification.permission === "denied") {
-      alert("⚠️ Notifikasi diblokir browser. Silakan izinkan notifikasi melalui ikon gembok/pengaturan di sebelah alamat website.");
-    } else {
-      Notification.requestPermission().then(function(p) {
-        alert(p === "granted" ? "🔔 Notifikasi Approval berhasil diaktifkan!" : "Izin notifikasi belum diaktifkan.");
-        if (typeof cekNotifApproval === "function") cekNotifApproval();
-      });
-    }
-  }
+  updateBadgeLoncengInfo();
+  if (navigator.onLine) muatDataSheetInfo(false);
 })();
 </script>
 </body>
