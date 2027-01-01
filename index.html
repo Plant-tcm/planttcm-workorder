@@ -2461,33 +2461,35 @@ html, body { overscroll-behavior-y: none; }
 <div id="pageApproval" class="box" style="display:none;">
   <h2>APPROVAL WORK ORDER (OFFLINE)</h2>
   <div class="sub">Daftar Work Order berstatus PENDING di perangkat ini</div>
-      <div id="tabSectionApproval" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+  <div id="tabSectionApproval" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
   <div class="table-wrap">
     <table>
-<thead><tr><th>No. WO & Tgl</th><th>Unit & Lokasi</th><th>HM</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th style="width:300px; min-width:180px; max-width:180px; white-space:normal;">Detail Action</th>
-<th>Aksi Approval</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
+      <thead><tr><th>No. WO & Tgl</th><th>Unit & Lokasi</th><th>HM</th><th>Jam BD</th><th>Jam Action</th><th>Jam RFU</th><th>Component</th><th>Problem</th><th style="width:300px; min-width:180px; max-width:180px; white-space:normal;">Detail Action</th>
+      <th>Aksi Approval</th><th>Mekanik 1</th><th>Mekanik 2</th><th>Mekanik 3</th><th>Mekanik 4</th><th>Mekanik 5</th><th style="min-width:220px;">Foto Dokumentasi</th></tr></thead>
       <tbody id="tbodyApproval"></tbody>
     </table>
   </div>
-</div>
+
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:10px; border-top:1px solid #eee; font-size:13px; color:#555;">
-  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-    <span id="infoHalamanApproval">Menampilkan 0 - 0 dari 0 data</span>
-    <span style="color:#ccc;">|</span>
-    <span>View:</span>
-    <select id="pilihBatasBarisApproval" onchange="ubahBatasBarisApproval(this.value)" style="width:auto !important; min-width:95px; margin:0; padding:5px 8px; border:1px solid #ccc; border-radius:5px; font-size:12px; background:#fff; cursor:pointer;">
-      <option value="10" selected>10 baris</option>
-      <option value="50">50 baris</option>
-      <option value="100">100 baris</option>
-      <option value="1000">1000 baris</option>
-    </select>
-  </div>
-  <div style="display:flex; align-items:center; gap:6px;">
-    <button type="button" id="btnPrevApproval" onclick="gantiHalamanApproval(-1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">← Sebelumnya</button>
-    <span id="nomorHalamanApproval" style="padding:0 8px; font-weight:bold; color:#001f5b;">Hal. 1 / 1</span>
-    <button type="button" id="btnNextApproval" onclick="gantiHalamanApproval(1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">Berikutnya →</button>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span id="infoHalamanApproval">Menampilkan 0 - 0 dari 0 data</span>
+      <span style="color:#ccc;">|</span>
+      <span>View:</span>
+      <select id="pilihBatasBarisApproval" onchange="ubahBatasBarisApproval(this.value)" style="width:auto !important; min-width:95px; margin:0; padding:5px 8px; border:1px solid #ccc; border-radius:5px; font-size:12px; background:#fff; cursor:pointer;">
+        <option value="10" selected>10 baris</option>
+        <option value="50">50 baris</option>
+        <option value="100">100 baris</option>
+        <option value="1000">1000 baris</option>
+      </select>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button type="button" id="btnPrevApproval" onclick="gantiHalamanApproval(-1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">← Sebelumnya</button>
+      <span id="nomorHalamanApproval" style="padding:0 8px; font-weight:bold; color:#001f5b;">Hal. 1 / 1</span>
+      <button type="button" id="btnNextApproval" onclick="gantiHalamanApproval(1)" style="width:auto !important; margin:0; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600;">Berikutnya →</button>
+    </div>
   </div>
 </div>
+
 <div id="pageLogLogin" class="box" style="display:none; max-width:960px; margin:20px auto; padding:24px;">
   <div style="text-align:center; margin-bottom:18px;">
     <h2 style="margin:0 0 4px 0; color:#001f5b; letter-spacing:0.5px;">HISTORY LOG LOGIN PENGGUNA</h2>
@@ -2594,6 +2596,7 @@ html, body { overscroll-behavior-y: none; }
           <th style="width:72px;">Jam Action</th>
           <th style="width:65px;">Jam RFU</th>
           <th style="width:85px;">Status Unit</th>
+          <th style="width:95px;">Type BD</th> <!-- ✅ TAMBAHKAN INI -->
           <th style="width:120px;">Component</th>
           <th style="width:130px;">Sub Component</th>
           <th style="width:170px; max-width:170px; white-space:normal; word-wrap:break-word;">Problem</th>
@@ -3775,7 +3778,8 @@ html, body { overscroll-behavior-y: none; }
     <input type="hidden" id="editHistIdWO">
 
     <!-- Baris 1: HM & Status Unit -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+    <!-- Baris 1: HM, Status Unit & Type Breakdown -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
       <div>
         <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">HM Unit *</label>
         <input type="number" step="any" id="editHistHM" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
@@ -3785,6 +3789,15 @@ html, body { overscroll-behavior-y: none; }
         <select id="editHistStatusUnit" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
           <option value="RFU">RFU</option>
           <option value="BD">BD</option>
+        </select>
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px;">Type BD *</label>
+        <select id="editHistTypeBD" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box;">
+          <option value="SCM">SCM</option>
+          <option value="SCM CLOSE">SCM CLOSE</option>
+          <option value="USM">USM</option>
+          <option value="USM CLOSE">USM CLOSE</option>
         </select>
       </div>
     </div>
@@ -12093,6 +12106,7 @@ renderTabelHistory = function() {
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
       '<td style="text-align:center; white-space:nowrap;">' + stUnitBadge + '</td>' +
+      '<td style="white-space:nowrap; font-weight:600;">' + (w.typeBreakdown || '-') + '</td>' + // ✅ TAMBAHKAN INI
       '<td><strong>' + (w.component || '-') + '</strong></td>' +
       '<td>' + (w.subComponent || '-') + '</td>' +
       '<td>' + (w.problemUnit || '-') + '</td>' +
@@ -12137,7 +12151,8 @@ function bukaModalEditHistoryWO(id) {
   }
 
   setVal("editHistHM", w.hmUnit || "");
-  setVal("editHistStatusUnit", (String(w.statusUnit || "RFU").toUpperCase() === "BD") ? "BD" : "RFU");
+setVal("editHistStatusUnit", (String(w.statusUnit || "RFU").toUpperCase() === "BD") ? "BD" : "RFU");
+setVal("editHistTypeBD", w.typeBreakdown || "USM CLOSE"); // ✅ TAMBAHKAN INI
 
   var jBD = rapikanJamCetak(w.jamBD);
   var jStart = rapikanJamCetak(w.jamStart);
@@ -12177,7 +12192,8 @@ function simpanEditHistoryWO() {
 
   var idTarget = getVal("editHistIdWO");
   var hmBaru = getVal("editHistHM");
-  var stUnitBaru = getVal("editHistStatusUnit") || "RFU";
+var stUnitBaru = getVal("editHistStatusUnit") || "RFU";
+var typeBDBaru = getVal("editHistTypeBD") || "USM CLOSE"; // ✅ TAMBAHKAN INI
   var jamBDBaru = getVal("editHistJamBD");
   var jamStartBaru = getVal("editHistJamStart");
   var jamRFUBaru = getVal("editHistJamRFU");
@@ -12195,8 +12211,7 @@ function simpanEditHistoryWO() {
   var idx = list.findIndex(function(item) { return String(item.id) === String(idTarget); });
   if (idx === -1) return alert("Data tidak ditemukan!");
 
-  list[idx].hmUnit = hmBaru;
-  list[idx].statusUnit = stUnitBaru;
+list[idx].hmUnit = hmBaru;
   list[idx].jamBD = jamBDBaru;
   list[idx].jamStart = jamStartBaru;
   list[idx].jamRFU = jamRFUBaru;
