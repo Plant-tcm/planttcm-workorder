@@ -12567,32 +12567,54 @@ nav.style.display=tampil?"":"none";
 if(!tampil)panel.style.display="none";
 },500);
 })();
-</script><script>
+</script>
+<script>
 (function(){
+  // 1. Pasang tombol lonceng di baris navigasi atas (#navAtas) tepat di sebelah kiri Logout
   var nav = document.getElementById("navAtas");
   var btnLogout = nav ? nav.querySelector('button[onclick="prosesLogout()"]') : null;
-  if (!nav || !btnLogout) return;
+  if (nav && btnLogout) {
+    var bNav = document.createElement("button");
+    bNav.type = "button";
+    bNav.id = "btnNotifNav";
+    bNav.innerHTML = "🔔 Notif";
+    bNav.title = "Aktifkan Notifikasi Approval";
+    bNav.style.cssText = "background:#0284c7 !important; color:#fff !important; border:none !important; padding:7px 12px !important; border-radius:9px !important; font-size:12px !important; font-weight:700 !important; cursor:pointer; margin-left:auto !important;";
+    bNav.onclick = mintaIzinNotifManual;
+    nav.insertBefore(bNav, btnLogout);
+  }
 
-  var wrap = document.createElement("div");
-  wrap.style.cssText = "display:inline-flex; align-items:center; gap:6px; margin-left:auto;";
+  // 2. Pasang juga tombol lonceng di Menu Utama (di dalam .dash-user-actions sebelah kiri Logout)
+  var dashActions = document.querySelector(".dash-user-actions");
+  var dashLogout = dashActions ? dashActions.querySelector('button[onclick="prosesLogout()"]') : null;
+  if (dashActions && dashLogout) {
+    var bDash = document.createElement("button");
+    bDash.type = "button";
+    bDash.id = "btnNotifDash";
+    bDash.innerHTML = "🔔";
+    bDash.title = "Aktifkan Notifikasi Approval";
+    bDash.style.cssText = "width:34px !important; height:34px; padding:0 !important; border-radius:50% !important; border:1px solid #cbd5e1 !important; background:#f8fafc !important; font-size:15px !important; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;";
+    bDash.onclick = mintaIzinNotifManual;
+    dashActions.insertBefore(bDash, dashLogout);
+  }
 
-  var b = document.createElement("button");
-  b.type = "button";
-  b.innerHTML = "🔔";
-  b.title = "Aktifkan Notifikasi Approval";
-  b.style.cssText = "width:34px !important; height:34px; padding:0 !important; border-radius:8px; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.15); color:#fff; font-size:15px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;";
-  b.onclick = function(){
-    if ("Notification" in window) {
-      Notification.requestPermission().then(function(p){
-        alert(p === "granted" ? "🔔 Notifikasi aktif!" : "Izin notifikasi belum diaktifkan di browser.");
+  function mintaIzinNotifManual() {
+    if (!("Notification" in window)) {
+      alert("Browser ini tidak mendukung notifikasi pop-up.");
+      return;
+    }
+    if (Notification.permission === "granted") {
+      alert("🔔 Notifikasi Approval sudah AKTIF!");
+      if (typeof cekNotifApproval === "function") cekNotifApproval();
+    } else if (Notification.permission === "denied") {
+      alert("⚠️ Notifikasi diblokir browser. Silakan izinkan notifikasi melalui ikon gembok/pengaturan di sebelah alamat website.");
+    } else {
+      Notification.requestPermission().then(function(p) {
+        alert(p === "granted" ? "🔔 Notifikasi Approval berhasil diaktifkan!" : "Izin notifikasi belum diaktifkan.");
         if (typeof cekNotifApproval === "function") cekNotifApproval();
       });
     }
-  };
-
-  wrap.appendChild(b);
-  wrap.appendChild(btnLogout);
-  nav.appendChild(wrap);
+  }
 })();
 </script>
 </body>
