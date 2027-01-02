@@ -3581,7 +3581,7 @@ html, body { overscroll-behavior-y: none; }
     <button type="button" onclick="muatDataCutiDariServer()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:12px; cursor:pointer;">🔄 Refresh Data</button>
   </div>
 
-  <!-- SUB-HALAMAN 1: FORM PENGAJUAN MENINGGALKAN SITE (RAPI & SIMETRIS) -->
+  <!-- SUB-HALAMAN 1: FORM PENGAJUAN MENINGGALKAN SITE -->
   <div id="boxCutiForm" style="max-width:860px; margin:0 auto;">
 
     <!-- A. DATA KARYAWAN -->
@@ -3590,7 +3590,7 @@ html, body { overscroll-behavior-y: none; }
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px;">
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Nama Lengkap *</label>
-          <input type="text" id="cutiNama" placeholder="Nama Lengkap Karyawan" style="margin:0;">
+          <input type="text" id="cutiNama" placeholder="Nama Lengkap Karyawan" style="margin:0; background:#f1f5f9; font-weight:600;" readonly>
         </div>
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jabatan / Departemen *</label>
@@ -3598,24 +3598,24 @@ html, body { overscroll-behavior-y: none; }
         </div>
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">NRP / Site *</label>
-          <input type="text" id="cutiNrp" placeholder="Contoh: 01225029 / TCM" style="margin:0;">
+          <input type="text" id="cutiNrp" placeholder="Contoh: 01225029 / TCM" style="margin:0; font-weight:600;">
         </div>
       </div>
     </div>
 
-    <!-- B. JENIS PENGAJUAN -->
+    <!-- B. JENIS PENGAJUAN (DEFAULT DI JEDA KONTRAK) -->
     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:14px;">
       <div style="font-weight:bold; color:#001f5b; font-size:13.5px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">B. Jenis Pengajuan</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
         <label style="display:flex; align-items:flex-start; gap:10px; background:#fff; border:1px solid #cbd5e1; padding:11px 14px; border-radius:8px; cursor:pointer; font-size:13px; line-height:1.35;">
-          <input type="radio" name="cutiJenisRadio" value="Jeda kontrak" style="width:16px; height:16px; margin:2px 0 0 0; cursor:pointer;">
+          <input type="radio" name="cutiJenisRadio" value="Jeda kontrak" checked style="width:16px; height:16px; margin:2px 0 0 0; cursor:pointer;">
           <div>
             <strong style="color:#0f172a;">Jeda kontrak</strong><br>
             <span style="font-size:11px; color:#64748b; font-style:italic;">*(dicentang khusus bagi karyawan PKWT)</span>
           </div>
         </label>
         <label style="display:flex; align-items:flex-start; gap:10px; background:#fff; border:1px solid #cbd5e1; padding:11px 14px; border-radius:8px; cursor:pointer; font-size:13px; line-height:1.35;">
-          <input type="radio" name="cutiJenisRadio" value="Cuti" checked style="width:16px; height:16px; margin:2px 0 0 0; cursor:pointer;">
+          <input type="radio" name="cutiJenisRadio" value="Cuti" style="width:16px; height:16px; margin:2px 0 0 0; cursor:pointer;">
           <div>
             <strong style="color:#0f172a;">Cuti</strong><br>
             <span style="font-size:11px; color:#64748b; font-style:italic;">*(dicentang khusus bagi karyawan PKWTT)</span>
@@ -3628,32 +3628,29 @@ html, body { overscroll-behavior-y: none; }
     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:14px;">
       <div style="font-weight:bold; color:#001f5b; font-size:13.5px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">C. Rencana Meninggalkan Site</div>
       
-      <!-- Baris 1: Tanggal Mulai, Tanggal Berakhir, Jumlah Hari (3 Kolom Sejajar) -->
+      <!-- Baris 1: Tanggal Mulai, Tanggal Berakhir, Jumlah Hari (Otomatis) -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Mulai *</label>
-          <input type="date" id="cutiTglMulai" onchange="hitungHariCutiOtomatis()" style="margin:0;">
+          <input type="date" id="cutiTglMulai" onchange="hitungHariCutiOtomatis()" oninput="hitungHariCutiOtomatis()" style="margin:0;">
         </div>
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Berakhir (Kembali on site) *</label>
-          <input type="date" id="cutiTglKembali" onchange="hitungHariCutiOtomatis()" style="margin:0;">
+          <input type="date" id="cutiTglKembali" onchange="hitungHariCutiOtomatis()" oninput="hitungHariCutiOtomatis()" style="margin:0;">
         </div>
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jumlah Hari *</label>
-          <input type="number" id="cutiJumlahHari" placeholder="Otomatis / isi hari" style="margin:0;">
+          <input type="text" id="cutiJumlahHari" placeholder="Otomatis terhitung" readonly style="margin:0; background:#f1f5f9; font-weight:bold; color:#001f5b;">
         </div>
       </div>
 
-      <!-- Baris 2: Transportasi, Domisili, Rute PP, No. HP (4 Kolom Sejajar) -->
+      <!-- Baris 2: Moda Transportasi (Pesawat & Travel saja), Domisili, Rute PP, No. HP -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px;">
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Moda Transportasi *</label>
           <select id="cutiTransportasi" style="margin:0;">
             <option value="Pesawat">Pesawat</option>
-            <option value="Travel / Mobil">Travel / Mobil</option>
-            <option value="Kapal Laut">Kapal Laut</option>
-            <option value="Bus">Bus</option>
-            <option value="Kendaraan Pribadi">Kendaraan Pribadi</option>
+            <option value="Travel">Travel</option>
           </select>
         </div>
         <div>
@@ -3672,7 +3669,7 @@ html, body { overscroll-behavior-y: none; }
     </div>
 
     <!-- D. PENGGANTI / BACKUP (OPTIONAL) -->
-    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:16px;">
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:14px;">
       <div style="font-weight:bold; color:#001f5b; font-size:13.5px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">D. Pengganti / Backup <span style="font-weight:normal; color:#64748b;">(optional)</span></div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px;">
         <div>
@@ -3690,14 +3687,12 @@ html, body { overscroll-behavior-y: none; }
       </div>
     </div>
 
-    <button type="button" id="btnKirimCuti" onclick="kirimFormPengajuanCuti()" style="width:100%; padding:13px; background:#059669; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer; box-shadow:0 4px 12px rgba(5,150,105,0.25);">📤 Kirim Form Pengajuan Meninggalkan Site</button>
-  </div>
     <!-- E. TANDA TANGAN PEMOHON (DIBUAT OLEH - KARYAWAN) -->
     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:16px;">
       <div style="font-weight:bold; color:#001f5b; font-size:13.5px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">E. Tanda Tangan Pemohon (Dibuat Oleh)</div>
       <div style="max-width:340px; margin:0 auto; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px; text-align:center;">
         <div style="font-size:12px; font-weight:bold; color:#334155; margin-bottom:6px;">Tanda Tangan Karyawan *</div>
-        <canvas id="canvasTtdCutiPemohon" width="300" height="120" style="border:1px dashed #94a3b8; border-radius:6px; background:#fff; width:100%; height:120px; touch-action:none; cursor:crosshair;"></canvas>
+        <canvas id="canvasTtdCutiPemohon" width="300" height="120" style="border:1px dashed #94a3b8; border-radius:6px; background:#fff; width:100%; height:120px; touch-action:none; cursor:crosshair; display:block;"></canvas>
         <div style="margin-top:6px;">
           <button type="button" onclick="hapusCanvasTtdCuti('canvasTtdCutiPemohon')" style="padding:4px 12px; font-size:11px; background:#ef4444; color:#fff; border:none; border-radius:4px; cursor:pointer;">🗑️ Hapus TTD</button>
         </div>
@@ -13628,33 +13623,37 @@ function hitungHariCutiOtomatis() {
 
 function kirimFormPengajuanCuti() {
   var jenisRadio = document.querySelector('input[name="cutiJenisRadio"]:checked');
-  var jenisVal = jenisRadio ? jenisRadio.value : "Cuti";
+  var jenisVal = jenisRadio ? jenisRadio.value : "Jeda kontrak";
+
+  if (!statusCoretanCuti.canvasTtdCutiPemohon) {
+    return alert("Tanda Tangan Karyawan wajib diisi!");
+  }
 
   var payload = {
     action: "submitCuti",
     nama: (document.getElementById("cutiNama").value || "").trim(),
     jabatan: (document.getElementById("cutiJabatan").value || "").trim(),
     nrp: (document.getElementById("cutiNrp").value || "").trim(),
-    jenisPengajuan: jenisVal,
+    jenis: jenisVal,
     tglMulai: document.getElementById("cutiTglMulai").value,
-    tglKembali: document.getElementById("cutiTglKembali").value,
+    tglBerakhir: document.getElementById("cutiTglKembali").value,
     jumlahHari: (document.getElementById("cutiJumlahHari").value || "").trim(),
-    transportasi: document.getElementById("cutiTransportasi").value,
+    modaTransportasi: document.getElementById("cutiTransportasi").value,
     domisili: (document.getElementById("cutiDomisili").value || "").trim(),
-    rute: (document.getElementById("cutiRute").value || "-").trim(),
+    rutePenerbangan: (document.getElementById("cutiRute").value || "-").trim(),
     noHp: (document.getElementById("cutiNoHp").value || "").trim(),
-    backupNama: (document.getElementById("cutiBackupNama").value || "-").trim(),
-    backupJabatan: (document.getElementById("cutiBackupJabatan").value || "-").trim(),
-    backupNrp: (document.getElementById("cutiBackupNrp").value || "-").trim()
+    namaPengganti: (document.getElementById("cutiBackupNama").value || "-").trim(),
+    jabatanPengganti: (document.getElementById("cutiBackupJabatan").value || "-").trim(),
+    tandaTangan: document.getElementById("canvasTtdCutiPemohon").toDataURL("image/png")
   };
 
-  if (!payload.nama || !payload.jabatan || !payload.nrp || !payload.tglMulai || !payload.tglKembali || !payload.domisili || !payload.noHp) {
-    return alert("Harap lengkapi semua kolom bertanda * (Nama, Jabatan, NRP/Site, Tanggal Mulai, Tanggal Berakhir, Domisili, No. HP)!");
+  if (!payload.nama || !payload.jabatan || !payload.nrp || !payload.tglMulai || !payload.tglBerakhir || !payload.domisili || !payload.noHp) {
+    return alert("Harap lengkapi semua kolom bertanda *!");
   }
   if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk mengirim pengajuan cuti.");
 
   var btn = document.getElementById("btnKirimCuti");
-  btn.disabled = true; btn.innerText = "⏳ Mengirim Pengajuan...";
+  btn.disabled = true; btn.innerText = "⏳ Mengirim Pengajuan & PDF...";
 
   fetch(CUTI_WEB_APP_URL, {
     method: "POST",
@@ -13665,7 +13664,8 @@ function kirimFormPengajuanCuti() {
   .then(function(res) {
     btn.disabled = false; btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
     if (res && (res.status === "ok" || res.status === "success")) {
-      alert("✅ Form Pengajuan Meninggalkan Site berhasil dikirim!");
+      alert("✅ " + (res.message || "Pengajuan Cuti berhasil dikirim!"));
+      hapusCanvasTtdCuti("canvasTtdCutiPemohon");
       gantiTabCuti("approval");
     } else {
       alert("Gagal mengirim: " + (res ? res.message : "Error server"));
@@ -13701,27 +13701,29 @@ function muatDataCutiDariServer() {
 
     for (var i = rows.length - 1; i >= 1; i--) {
       var r = rows[i];
-      var statusStr = String(r[r.length - 2] || "PENDING").toUpperCase();
+      var namaSheet = String(r[14] || "").trim(); // Kolom O (15) = namaSheetBaru
+      var statusStr = String(r[15] || "PENDING").trim().toUpperCase(); // Kolom P (16) = Status
       var isPending = (statusStr !== "APPROVED" && statusStr !== "REJECTED");
+
       var badge = statusStr === "APPROVED"
         ? '<span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:10px; font-weight:bold;">APPROVED</span>'
         : (statusStr === "REJECTED"
           ? '<span style="background:#fee2e2; color:#b91c1c; padding:3px 8px; border-radius:10px; font-weight:bold;">REJECTED</span>'
           : '<span style="background:#fef3c7; color:#b45309; padding:3px 8px; border-radius:10px; font-weight:bold;">PENDING</span>');
 
+      var infoEsc = (r[1] + " (" + r[3] + ") - " + r[4] + " | " + r[5] + " s/d " + r[6]).replace(/'/g, "");
       var aksiBtn = (isPending && bolehApprove)
-        ? '<button type="button" onclick="prosesApprovalCuti(' + (i + 1) + ',\'APPROVED\')" style="background:#16a34a; color:#fff; border:none; padding:5px 10px; border-radius:5px; font-weight:bold; cursor:pointer;">Approve</button> ' +
-          '<button type="button" onclick="prosesApprovalCuti(' + (i + 1) + ',\'REJECTED\')" style="background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:5px; font-weight:bold; cursor:pointer;">Reject</button>'
-        : '-';
+        ? '<button type="button" onclick="bukaModalApprovalCuti(' + (i + 1) + ',\'' + infoEsc + '\',\'' + namaSheet + '\')" style="background:#059669; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer;">✍️ Proses Approval</button>'
+        : (r[16] ? '<small style="color:#475569;">Oleh: ' + r[16] + '</small>' : '-');
 
       html += '<tr>' +
         '<td style="padding:8px; text-align:center;">' + i + '</td>' +
         '<td style="padding:8px;">' + (r[0] || '-') + '</td>' +
-        '<td style="padding:8px;"><strong>' + (r[2] || '-') + '</strong><br><small>' + (r[1] || '-') + '</small></td>' +
-        '<td style="padding:8px;">' + (r[3] || '-') + '</td>' +
+        '<td style="padding:8px;"><strong>' + (r[1] || '-') + '</strong><br><small>' + (r[3] || '-') + '</small></td>' +
+        '<td style="padding:8px;">' + (r[2] || '-') + '</td>' +
         '<td style="padding:8px;">' + (r[4] || '-') + '</td>' +
-        '<td style="padding:8px;">' + (r[5] || '-') + ' s/d ' + (r[6] || '-') + '</td>' +
-        '<td style="padding:8px;">' + (r[7] || '-') + '</td>' +
+        '<td style="padding:8px;">' + (r[5] || '-') + ' s/d ' + (r[6] || '-') + ' (' + (r[7] || '-') + ')</td>' +
+        '<td style="padding:8px;">' + (r[9] || '-') + '</td>' +
         '<td style="padding:8px; text-align:center;">' + badge + '</td>' +
         '<td style="padding:8px; text-align:center; white-space:nowrap;">' + aksiBtn + '</td>' +
       '</tr>';
@@ -13732,33 +13734,6 @@ function muatDataCutiDariServer() {
     tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:16px; color:#dc2626;">Gagal memuat data cuti.</td></tr>';
   });
 }
-
-function prosesApprovalCuti(rowNum, statusBaru) {
-  if (!confirm("Yakin ingin mengubah status pengajuan cuti ini menjadi " + statusBaru + "?")) return;
-  var approver = localStorage.getItem("user_name") || "Atasan";
-
-  fetch(CUTI_WEB_APP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      action: "approvalCuti",
-      row: rowNum,
-      status: statusBaru,
-      approver: approver
-    })
-  })
-  .then(function(r) { return r.json(); })
-  .then(function(res) {
-    if (res && res.status === "ok") {
-      alert("✅ " + res.message);
-      muatDataCutiDariServer();
-    } else {
-      alert("Gagal memproses approval cuti.");
-    }
-  });
-}
-
-</script>
-  
+</script>  
 </body>
 </html>
