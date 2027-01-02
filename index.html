@@ -13832,25 +13832,24 @@ function kirimFormPengajuanCuti() {
   // Gunakan mode: "no-cors" agar tidak gagal oleh kebijakan redirect Google Apps Script
   fetch(CUTI_WEB_APP_URL, {
     method: "POST",
-    mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   })
-  .then(function() {
+  .then(function(r) { return r.json(); })
+  .then(function(res) {
     btn.disabled = false;
     btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
-    alert("✅ Pengajuan Cuti berhasil dikirim ke server!");
-    hapusCanvasTtdCuti("canvasTtdCutiPemohon");
-
-    var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
-    if (roleAktif !== "USER") {
-      gantiTabCuti("approval");
+    if (res && res.status === "ok") {
+      alert("✅ " + res.message);
+      hapusCanvasTtdCuti("canvasTtdCutiPemohon");
+    } else {
+      alert("❌ Server menolak: " + (res ? res.message : "Unknown error"));
     }
   })
   .catch(function(err) {
     btn.disabled = false;
     btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
-    alert("❌ Gagal terhubung ke server Cuti. Pastikan URL Web App sudah di-deploy dengan akses 'Siapa saja (Anyone)'.");
+    alert("❌ Gagal terhubung ke server Cuti: " + err.message);
   });
 }
 function muatDataCutiDariServer() {
