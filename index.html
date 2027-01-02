@@ -2580,6 +2580,16 @@ html, body { overscroll-behavior-y: none; }
             <span class="arrow-circle">➔</span>
           </div>
         </button>
+        <button type="button" id="menuCuti" class="menu-row-btn" onclick="bukaHalamanCuti()">
+  <div class="menu-row-left">
+    <div class="menu-icon-sq" style="background:#059669;">🏖️</div>
+    <div class="menu-row-title">9. Pengajuan Cuti</div>
+  </div>
+  <div class="menu-row-right">
+    <span class="arrow-circle">➔</span>
+  </div>
+</button>
+
 
         <!-- Menu Khusus Administrator (Otomatis muncul jika role ADMINISTRATOR) -->
         <button type="button" id="btnAdminLogLogin" class="menu-row-btn" style="display:none;" onclick="bukaHalamanLogLogin()">
@@ -2637,6 +2647,7 @@ html, body { overscroll-behavior-y: none; }
     <button type="button" id="navServiceTCM" onclick="bukaHalamanServiceTCM()" style="display:inline-block; background:#7c3aed; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">6. Service</button>
     <button type="button" id="navDashboardKPI" onclick="bukaHalamanDashboardKPI()" style="display:inline-block; background:#d97706; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">7. Dashboard📊</button>
     <button type="button" id="navPapMandiri" onclick="bukaHalamanPapMandiri()" style="display:inline-block; background:#0891b2; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">8. PAP🧪</button>
+    <button type="button" id="navCuti" onclick="bukaHalamanCuti()" style="display:inline-block; background:#059669; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">9. Cuti🏖️</button>
   </div>
   <button type="button" onclick="prosesLogout()" style="background:#dc3545; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; font-size:13px;">Logout</button>
 </div>
@@ -3552,6 +3563,89 @@ html, body { overscroll-behavior-y: none; }
         <tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh untuk memuat data PAP...</td></tr>
       </tbody>
     </table>
+  </div>
+</div>
+<!-- =========================================================================
+     HALAMAN 9: PENGAJUAN CUTI (1. FORM PENGAJUAN CUTI & 2. APPROVAL ATASAN)
+     ========================================================================= -->
+<div id="pagePengajuanCuti" class="box" style="display:none; max-width:98%; margin:20px auto; padding:24px;">
+  <div style="text-align:center; margin-bottom:16px;">
+    <h2 style="margin:0 0 4px 0; color:#001f5b;">🏖️ PENGAJUAN &amp; APPROVAL CUTI KARYAWAN</h2>
+    <div class="sub" style="color:#64748b; font-size:13px;">Pengajuan meninggalkan site (Cuti / Jeda Kontrak) &amp; persetujuan atasan langsung</div>
+  </div>
+
+  <!-- Navigasi 2 Sub-Menu -->
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
+    <button type="button" id="tabCutiForm" onclick="gantiTabCuti('form')" style="padding:8px 16px; border-radius:6px; border:none; background:#059669; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">1. Form Pengajuan Cuti</button>
+    <button type="button" id="tabCutiApproval" onclick="gantiTabCuti('approval')" style="padding:8px 16px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">2. Approval Atasan</button>
+    <button type="button" onclick="muatDataCutiDariServer()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:12px; cursor:pointer;">🔄 Refresh Data</button>
+  </div>
+
+  <!-- SUB-HALAMAN 1: FORM PENGAJUAN CUTI -->
+  <div id="boxCutiForm" style="max-width:720px; margin:0 auto;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+      <div>
+        <label style="font-size:12px; font-weight:bold;">Nama Lengkap *</label>
+        <input type="text" id="cutiNama" placeholder="Nama Karyawan">
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:bold;">NRP *</label>
+        <input type="text" id="cutiNrp" placeholder="Contoh: 01225029">
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:bold;">Jabatan *</label>
+        <input type="text" id="cutiJabatan" placeholder="Contoh: Mechanic / Group Leader">
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:bold;">Jenis Pengajuan *</label>
+        <select id="cutiJenis">
+          <option value="Cuti">Cuti Periodik / Tahunan</option>
+          <option value="Jeda Kontrak">Jeda Kontrak</option>
+          <option value="Izin Khusus">Izin Khusus</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:bold;">Tanggal Mulai Cuti *</label>
+        <input type="date" id="cutiTglMulai">
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:bold;">Tanggal Kembali Kerja *</label>
+        <input type="date" id="cutiTglKembali">
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:12px; font-weight:bold;">Tujuan / Alamat Selama Cuti *</label>
+      <input type="text" id="cutiTujuan" placeholder="Contoh: Samarinda / Balikpapan / Banjarmasin">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:12px; font-weight:bold;">Keterangan / Keperluan Tambahan</label>
+      <textarea id="cutiKeterangan" rows="2" placeholder="Opsional..."></textarea>
+    </div>
+    <button type="button" id="btnKirimCuti" onclick="kirimFormPengajuanCuti()" style="width:100%; padding:12px; background:#059669; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer;">📤 Kirim Pengajuan Cuti</button>
+  </div>
+
+  <!-- SUB-HALAMAN 2: APPROVAL ATASAN -->
+  <div id="boxCutiApproval" style="display:none;">
+    <div class="table-wrap" style="border:1px solid #cbd5e1; border-radius:8px;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff;">
+        <thead style="background:#001f5b; color:#fff;">
+          <tr>
+            <th style="padding:10px 8px;">No</th>
+            <th style="padding:10px 8px;">Tanggal Ajuan</th>
+            <th style="padding:10px 8px;">NRP &amp; Nama</th>
+            <th style="padding:10px 8px;">Jabatan</th>
+            <th style="padding:10px 8px;">Jenis</th>
+            <th style="padding:10px 8px;">Periode Cuti</th>
+            <th style="padding:10px 8px;">Tujuan</th>
+            <th style="padding:10px 8px; text-align:center;">Status</th>
+            <th style="padding:10px 8px; text-align:center;">Aksi Atasan</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyApprovalCuti">
+          <tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat daftar pengajuan cuti...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -4809,6 +4903,7 @@ if (document.getElementById("pagePrfA2B")) document.getElementById("pagePrfA2B")
   if (document.getElementById("pageServiceTCM")) document.getElementById("pageServiceTCM").style.display = "none";
   if (document.getElementById("pageDashboardKPI")) document.getElementById("pageDashboardKPI").style.display = "none";
     if (document.getElementById("pagePapMandiri")) document.getElementById("pagePapMandiri").style.display = "none";
+  if (document.getElementById("pagePengajuanCuti")) document.getElementById("pagePengajuanCuti").style.display = "none";
 }
 
 function tampilkanMenuSesuaiRole() {
@@ -13369,6 +13464,160 @@ function bukaHalamanPapMandiri() {
     if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
   }
 }
+  const CUTI_WEB_APP_URL = "TEMPEL_URL_DEPLOY_FORM_CUTI_TRIAL_DISINI";
+
+function bukaHalamanCuti() {
+  document.getElementById("dashboardMenu").style.display = "none";
+  if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
+  if (document.getElementById("navAtas")) {
+    document.getElementById("navAtas").style.display = "flex";
+    document.getElementById("navAtas").style.maxWidth = "98%";
+  }
+  document.getElementById("pagePengajuanCuti").style.display = "block";
+
+  // Isi otomatis Nama & NRP dari akun login aktif
+  document.getElementById("cutiNama").value = localStorage.getItem("user_name") || "";
+  document.getElementById("cutiNrp").value = localStorage.getItem("user_username") || "";
+  gantiTabCuti("form");
+}
+
+function gantiTabCuti(tab) {
+  var isForm = (tab === "form");
+  document.getElementById("boxCutiForm").style.display = isForm ? "block" : "none";
+  document.getElementById("boxCutiApproval").style.display = isForm ? "none" : "block";
+
+  document.getElementById("tabCutiForm").style.background = isForm ? "#059669" : "#fff";
+  document.getElementById("tabCutiForm").style.color = isForm ? "#fff" : "#334155";
+  document.getElementById("tabCutiApproval").style.background = !isForm ? "#059669" : "#fff";
+  document.getElementById("tabCutiApproval").style.color = !isForm ? "#fff" : "#334155";
+
+  if (!isForm) muatDataCutiDariServer();
+}
+
+function kirimFormPengajuanCuti() {
+  var payload = {
+    action: "submitCuti",
+    nama: (document.getElementById("cutiNama").value || "").trim(),
+    nrp: (document.getElementById("cutiNrp").value || "").trim(),
+    jabatan: (document.getElementById("cutiJabatan").value || "").trim(),
+    jenisPengajuan: document.getElementById("cutiJenis").value,
+    tglMulai: document.getElementById("cutiTglMulai").value,
+    tglKembali: document.getElementById("cutiTglKembali").value,
+    tujuan: (document.getElementById("cutiTujuan").value || "").trim(),
+    keterangan: (document.getElementById("cutiKeterangan").value || "").trim()
+  };
+
+  if (!payload.nama || !payload.nrp || !payload.jabatan || !payload.tglMulai || !payload.tglKembali || !payload.tujuan) {
+    return alert("Harap lengkapi semua kolom bertanda *!");
+  }
+  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk mengirim pengajuan cuti.");
+
+  var btn = document.getElementById("btnKirimCuti");
+  btn.disabled = true; btn.innerText = "⏳ Mengirim Pengajuan...";
+
+  fetch(CUTI_WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(res) {
+    btn.disabled = false; btn.innerText = "📤 Kirim Pengajuan Cuti";
+    if (res && (res.status === "ok" || res.status === "success")) {
+      alert("✅ Pengajuan Cuti berhasil dikirim dan menunggu Approval Atasan!");
+      gantiTabCuti("approval");
+    } else {
+      alert("Gagal mengirim: " + (res ? res.message : "Error server"));
+    }
+  })
+  .catch(function() {
+    btn.disabled = false; btn.innerText = "📤 Kirim Pengajuan Cuti";
+    alert("❌ Gagal terhubung ke server Cuti.");
+  });
+}
+
+function muatDataCutiDariServer() {
+  var tbody = document.getElementById("tbodyApprovalCuti");
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:16px;">⏳ Memuat daftar pengajuan cuti...</td></tr>';
+
+  fetch(CUTI_WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "getDaftarCuti" })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(res) {
+    var rows = (res && res.rows) ? res.rows : [];
+    if (rows.length <= 1) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:16px; color:#64748b;">Belum ada data pengajuan cuti.</td></tr>';
+      return;
+    }
+
+    var role = (localStorage.getItem("user_role") || "USER").toUpperCase();
+    var bolehApprove = (role !== "USER");
+    var html = "";
+
+    for (var i = rows.length - 1; i >= 1; i--) {
+      var r = rows[i];
+      var statusStr = String(r[r.length - 2] || "PENDING").toUpperCase();
+      var isPending = (statusStr !== "APPROVED" && statusStr !== "REJECTED");
+      var badge = statusStr === "APPROVED"
+        ? '<span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:10px; font-weight:bold;">APPROVED</span>'
+        : (statusStr === "REJECTED"
+          ? '<span style="background:#fee2e2; color:#b91c1c; padding:3px 8px; border-radius:10px; font-weight:bold;">REJECTED</span>'
+          : '<span style="background:#fef3c7; color:#b45309; padding:3px 8px; border-radius:10px; font-weight:bold;">PENDING</span>');
+
+      var aksiBtn = (isPending && bolehApprove)
+        ? '<button type="button" onclick="prosesApprovalCuti(' + (i + 1) + ',\'APPROVED\')" style="background:#16a34a; color:#fff; border:none; padding:5px 10px; border-radius:5px; font-weight:bold; cursor:pointer;">Approve</button> ' +
+          '<button type="button" onclick="prosesApprovalCuti(' + (i + 1) + ',\'REJECTED\')" style="background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:5px; font-weight:bold; cursor:pointer;">Reject</button>'
+        : '-';
+
+      html += '<tr>' +
+        '<td style="padding:8px; text-align:center;">' + i + '</td>' +
+        '<td style="padding:8px;">' + (r[0] || '-') + '</td>' +
+        '<td style="padding:8px;"><strong>' + (r[2] || '-') + '</strong><br><small>' + (r[1] || '-') + '</small></td>' +
+        '<td style="padding:8px;">' + (r[3] || '-') + '</td>' +
+        '<td style="padding:8px;">' + (r[4] || '-') + '</td>' +
+        '<td style="padding:8px;">' + (r[5] || '-') + ' s/d ' + (r[6] || '-') + '</td>' +
+        '<td style="padding:8px;">' + (r[7] || '-') + '</td>' +
+        '<td style="padding:8px; text-align:center;">' + badge + '</td>' +
+        '<td style="padding:8px; text-align:center; white-space:nowrap;">' + aksiBtn + '</td>' +
+      '</tr>';
+    }
+    tbody.innerHTML = html;
+  })
+  .catch(function() {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:16px; color:#dc2626;">Gagal memuat data cuti.</td></tr>';
+  });
+}
+
+function prosesApprovalCuti(rowNum, statusBaru) {
+  if (!confirm("Yakin ingin mengubah status pengajuan cuti ini menjadi " + statusBaru + "?")) return;
+  var approver = localStorage.getItem("user_name") || "Atasan";
+
+  fetch(CUTI_WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "approvalCuti",
+      row: rowNum,
+      status: statusBaru,
+      approver: approver
+    })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(res) {
+    if (res && res.status === "ok") {
+      alert("✅ " + res.message);
+      muatDataCutiDariServer();
+    } else {
+      alert("Gagal memproses approval cuti.");
+    }
+  });
+}
+
 </script>
+  
 </body>
 </html>
