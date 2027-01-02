@@ -2545,8 +2545,8 @@ html, body { overscroll-behavior-y: none; }
       <div class="dash-brand">
         <img src="logo.jpg" alt="Logo PJPN">
         <div>
-          <div class="dash-company">PLANT TCM</div>
-          <div class="dash-dept">PT Prima Jaya Persada Nusantara &bull; Work Order System</div>
+          <div class="dash-company">PT Prima Jaya Persada Nusantara</div>
+          <div class="dash-dept">PLANT-TCM</div>
         </div>
       </div>
     </div>
@@ -2681,7 +2681,9 @@ html, body { overscroll-behavior-y: none; }
     <div class="menu-row-title">9. Pengajuan Cuti</div>
   </div>
   <div class="menu-row-right">
-    <span class="arrow-circle">➔</span>
+    <!-- Contoh struktur pada kartu menu 9. Pengajuan Cuti -->
+<span id="badgePendingCuti" style="display:none; background:#ef4444; color:#ffffff; font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:999px; margin-right:8px; box-shadow:0 2px 6px rgba(239,68,68,0.35);">0</span>
+<span class="arrow-circle">➔</span>
   </div>
 </button>
 
@@ -13868,6 +13870,48 @@ function kirimFormPengajuanCuti() {
 
   var daftarPengajuanCutiCache = [];
 
+function updateTampilanBadgeCuti(listData) {
+  var totalPending = (listData || []).filter(function(item) {
+    return String(item.status || "PENDING").trim().toUpperCase() === "PENDING";
+  }).length;
+
+  var badge = document.getElementById("badgePendingCuti");
+  if (badge) {
+    if (totalPending > 0) {
+      badge.innerText = totalPending;
+      badge.style.display = "inline-block";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
+  var tabApp = document.getElementById("tabCutiApproval");
+  if (tabApp) {
+    tabApp.innerText = totalPending > 0
+      ? ("2. Approval Atasan (" + totalPending + ")")
+      : "2. Approval Atasan";
+  }
+}
+
+function perbaruiBadgePendingCuti() {
+  if (typeof CUTI_WEB_APP_URL === "undefined" || !navigator.onLine) return;
+
+  window.cbBadgeCuti = function(res) {
+    if (res && res.status === "ok" && Array.isArray(res.data)) {
+      daftarPengajuanCutiCache = res.data;
+      updateTampilanBadgeCuti(res.data);
+    }
+  };
+
+  var scLama = document.getElementById("scBadgeCuti");
+  if (scLama) scLama.remove();
+
+  var sc = document.createElement("script");
+  sc.id = "scBadgeCuti";
+  sc.src = CUTI_WEB_APP_URL + "?action=getDaftarCuti&callback=cbBadgeCuti&t=" + Date.now();
+  document.body.appendChild(sc);
+}
+
 function muatDataCutiDariServer() {
   var tbody = document.getElementById("tbodyApprovalCuti");
   if (!tbody) return;
@@ -13876,6 +13920,7 @@ function muatDataCutiDariServer() {
   window.cbTerimaDaftarCuti = function(res) {
     if (res && res.status === "ok" && Array.isArray(res.data)) {
       daftarPengajuanCutiCache = res.data;
+      updateTampilanBadgeCuti(res.data);
       renderTabelApprovalCuti();
     } else {
       tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#dc2626;">Gagal memuat data: ' + (res ? res.message : "Error server") + '</td></tr>';
@@ -14162,6 +14207,8 @@ function simpanKeputusanApprovalCuti() {
     alert("❌ Koneksi terputus: " + err.message);
   });
 }
+// Cek otomatis jumlah cuti PENDING saat halaman pertama kali dimuat
+setTimeout(perbaruiBadgePendingCuti, 1500);
 </script>
 </body>
 </html>
