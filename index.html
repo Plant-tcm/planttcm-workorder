@@ -13718,10 +13718,10 @@ function bukaHalamanCuti() {
   }
   document.getElementById("pagePengajuanCuti").style.display = "block";
 
-  var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
+  // Munculkan tab Approval Atasan untuk semua role (termasuk USER)
   var btnTabApproval = document.getElementById("tabCutiApproval");
   if (btnTabApproval) {
-    btnTabApproval.style.display = (roleAktif === "USER") ? "none" : "inline-block";
+    btnTabApproval.style.display = "inline-block";
   }
 
   var namaLogin = (localStorage.getItem("user_name") || "").trim();
@@ -13746,11 +13746,6 @@ function bukaHalamanCuti() {
 }
 
 function gantiTabCuti(tab) {
-  var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
-  if (tab === "approval" && roleAktif === "USER") {
-    tab = "form";
-  }
-
   var isForm = (tab === "form");
   document.getElementById("boxCutiForm").style.display = isForm ? "block" : "none";
   document.getElementById("boxCutiApproval").style.display = isForm ? "none" : "block";
@@ -13762,7 +13757,6 @@ function gantiTabCuti(tab) {
 
   if (!isForm) muatDataCutiDariServer();
 }
-
 function formatInputTanggalDDMMYYYY(el) {
   var v = el.value.replace(/\D/g, "").slice(0, 8);
   if (v.length >= 5) {
