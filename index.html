@@ -12152,21 +12152,15 @@ renderTabelHistory = function() {
       ? '<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:10px; font-weight:bold; font-size:11px;">RFU</span>'
       : '<span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:10px; font-weight:bold; font-size:11px;">' + (w.statusUnit || "-") + '</span>';
 
-    var btnEditHtml = bolehEdit ? ' <button class="btn-mini" style="background:#f59e0b; color:#fff;" onclick="bukaModalEditHistoryWO(\'' + w.id + '\')">Edit</button>' : '';
-    var btnHapusHtml = bolehHapus ? ' <button class="btn-mini" style="background:#dc3545;" onclick="hapusWO(\'' + w.id + '\')">Hapus</button>' : '';
-
     tbody.innerHTML += '<tr>' +
-      '<td style="white-space:nowrap; text-align:center;">' + btnEditHtml + ' <button class="btn-mini" style="background:#0d6efd;" onclick="cetakWO(' + w.id + ')">Cetak/PDF</button>' + btnHapusHtml + '</td>' +
-      '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
-      '<td style="white-space:nowrap;">' + formatTanggalDdMmmYy(w.tanggal) + '</td>' +
+      '<td><strong>' + w.nomorWO + '</strong><br>' + formatTanggalDdMmmYy(w.tanggal) + '<br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
       '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '</td>' +
-      '<td style="white-space:nowrap;"><strong>' + (w.hmUnit || '-') + '</strong></td>' +
+      '<td style="white-space:nowrap;">' + (w.hmUnit || '-') + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
       '<td style="text-align:center; white-space:nowrap;">' + stUnitBadge + '</td>' +
-      '<td style="white-space:nowrap; font-weight:600;">' + (w.typeBreakdown || '-') + '</td>' + // ✅ TAMBAHKAN INI
-      '<td><strong>' + (w.component || '-') + '</strong></td>' +
+      '<td>' + w.component + '</td>' +
       '<td>' + (w.subComponent || '-') + '</td>' +
       '<td>' + (w.problemUnit || '-') + '</td>' +
       '<td style="width:190px; min-width:190px; max-width:190px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">' + (w.detailAction || '-') + '</td>' +
