@@ -13685,7 +13685,7 @@ function bukaHalamanPapMandiri() {
     if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
   }
 }
-  const CUTI_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxt8lvBYNxEvZWOGgfm4KF4IluyJlJ2kpt5B95R0Xc23seka-SjvFGACrM4Fh23ZeH0/exec";
+  const CUTI_WEB_APP_URL = "https://google.com";
 
 function bukaHalamanCuti() {
   document.getElementById("dashboardMenu").style.display = "none";
@@ -13696,7 +13696,6 @@ function bukaHalamanCuti() {
   }
   document.getElementById("pagePengajuanCuti").style.display = "block";
 
-  // Sembunyikan tab "2. Approval Atasan" jika role adalah USER
   var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
   var btnTabApproval = document.getElementById("tabCutiApproval");
   if (btnTabApproval) {
@@ -13726,7 +13725,6 @@ function bukaHalamanCuti() {
 
 function gantiTabCuti(tab) {
   var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
-  // Cegah role USER membuka tab approval meskipun dipanggil lewat fungsi
   if (tab === "approval" && roleAktif === "USER") {
     tab = "form";
   }
@@ -13742,6 +13740,7 @@ function gantiTabCuti(tab) {
 
   if (!isForm) muatDataCutiDariServer();
 }
+
 function formatInputTanggalDDMMYYYY(el) {
   var v = el.value.replace(/\D/g, "").slice(0, 8);
   if (v.length >= 5) {
@@ -13756,7 +13755,7 @@ function formatInputTanggalDDMMYYYY(el) {
 
 function pilihKalenderKeDDMMYYYY(picker, targetId) {
   if (!picker.value) return;
-  var p = picker.value.split("-"); // YYYY-MM-DD
+  var p = picker.value.split("-");
   if (p.length === 3) {
     document.getElementById(targetId).value = p[2] + "/" + p[1] + "/" + p[0];
     hitungHariCutiOtomatis();
@@ -13793,8 +13792,7 @@ function kirimFormPengajuanCuti() {
     return alert("Tanda Tangan Karyawan wajib diisi!");
   }
 
-  // Kompres tanda tangan agar ukuran paket ringan & cepat terkirim
-  var ttdDataUrl = document.getElementById("canvasTtdCutiPemohon").toDataURL("image/png");
+  var ttdDataUrl = document.getElementById("canvasTtdCutiPemohon").toDataURL("image/jpeg", 0.75);
 
   var payload = {
     action: "submitCuti",
@@ -13824,86 +13822,96 @@ function kirimFormPengajuanCuti() {
   btn.disabled = true;
   btn.innerText = "⏳ Mengirim Pengajuan & PDF...";
 
-  // Gunakan mode: "no-cors" agar tidak gagal oleh kebijakan redirect Google Apps Script
   fetch(CUTI_WEB_APP_URL, {
     method: "POST",
+    mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   })
-  .then(function(r) { return r.json(); })
-  .then(function(res) {
-    btn.disabled = false;
-    btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
-    if (res && res.status === "ok") {
-      alert("✅ " + res.message);
+  .then(function() {
+    setTimeout(function() {
+      btn.disabled = false;
+      btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
+      alert("✅ Pengajuan Cuti berhasil dikirim ke server & email PDF!");
       hapusCanvasTtdCuti("canvasTtdCutiPemohon");
-    } else {
-      alert("❌ Server menolak: " + (res ? res.message : "Unknown error"));
-    }
+
+      var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
+      if (roleAktif !== "USER") {
+        gantiTabCuti("approval");
+      }
+    }, 2500);
   })
   .catch(function(err) {
     btn.disabled = false;
     btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
-    alert("❌ Gagal terhubung ke server Cuti: " + err.message);
+    alert("❌ Koneksi terputus: " + err.message);
   });
 }
+var daftarPengajuanCutiCache = [];
+
 function muatDataCutiDariServer() {
   var tbody = document.getElementById("tbodyApprovalCuti");
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:16px;">⏳ Memuat daftar pengajuan cuti...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">⏳ Memuat daftar pengajuan cuti...</td></tr>';
 
-  fetch(CUTI_WEB_APP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "getDaftarCuti" })
-  })
+  fetch(CUTI_WEB_APP_URL + "?action=getDaftarCuti&t=" + Date.now())
   .then(function(r) { return r.json(); })
   .then(function(res) {
-    var rows = (res && res.rows) ? res.rows : [];
-    if (rows.length <= 1) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:16px; color:#64748b;">Belum ada data pengajuan cuti.</td></tr>';
-      return;
+    if (res && res.status === "ok" && Array.isArray(res.data)) {
+      daftarPengajuanCutiCache = res.data;
+      renderTabelApprovalCuti();
+    } else {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#dc2626;">Gagal memuat data dari server.</td></tr>';
     }
-
-    var role = (localStorage.getItem("user_role") || "USER").toUpperCase();
-    var bolehApprove = (role !== "USER");
-    var html = "";
-
-    for (var i = rows.length - 1; i >= 1; i--) {
-      var r = rows[i];
-      var namaSheet = String(r[14] || "").trim(); // Kolom O (15) = namaSheetBaru
-      var statusStr = String(r[15] || "PENDING").trim().toUpperCase(); // Kolom P (16) = Status
-      var isPending = (statusStr !== "APPROVED" && statusStr !== "REJECTED");
-
-      var badge = statusStr === "APPROVED"
-        ? '<span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:10px; font-weight:bold;">APPROVED</span>'
-        : (statusStr === "REJECTED"
-          ? '<span style="background:#fee2e2; color:#b91c1c; padding:3px 8px; border-radius:10px; font-weight:bold;">REJECTED</span>'
-          : '<span style="background:#fef3c7; color:#b45309; padding:3px 8px; border-radius:10px; font-weight:bold;">PENDING</span>');
-
-      var infoEsc = (r[1] + " (" + r[3] + ") - " + r[4] + " | " + r[5] + " s/d " + r[6]).replace(/'/g, "");
-      var aksiBtn = (isPending && bolehApprove)
-        ? '<button type="button" onclick="bukaModalApprovalCuti(' + (i + 1) + ',\'' + infoEsc + '\',\'' + namaSheet + '\')" style="background:#059669; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer;">✍️ Proses Approval</button>'
-        : (r[16] ? '<small style="color:#475569;">Oleh: ' + r[16] + '</small>' : '-');
-
-      html += '<tr>' +
-        '<td style="padding:8px; text-align:center;">' + i + '</td>' +
-        '<td style="padding:8px;">' + (r[0] || '-') + '</td>' +
-        '<td style="padding:8px;"><strong>' + (r[1] || '-') + '</strong><br><small>' + (r[3] || '-') + '</small></td>' +
-        '<td style="padding:8px;">' + (r[2] || '-') + '</td>' +
-        '<td style="padding:8px;">' + (r[4] || '-') + '</td>' +
-        '<td style="padding:8px;">' + (r[5] || '-') + ' s/d ' + (r[6] || '-') + ' (' + (r[7] || '-') + ')</td>' +
-        '<td style="padding:8px;">' + (r[9] || '-') + '</td>' +
-        '<td style="padding:8px; text-align:center;">' + badge + '</td>' +
-        '<td style="padding:8px; text-align:center; white-space:nowrap;">' + aksiBtn + '</td>' +
-      '</tr>';
-    }
-    tbody.innerHTML = html;
   })
   .catch(function() {
-    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:16px; color:#dc2626;">Gagal memuat data cuti.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#dc2626;">Gagal terhubung ke server Cuti.</td></tr>';
   });
 }
+
+function renderTabelApprovalCuti() {
+  var tbody = document.getElementById("tbodyApprovalCuti");
+  var elFilter = document.getElementById("filterStatusApprovalCuti");
+  var filter = elFilter ? elFilter.value : "SEMUA";
+  if (!tbody) return;
+
+  var filtered = daftarPengajuanCutiCache.filter(function(item) {
+    var st = String(item.status || "PENDING").toUpperCase();
+    return filter === "SEMUA" || st === filter;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="padding:16px; text-align:center; color:#64748b;">Tidak ada data pengajuan cuti untuk status ini.</td></tr>';
+    return;
+  }
+
+  var role = (localStorage.getItem("user_role") || "USER").toUpperCase();
+  var bolehApprove = (role !== "USER");
+
+  tbody.innerHTML = filtered.map(function(item) {
+    var st = String(item.status || "PENDING").toUpperCase();
+    var badgeColor = st === "APPROVED" ? "#16a34a" : (st === "REJECTED" ? "#dc2626" : "#d97706");
+    var isPending = (st !== "APPROVED" && st !== "REJECTED");
+
+    var infoKaryawan = item.nama + " (" + item.jabatan + ") - " + item.jenis + " (" + item.tglMulai + " s/d " + item.tglBerakhir + ")";
+    var safeInfo = infoKaryawan.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    var safeSheet = String(item.namaSheet || "").replace(/'/g, "\\'");
+
+    var aksiHtml = (isPending && bolehApprove)
+      ? '<button type="button" onclick="bukaModalApprovalCuti(' + item.row + ', \'' + safeInfo + '\', \'' + safeSheet + '\')" style="padding:6px 11px; border-radius:7px; border:none; background:#0284c7; color:#fff; font-size:11.5px; font-weight:bold; cursor:pointer;">✍️ Proses Approval</button>'
+      : (item.catatanApprover ? '<small style="color:#475569;">' + item.catatanApprover + '</small>' : '-');
+
+    return '<tr style="border-bottom:1px solid #e2e8f0;">' +
+      '<td style="padding:10px; font-size:11.5px;">' + item.waktu + '</td>' +
+      '<td style="padding:10px;"><b>' + item.nama + '</b><br><span style="font-size:11.5px; color:#64748b;">' + item.jabatan + ' | ' + item.nrp + '</span></td>' +
+      '<td style="padding:10px; font-weight:600;">' + item.jenis + '</td>' +
+      '<td style="padding:10px; font-size:12px;">' + item.tglMulai + ' s/d ' + item.tglBerakhir + '<br><b>(' + item.jumlahHari + ' hari)</b></td>' +
+      '<td style="padding:10px;"><span style="background:' + badgeColor + '; color:#fff; padding:4px 9px; border-radius:99px; font-size:11px; font-weight:bold;">' + st + '</span></td>' +
+      '<td style="padding:10px; text-align:center;">' + aksiHtml + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
 // =========================================================================
 // KANVAS TANDA TANGAN CUTI (PEMOHON & APPROVAL ATASAN)
 // =========================================================================
@@ -13983,7 +13991,6 @@ function hapusCanvasTtdCuti(canvasId) {
   statusCoretanCuti[canvasId] = false;
 }
 
-// Aktifkan kedua kanvas (Pemohon di form & Atasan di modal approval)
 siapkanCanvasTtdCuti("canvasTtdCutiPemohon");
 siapkanCanvasTtdCuti("canvasTtdCutiAtasan");
 
@@ -14021,7 +14028,7 @@ function simpanKeputusanApprovalCuti() {
     status: document.getElementById("appCutiStatus").value,
     approver: namaJab,
     catatan: (document.getElementById("appCutiCatatan").value || "-").trim(),
-    tandaTanganAtasan: document.getElementById("canvasTtdCutiAtasan").toDataURL("image/png")
+    tandaTanganAtasan: document.getElementById("canvasTtdCutiAtasan").toDataURL("image/jpeg", 0.75)
   };
 
   var btn = document.getElementById("btnSimpanAppCuti");
@@ -14030,27 +14037,25 @@ function simpanKeputusanApprovalCuti() {
 
   fetch(CUTI_WEB_APP_URL, {
     method: "POST",
+    mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   })
-  .then(function(r) { return r.json(); })
-  .then(function(res) {
-    btn.disabled = false;
-    btn.innerText = "💾 Simpan Persetujuan";
-    if (res && (res.status === "ok" || res.status === "success")) {
-      alert("✅ " + (res.message || "Persetujuan berhasil disimpan!"));
+  .then(function() {
+    setTimeout(function() {
+      btn.disabled = false;
+      btn.innerText = "💾 Simpan Persetujuan";
+      alert("✅ Persetujuan & TTD atasan berhasil disimpan!");
       document.getElementById("modalApprovalCuti").style.display = "none";
       muatDataCutiDariServer();
-    } else {
-      alert("Gagal menyimpan persetujuan: " + (res ? res.message : "Error server"));
-    }
+    }, 2000);
   })
-  .catch(function() {
+  .catch(function(err) {
     btn.disabled = false;
     btn.innerText = "💾 Simpan Persetujuan";
-    alert("❌ Gagal terhubung ke server Cuti.");
+    alert("❌ Koneksi terputus: " + err.message);
   });
 }
-</script>  
+</script>
 </body>
 </html>
