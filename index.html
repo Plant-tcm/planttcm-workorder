@@ -13685,7 +13685,7 @@ function bukaHalamanPapMandiri() {
     if (typeof muatDataServiceTCM === "function") muatDataServiceTCM(false);
   }
 }
-  const CUTI_WEB_APP_URL = "https://google.com";
+  const CUTI_WEB_APP_URL = WEB_APP_URL;
 
 function bukaHalamanCuti() {
   document.getElementById("dashboardMenu").style.display = "none";
@@ -13824,49 +13824,58 @@ function kirimFormPengajuanCuti() {
 
   fetch(CUTI_WEB_APP_URL, {
     method: "POST",
-    mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   })
-  .then(function() {
-    setTimeout(function() {
-      btn.disabled = false;
-      btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
-      alert("✅ Pengajuan Cuti berhasil dikirim ke server & email PDF!");
+  .then(function(r) { return r.json(); })
+  .then(function(res) {
+    btn.disabled = false;
+    btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
+    if (res && res.status === "ok") {
+      alert("✅ " + (res.message || "Pengajuan Cuti berhasil dikirim ke server & email PDF!"));
       hapusCanvasTtdCuti("canvasTtdCutiPemohon");
 
       var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
       if (roleAktif !== "USER") {
         gantiTabCuti("approval");
       }
-    }, 2500);
+    } else {
+      alert("❌ Gagal menyimpan di server: " + (res ? res.message : "Error tidak diketahui"));
+    }
   })
   .catch(function(err) {
     btn.disabled = false;
     btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
-    alert("❌ Koneksi terputus: " + err.message);
+    alert("❌ Gagal terhubung ke server: " + err.message);
   });
 }
-var daftarPengajuanCutiCache = [];
+
+  var daftarPengajuanCutiCache = [];
 
 function muatDataCutiDariServer() {
   var tbody = document.getElementById("tbodyApprovalCuti");
   if (!tbody) return;
   tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px;">⏳ Memuat daftar pengajuan cuti...</td></tr>';
 
-  fetch(CUTI_WEB_APP_URL + "?action=getDaftarCuti&t=" + Date.now())
-  .then(function(r) { return r.json(); })
-  .then(function(res) {
+  window.cbTerimaDaftarCuti = function(res) {
     if (res && res.status === "ok" && Array.isArray(res.data)) {
       daftarPengajuanCutiCache = res.data;
       renderTabelApprovalCuti();
     } else {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#dc2626;">Gagal memuat data dari server.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#dc2626;">Gagal memuat data: ' + (res ? res.message : "Error server") + '</td></tr>';
     }
-  })
-  .catch(function() {
+  };
+
+  var scLama = document.getElementById("scGetCuti");
+  if (scLama) scLama.remove();
+
+  var sc = document.createElement("script");
+  sc.id = "scGetCuti";
+  sc.onerror = function() {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#dc2626;">Gagal terhubung ke server Cuti.</td></tr>';
-  });
+  };
+  sc.src = CUTI_WEB_APP_URL + "?action=getDaftarCuti&callback=cbTerimaDaftarCuti&t=" + Date.now();
+  document.body.appendChild(sc);
 }
 
 function renderTabelApprovalCuti() {
@@ -14037,18 +14046,20 @@ function simpanKeputusanApprovalCuti() {
 
   fetch(CUTI_WEB_APP_URL, {
     method: "POST",
-    mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   })
-  .then(function() {
-    setTimeout(function() {
-      btn.disabled = false;
-      btn.innerText = "💾 Simpan Persetujuan";
-      alert("✅ Persetujuan & TTD atasan berhasil disimpan!");
+  .then(function(r) { return r.json(); })
+  .then(function(res) {
+    btn.disabled = false;
+    btn.innerText = "💾 Simpan Persetujuan";
+    if (res && res.status === "ok") {
+      alert("✅ " + (res.message || "Persetujuan & TTD atasan berhasil disimpan!"));
       document.getElementById("modalApprovalCuti").style.display = "none";
       muatDataCutiDariServer();
-    }, 2000);
+    } else {
+      alert("❌ Gagal menyimpan persetujuan: " + (res ? res.message : "Error server"));
+    }
   })
   .catch(function(err) {
     btn.disabled = false;
