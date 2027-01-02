@@ -5183,6 +5183,7 @@ var isRoleAll = (roleUser !== "USER" && roleUser !== "");
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
+      '<td style="text-align:center; white-space:nowrap;"><span style="background:' + (String(w.statusUnit || "").toUpperCase() === "RFU" ? '#dcfce7; color:#15803d;' : '#fee2e2; color:#b91c1c;') + ' padding:2px 8px; border-radius:10px; font-weight:bold; font-size:11px;">' + (w.statusUnit || '-') + '</span></td>' +
       '<td>' + w.component + '</td>' +
       '<td style="max-width:180px;">' + w.problemUnit + '</td>' +
       '<td style="max-width:210px;">' + w.detailAction + '</td>' +
