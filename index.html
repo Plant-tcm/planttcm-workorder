@@ -1999,6 +1999,57 @@
     border-radius: 8px !important;
   }
 }
+/* =========================================================
+   FIX KOLOM DETAIL ACTION & AKSI APPROVAL DI LAPTOP (17 KOLOM)
+   ========================================================= */
+@media (min-width: 769px) {
+  #pageApproval table {
+    table-layout: auto !important;
+    min-width: 1780px !important;
+  }
+
+  /* Kolom 7: Status Unit */
+  #pageApproval th:nth-child(7),
+  #pageApproval td:nth-child(7) {
+    width: 85px !important;
+    min-width: 85px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+
+  /* Kolom 9 (Problem) & Kolom 10 (Detail Action): Wajib turun baris & tidak meluber */
+  #pageApproval th:nth-child(9),
+  #pageApproval td:nth-child(9),
+  #pageApproval th:nth-child(10),
+  #pageApproval td:nth-child(10) {
+    width: 230px !important;
+    min-width: 210px !important;
+    max-width: 240px !important;
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+  }
+
+  /* Kolom 11: Aksi Approval (3 tombol jejer rapi tanpa tertabrak) */
+  #pageApproval th:nth-child(11),
+  #pageApproval td:nth-child(11) {
+    width: 185px !important;
+    min-width: 185px !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+
+  /* Kolom 12 - 16: Mekanik 1 s/d 5 */
+  #pageApproval td:nth-child(12),
+  #pageApproval td:nth-child(13),
+  #pageApproval td:nth-child(14),
+  #pageApproval td:nth-child(15),
+  #pageApproval td:nth-child(16) {
+    min-width: 115px !important;
+    white-space: nowrap !important;
+  }
+}
 
   </style>
 </head>
