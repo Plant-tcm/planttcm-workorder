@@ -3834,7 +3834,7 @@ html, body { overscroll-behavior-y: none; }
 
     <!-- PARETO DELAY DI DALAM KARTU YANG SAMA -->
     <div style="margin-top:18px; padding-top:14px; border-top:2px dashed #cbd5e1;">
-      <div class="sec" style="margin-top:0; border-left-color:#7c3aed;">Pareto Delay (Waiting Instruksi, Mobilisasi, Repair, Waiting Manpoer, Waiting Part, Waiting Tools, Rest, Cuaca, Plan Service, Insiden, Recomisioning, No OPT)</div>
+      <div class="sec" style="margin-top:0; border-left-color:#7c3aed;">Pareto Delay (Waiting Instruksi, Mobilisasi, Repair, Waiting Manpower, Waiting Part, Waiting Tools, Rest, Cuaca, Plan Service, Insiden, Recomisioning, No OPT)</div>
       <div id="chartDashDelay" class="grid-kpi-2kolom" style="margin:8px 0;"></div>
       <div class="table-wrap" style="max-height:300px;">
         <table>
@@ -6780,7 +6780,7 @@ function exportCSVTerfilter() {
     "DESCRIPTIONOFPROBLEM", "ACTIONTAKEN(REPAIRACTION)",
     "MECHANIC1", "MECHANIC2", "MECHANIC3", "MECHANIC4", "MECHANIC5", "MECHANIC6",
     "BDAGINGDAYS", "BDAGINGDAYS",
-    "Waiting Instruksi", "Mobilisasi", "Repair", "Waiting Manpoer", "Waiting Part", "Waiting Tools", "Rest", "Cuaca", "Plan Service", "Insiden", "Recomisioning", "No OPT",
+    "Waiting Instruksi", "Mobilisasi", "Repair", "Waiting Manpower", "Waiting Part", "Waiting Tools", "Rest", "Cuaca", "Plan Service", "Insiden", "Recomisioning", "No OPT",
     "TOTALHOURS"
   ];
 
@@ -10791,7 +10791,7 @@ var DAFTAR_NAMA_DELAY = [
   "Waiting Instruksi",
   "Mobilisasi",
   "Repair",
-  "Waiting Manpoer",
+  "Waiting Manpower",
   "Waiting Part",
   "Waiting Tools",
   "Rest",
@@ -10813,9 +10813,9 @@ function ekstrakJamDelayDariWO(w) {
   var sUp = String(w.actionType || "").trim().toUpperCase();
   var teksGabung = [w.problemUnit || "", w.detailAction || "", w.typeBreakdown || ""].join(" ").toUpperCase();
 
-  // Waiting Manpoer (Kolom AI): Selisih antara Jam BD sampai Jam Start Action
+  // Waiting Manpower (Kolom AI): Selisih antara Jam BD sampai Jam Start Action
   if (durasiWait > 0) {
-    hasil["Waiting Manpoer"] += durasiWait;
+    hasil["Waiting Manpower"] += durasiWait;
   }
 
   // Durasi utama Breakdown -> RFU
