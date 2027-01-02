@@ -3694,11 +3694,11 @@ html, body { overscroll-behavior-y: none; }
         </div>
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jabatan / Departemen *</label>
-          <input type="text" id="cutiJabatan" placeholder="Contoh: Mechanic / Plant" style="margin:0;">
+          <input type="text" id="cutiJabatan" readonly style="margin:0; font-weight:600;">
         </div>
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">NRP / Site *</label>
-          <input type="text" id="cutiNrp" placeholder="Contoh: 01225029 / TCM" style="margin:0; font-weight:600;">
+          <input type="text" id="cutiNrp" readonly style="margin:0; font-weight:600;">
         </div>
       </div>
     </div>
@@ -4995,6 +4995,7 @@ function prosesLogin() {
     localStorage.setItem("user_name", cocok.nama);
     localStorage.setItem("user_role", cocok.role);
     localStorage.setItem("user_section", cocok.section);
+    localStorage.setItem("user_username", cocok.user);
 
     document.getElementById("loginOverlay").style.display = "none";
     tampilkanMenuSesuaiRole();
@@ -13689,13 +13690,41 @@ function bukaHalamanCuti() {
   }
   document.getElementById("pagePengajuanCuti").style.display = "block";
 
-  // Isi otomatis Nama & NRP dari akun login aktif
-  document.getElementById("cutiNama").value = localStorage.getItem("user_name") || "";
-  document.getElementById("cutiNrp").value = localStorage.getItem("user_username") || "";
+  // Sembunyikan tab "2. Approval Atasan" jika role adalah USER
+  var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
+  var btnTabApproval = document.getElementById("tabCutiApproval");
+  if (btnTabApproval) {
+    btnTabApproval.style.display = (roleAktif === "USER") ? "none" : "inline-block";
+  }
+
+  var namaLogin = (localStorage.getItem("user_name") || "").trim();
+  var jabatanLogin = (localStorage.getItem("user_section") || "").trim();
+  var nrpLogin = (localStorage.getItem("user_username") || "").trim();
+
+  if ((!nrpLogin || !jabatanLogin || jabatanLogin === "-") && namaLogin && typeof DAFTAR_USER_OFFLINE !== "undefined") {
+    var akunMatch = DAFTAR_USER_OFFLINE.find(function(u) {
+      return String(u.nama || "").trim().toLowerCase() === namaLogin.toLowerCase();
+    });
+    if (akunMatch) {
+      if (!nrpLogin) nrpLogin = String(akunMatch.user || "").trim();
+      if (!jabatanLogin || jabatanLogin === "-") jabatanLogin = String(akunMatch.section || "").trim();
+    }
+  }
+
+  document.getElementById("cutiNama").value = namaLogin;
+  document.getElementById("cutiJabatan").value = (jabatanLogin && jabatanLogin !== "-") ? (jabatanLogin + " / PLANT") : "PLANT";
+  document.getElementById("cutiNrp").value = nrpLogin ? (nrpLogin + " / TCM") : "TCM";
+
   gantiTabCuti("form");
 }
 
 function gantiTabCuti(tab) {
+  var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
+  // Cegah role USER membuka tab approval meskipun dipanggil lewat fungsi
+  if (tab === "approval" && roleAktif === "USER") {
+    tab = "form";
+  }
+
   var isForm = (tab === "form");
   document.getElementById("boxCutiForm").style.display = isForm ? "block" : "none";
   document.getElementById("boxCutiApproval").style.display = isForm ? "none" : "block";
@@ -13707,7 +13736,6 @@ function gantiTabCuti(tab) {
 
   if (!isForm) muatDataCutiDariServer();
 }
-
 function hitungHariCutiOtomatis() {
   var m = document.getElementById("cutiTglMulai").value;
   var k = document.getElementById("cutiTglKembali").value;
@@ -13832,6 +13860,153 @@ function muatDataCutiDariServer() {
   })
   .catch(function() {
     tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:16px; color:#dc2626;">Gagal memuat data cuti.</td></tr>';
+  });
+}
+// =========================================================================
+// KANVAS TANDA TANGAN CUTI (PEMOHON & APPROVAL ATASAN)
+// =========================================================================
+var statusCoretanCuti = {
+  canvasTtdCutiPemohon: false,
+  canvasTtdCutiAtasan: false
+};
+
+function siapkanCanvasTtdCuti(canvasId) {
+  var c = document.getElementById(canvasId);
+  if (!c) return;
+  var ctx = c.getContext("2d");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = "#000000";
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  var sedangGambar = false;
+  var lastX = 0, lastY = 0;
+
+  function ambilPosisi(e) {
+    var rect = c.getBoundingClientRect();
+    var clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+    var clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (c.width / rect.width),
+      y: (clientY - rect.top) * (c.height / rect.height)
+    };
+  }
+
+  c.addEventListener("pointerdown", function(e) {
+    e.preventDefault();
+    c.setPointerCapture(e.pointerId);
+    sedangGambar = true;
+    var p = ambilPosisi(e);
+    lastX = p.x;
+    lastY = p.y;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(lastX + 0.5, lastY + 0.5);
+    ctx.stroke();
+    statusCoretanCuti[canvasId] = true;
+  });
+
+  c.addEventListener("pointermove", function(e) {
+    if (!sedangGambar) return;
+    e.preventDefault();
+    var p = ambilPosisi(e);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastX = p.x;
+    lastY = p.y;
+  });
+
+  c.addEventListener("pointerup", function(e) {
+    if (!sedangGambar) return;
+    sedangGambar = false;
+    c.releasePointerCapture(e.pointerId);
+  });
+
+  c.addEventListener("pointercancel", function() {
+    sedangGambar = false;
+  });
+}
+
+function hapusCanvasTtdCuti(canvasId) {
+  var c = document.getElementById(canvasId);
+  if (!c) return;
+  var ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  statusCoretanCuti[canvasId] = false;
+}
+
+// Aktifkan kedua kanvas (Pemohon di form & Atasan di modal approval)
+siapkanCanvasTtdCuti("canvasTtdCutiPemohon");
+siapkanCanvasTtdCuti("canvasTtdCutiAtasan");
+
+// =========================================================================
+// MODAL APPROVAL ATASAN (TANDA TANGAN ATASAN SAAT APPROVE)
+// =========================================================================
+function bukaModalApprovalCuti(rowNumber, infoKaryawan, namaSheet) {
+  document.getElementById("appCutiRow").value = rowNumber;
+  document.getElementById("appCutiNamaSheet").value = namaSheet || "";
+  document.getElementById("appCutiInfoKaryawan").innerText = infoKaryawan;
+
+  var namaAtasan = (localStorage.getItem("user_name") || "").trim();
+  var jabAtasan = (localStorage.getItem("user_section") || "").trim();
+  document.getElementById("appCutiNamaJabatan").value = namaAtasan + (jabAtasan && jabAtasan !== "-" ? " / " + jabAtasan : "");
+  document.getElementById("appCutiCatatan").value = "";
+
+  hapusCanvasTtdCuti("canvasTtdCutiAtasan");
+  document.getElementById("modalApprovalCuti").style.display = "flex";
+}
+
+function simpanKeputusanApprovalCuti() {
+  if (!statusCoretanCuti.canvasTtdCutiAtasan) {
+    return alert("Tanda tangan persetujuan atasan wajib diisi!");
+  }
+
+  var namaJab = (document.getElementById("appCutiNamaJabatan").value || "").trim();
+  if (!namaJab) {
+    return alert("Nama / Jabatan Atasan wajib diisi!");
+  }
+
+  var payload = {
+    action: "approveCuti",
+    row: parseInt(document.getElementById("appCutiRow").value, 10),
+    namaSheet: document.getElementById("appCutiNamaSheet").value,
+    status: document.getElementById("appCutiStatus").value,
+    approver: namaJab,
+    catatan: (document.getElementById("appCutiCatatan").value || "-").trim(),
+    tandaTanganAtasan: document.getElementById("canvasTtdCutiAtasan").toDataURL("image/png")
+  };
+
+  var btn = document.getElementById("btnSimpanAppCuti");
+  btn.disabled = true;
+  btn.innerText = "⏳ Menyimpan Persetujuan...";
+
+  fetch(CUTI_WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(res) {
+    btn.disabled = false;
+    btn.innerText = "💾 Simpan Persetujuan";
+    if (res && (res.status === "ok" || res.status === "success")) {
+      alert("✅ " + (res.message || "Persetujuan berhasil disimpan!"));
+      document.getElementById("modalApprovalCuti").style.display = "none";
+      muatDataCutiDariServer();
+    } else {
+      alert("Gagal menyimpan persetujuan: " + (res ? res.message : "Error server"));
+    }
+  })
+  .catch(function() {
+    btn.disabled = false;
+    btn.innerText = "💾 Simpan Persetujuan";
+    alert("❌ Gagal terhubung ke server Cuti.");
   });
 }
 </script>  
