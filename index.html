@@ -13914,7 +13914,7 @@ function renderTabelApprovalCuti() {
       '<td style="padding:10px; font-size:11.5px;">' + item.waktu + '</td>' +
       '<td style="padding:10px;"><b>' + item.nama + '</b><br><span style="font-size:11.5px; color:#64748b;">' + item.jabatan + ' | ' + item.nrp + '</span></td>' +
       '<td style="padding:10px; font-weight:600;">' + item.jenis + '</td>' +
-      '<td style="padding:10px; font-size:12px;">' + item.tglMulai + ' s/d ' + item.tglBerakhir + '<br><b>(' + item.jumlahHari + ' hari)</b></td>' +
+      '<td style="padding:10px; font-size:12px;">' + item.tglMulai + ' s/d ' + item.tglBerakhir + '<br><b>(' + String(item.jumlahHari || "").replace(/\s*hari\s*$/i, "") + ' hari)</b></td>' +
       '<td style="padding:10px;"><span style="background:' + badgeColor + '; color:#fff; padding:4px 9px; border-radius:99px; font-size:11px; font-weight:bold;">' + st + '</span></td>' +
       '<td style="padding:10px; text-align:center;">' + aksiHtml + '</td>' +
     '</tr>';
