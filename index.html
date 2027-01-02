@@ -3582,46 +3582,110 @@ html, body { overscroll-behavior-y: none; }
   </div>
 
   <!-- SUB-HALAMAN 1: FORM PENGAJUAN CUTI -->
-  <div id="boxCutiForm" style="max-width:720px; margin:0 auto;">
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
-      <div>
-        <label style="font-size:12px; font-weight:bold;">Nama Lengkap *</label>
-        <input type="text" id="cutiNama" placeholder="Nama Karyawan">
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:bold;">NRP *</label>
-        <input type="text" id="cutiNrp" placeholder="Contoh: 01225029">
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:bold;">Jabatan *</label>
-        <input type="text" id="cutiJabatan" placeholder="Contoh: Mechanic / Group Leader">
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:bold;">Jenis Pengajuan *</label>
-        <select id="cutiJenis">
-          <option value="Cuti">Cuti Periodik / Tahunan</option>
-          <option value="Jeda Kontrak">Jeda Kontrak</option>
-          <option value="Izin Khusus">Izin Khusus</option>
-        </select>
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:bold;">Tanggal Mulai Cuti *</label>
-        <input type="date" id="cutiTglMulai">
-      </div>
-      <div>
-        <label style="font-size:12px; font-weight:bold;">Tanggal Kembali Kerja *</label>
-        <input type="date" id="cutiTglKembali">
+  <!-- SUB-HALAMAN 1: FORM PENGAJUAN MENINGGALKAN SITE (SESUAI TEMPLATE FORM CUTI PLANT) -->
+  <div id="boxCutiForm" style="max-width:780px; margin:0 auto;">
+
+    <!-- A. DATA KARYAWAN -->
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:14px;">
+      <div style="font-weight:bold; color:#001f5b; font-size:13px; margin-bottom:10px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">A. Data Karyawan</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Nama Lengkap *</label>
+          <input type="text" id="cutiNama" placeholder="Nama Lengkap Karyawan">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Jabatan / Departemen *</label>
+          <input type="text" id="cutiJabatan" placeholder="Contoh: Mechanic / Plant">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">NRP / Site *</label>
+          <input type="text" id="cutiNrp" placeholder="Contoh: 01225029 / TCM">
+        </div>
       </div>
     </div>
-    <div style="margin-bottom:12px;">
-      <label style="font-size:12px; font-weight:bold;">Tujuan / Alamat Selama Cuti *</label>
-      <input type="text" id="cutiTujuan" placeholder="Contoh: Samarinda / Balikpapan / Banjarmasin">
+
+    <!-- B. JENIS PENGAJUAN -->
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:14px;">
+      <div style="font-weight:bold; color:#001f5b; font-size:13px; margin-bottom:10px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">B. Jenis Pengajuan</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
+        <label style="display:flex; align-items:center; gap:8px; background:#fff; border:1px solid #cbd5e1; padding:10px 12px; border-radius:6px; cursor:pointer; font-size:13px;">
+          <input type="radio" name="cutiJenisRadio" value="Jeda kontrak" style="width:auto; margin:0;">
+          <div>
+            <strong>Jeda kontrak</strong><br>
+            <span style="font-size:11px; color:#64748b; font-style:italic;">*(dicentang khusus bagi karyawan PKWT)</span>
+          </div>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; background:#fff; border:1px solid #cbd5e1; padding:10px 12px; border-radius:6px; cursor:pointer; font-size:13px;">
+          <input type="radio" name="cutiJenisRadio" value="Cuti" checked style="width:auto; margin:0;">
+          <div>
+            <strong>Cuti</strong><br>
+            <span style="font-size:11px; color:#64748b; font-style:italic;">*(dicentang khusus bagi karyawan PKWTT)</span>
+          </div>
+        </label>
+      </div>
     </div>
-    <div style="margin-bottom:14px;">
-      <label style="font-size:12px; font-weight:bold;">Keterangan / Keperluan Tambahan</label>
-      <textarea id="cutiKeterangan" rows="2" placeholder="Opsional..."></textarea>
+
+    <!-- C. RENCANA MENINGGALKAN SITE -->
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:14px;">
+      <div style="font-weight:bold; color:#001f5b; font-size:13px; margin-bottom:10px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">C. Rencana Meninggalkan Site</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Tanggal Mulai *</label>
+          <input type="date" id="cutiTglMulai" onchange="hitungHariCutiOtomatis()">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Tanggal Berakhir (Kembali on site) *</label>
+          <input type="date" id="cutiTglKembali" onchange="hitungHariCutiOtomatis()">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Jumlah Hari *</label>
+          <input type="number" id="cutiJumlahHari" placeholder="Otomatis / isi hari">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Moda Transportasi *</label>
+          <select id="cutiTransportasi">
+            <option value="Pesawat">Pesawat</option>
+            <option value="Travel / Mobil">Travel / Mobil</option>
+            <option value="Kapal Laut">Kapal Laut</option>
+            <option value="Bus">Bus</option>
+            <option value="Kendaraan Pribadi">Kendaraan Pribadi</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Domisili *</label>
+          <input type="text" id="cutiDomisili" placeholder="Contoh: Surabaya / Samarinda / Balikpapan">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Rute Penerbangan (PP)</label>
+          <input type="text" id="cutiRute" placeholder="Contoh: BPN - SUB - BPN (atau -)">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">No. HP *</label>
+          <input type="tel" id="cutiNoHp" placeholder="Contoh: 081234567890">
+        </div>
+      </div>
     </div>
-    <button type="button" id="btnKirimCuti" onclick="kirimFormPengajuanCuti()" style="width:100%; padding:12px; background:#059669; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer;">📤 Kirim Pengajuan Cuti</button>
+
+    <!-- D. PENGGANTI / BACKUP (OPTIONAL) -->
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px;">
+      <div style="font-weight:bold; color:#001f5b; font-size:13px; margin-bottom:10px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">D. Pengganti / Backup <span style="font-weight:normal; color:#64748b;">(optional)</span></div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Nama Pengganti</label>
+          <input type="text" id="cutiBackupNama" placeholder="Opsional">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Jabatan Pengganti</label>
+          <input type="text" id="cutiBackupJabatan" placeholder="Opsional">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">NRP Pengganti</label>
+          <input type="text" id="cutiBackupNrp" placeholder="Opsional">
+        </div>
+      </div>
+    </div>
+
+    <button type="button" id="btnKirimCuti" onclick="kirimFormPengajuanCuti()" style="width:100%; padding:12px; background:#059669; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer;">📤 Kirim Form Pengajuan Meninggalkan Site</button>
   </div>
 
   <!-- SUB-HALAMAN 2: APPROVAL ATASAN -->
@@ -13494,21 +13558,43 @@ function gantiTabCuti(tab) {
   if (!isForm) muatDataCutiDariServer();
 }
 
+function hitungHariCutiOtomatis() {
+  var m = document.getElementById("cutiTglMulai").value;
+  var k = document.getElementById("cutiTglKembali").value;
+  if (m && k) {
+    var d1 = new Date(m);
+    var d2 = new Date(k);
+    var selisih = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    if (selisih >= 0) {
+      document.getElementById("cutiJumlahHari").value = selisih;
+    }
+  }
+}
+
 function kirimFormPengajuanCuti() {
+  var jenisRadio = document.querySelector('input[name="cutiJenisRadio"]:checked');
+  var jenisVal = jenisRadio ? jenisRadio.value : "Cuti";
+
   var payload = {
     action: "submitCuti",
     nama: (document.getElementById("cutiNama").value || "").trim(),
-    nrp: (document.getElementById("cutiNrp").value || "").trim(),
     jabatan: (document.getElementById("cutiJabatan").value || "").trim(),
-    jenisPengajuan: document.getElementById("cutiJenis").value,
+    nrp: (document.getElementById("cutiNrp").value || "").trim(),
+    jenisPengajuan: jenisVal,
     tglMulai: document.getElementById("cutiTglMulai").value,
     tglKembali: document.getElementById("cutiTglKembali").value,
-    tujuan: (document.getElementById("cutiTujuan").value || "").trim(),
-    keterangan: (document.getElementById("cutiKeterangan").value || "").trim()
+    jumlahHari: (document.getElementById("cutiJumlahHari").value || "").trim(),
+    transportasi: document.getElementById("cutiTransportasi").value,
+    domisili: (document.getElementById("cutiDomisili").value || "").trim(),
+    rute: (document.getElementById("cutiRute").value || "-").trim(),
+    noHp: (document.getElementById("cutiNoHp").value || "").trim(),
+    backupNama: (document.getElementById("cutiBackupNama").value || "-").trim(),
+    backupJabatan: (document.getElementById("cutiBackupJabatan").value || "-").trim(),
+    backupNrp: (document.getElementById("cutiBackupNrp").value || "-").trim()
   };
 
-  if (!payload.nama || !payload.nrp || !payload.jabatan || !payload.tglMulai || !payload.tglKembali || !payload.tujuan) {
-    return alert("Harap lengkapi semua kolom bertanda *!");
+  if (!payload.nama || !payload.jabatan || !payload.nrp || !payload.tglMulai || !payload.tglKembali || !payload.domisili || !payload.noHp) {
+    return alert("Harap lengkapi semua kolom bertanda * (Nama, Jabatan, NRP/Site, Tanggal Mulai, Tanggal Berakhir, Domisili, No. HP)!");
   }
   if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk mengirim pengajuan cuti.");
 
@@ -13522,16 +13608,16 @@ function kirimFormPengajuanCuti() {
   })
   .then(function(r) { return r.json(); })
   .then(function(res) {
-    btn.disabled = false; btn.innerText = "📤 Kirim Pengajuan Cuti";
+    btn.disabled = false; btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
     if (res && (res.status === "ok" || res.status === "success")) {
-      alert("✅ Pengajuan Cuti berhasil dikirim dan menunggu Approval Atasan!");
+      alert("✅ Form Pengajuan Meninggalkan Site berhasil dikirim!");
       gantiTabCuti("approval");
     } else {
       alert("Gagal mengirim: " + (res ? res.message : "Error server"));
     }
   })
   .catch(function() {
-    btn.disabled = false; btn.innerText = "📤 Kirim Pengajuan Cuti";
+    btn.disabled = false; btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
     alert("❌ Gagal terhubung ke server Cuti.");
   });
 }
