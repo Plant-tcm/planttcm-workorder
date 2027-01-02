@@ -2050,6 +2050,101 @@
     white-space: nowrap !important;
   }
 }
+/* =========================================================
+   MODERNISASI HALAMAN 9: PENGAJUAN CUTI (#pagePengajuanCuti)
+   ========================================================= */
+#pagePengajuanCuti #boxCutiForm {
+  max-width: 100% !important;
+}
+
+/* Kartu Section (A, B, C, D, E) */
+#pagePengajuanCuti #boxCutiForm > div {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-left: 4px solid #059669 !important;
+  border-radius: 12px !important;
+  padding: 16px 18px !important;
+  margin-bottom: 16px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
+}
+
+/* Judul Tiap Section */
+#pagePengajuanCuti #boxCutiForm > div > div:first-child {
+  color: #0b192c !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 14px !important;
+}
+
+/* Input & Select di Halaman Cuti */
+#pagePengajuanCuti input[type="text"],
+#pagePengajuanCuti input[type="date"],
+#pagePengajuanCuti input[type="tel"],
+#pagePengajuanCuti select {
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 9px !important;
+  padding: 9px 11px !important;
+  font-size: 13px !important;
+  background-color: #f8fafc !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#pagePengajuanCuti input:focus,
+#pagePengajuanCuti select:focus {
+  border-color: #059669 !important;
+  background-color: #ffffff !important;
+  outline: none !important;
+}
+
+#pagePengajuanCuti input[readonly] {
+  background-color: #e2e8f0 !important;
+  color: #334155 !important;
+  cursor: not-allowed;
+}
+
+/* Pilihan Radio Jenis Pengajuan (Jeda Kontrak / Cuti) */
+#pagePengajuanCuti label:has(input[name="cutiJenisRadio"]) {
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 12px 14px !important;
+  transition: all 0.15s ease;
+}
+
+#pagePengajuanCuti label:has(input[name="cutiJenisRadio"]:checked) {
+  border-color: #059669 !important;
+  background-color: #ecfdf5 !important;
+}
+
+/* Tombol Kirim Utama */
+#pagePengajuanCuti #btnKirimCuti {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+  font-size: 14.5px !important;
+  letter-spacing: 0.3px;
+  box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.4) !important;
+  transition: transform 0.15s ease;
+}
+
+#pagePengajuanCuti #btnKirimCuti:hover {
+  transform: translateY(-1px);
+}
+
+/* Penyesuaian Layar HP */
+@media (max-width: 768px) {
+  #pagePengajuanCuti.box {
+    margin: 8px 0 !important;
+    border-radius: 14px !important;
+  }
+  #pagePengajuanCuti > div:first-child {
+    padding: 16px !important;
+  }
+  #pagePengajuanCuti > div:nth-child(2) {
+    padding: 14px !important;
+  }
+}
 
   </style>
 </head>
@@ -3568,18 +3663,23 @@ html, body { overscroll-behavior-y: none; }
 <!-- =========================================================================
      HALAMAN 9: PENGAJUAN CUTI (1. FORM PENGAJUAN CUTI & 2. APPROVAL ATASAN)
      ========================================================================= -->
-<div id="pagePengajuanCuti" class="box" style="display:none; max-width:98%; margin:20px auto; padding:24px;">
-  <div style="text-align:center; margin-bottom:16px;">
-    <h2 style="margin:0 0 4px 0; color:#001f5b;">🏖️ PENGAJUAN &amp; APPROVAL CUTI KARYAWAN</h2>
-    <div class="sub" style="color:#64748b; font-size:13px;">Pengajuan meninggalkan site (Cuti / Jeda Kontrak) &amp; persetujuan atasan langsung</div>
+<div id="pagePengajuanCuti" class="box" style="display:none; max-width:920px; margin:16px auto; padding:0; border-radius:18px; border:1px solid #e2e8f0; box-shadow:0 12px 30px -10px rgba(15,23,42,0.1); overflow:hidden;">
+  
+  <!-- Header Gelap Elegan Menyatu Penuh -->
+  <div style="background:linear-gradient(135deg, #0b192c 0%, #162b4d 100%); color:#ffffff; padding:20px 24px;">
+    <h2 style="margin:0 0 4px 0; color:#ffffff; text-align:left; font-size:19px; letter-spacing:0.3px;">🏖️ PENGAJUAN &amp; APPROVAL CUTI KARYAWAN</h2>
+    <div style="color:#cbd5e1; font-size:12.5px; text-align:left;">Pengajuan meninggalkan site (Cuti / Jeda Kontrak) &amp; persetujuan atasan langsung</div>
   </div>
 
-  <!-- Navigasi 2 Sub-Menu -->
-  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
-    <button type="button" id="tabCutiForm" onclick="gantiTabCuti('form')" style="padding:8px 16px; border-radius:6px; border:none; background:#059669; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">1. Form Pengajuan Cuti</button>
-    <button type="button" id="tabCutiApproval" onclick="gantiTabCuti('approval')" style="padding:8px 16px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:bold; font-size:13px; cursor:pointer;">2. Approval Atasan</button>
-    <button type="button" onclick="muatDataCutiDariServer()" style="margin-left:auto; padding:8px 14px; border-radius:6px; border:none; background:#0d6efd; color:#fff; font-weight:bold; font-size:12px; cursor:pointer;">🔄 Refresh Data</button>
-  </div>
+  <!-- Isi Konten dengan Padding Rapi -->
+  <div style="padding:20px 24px;">
+
+    <!-- Navigasi Sub-Menu Modern -->
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#f1f5f9; padding:8px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:20px;">
+      <button type="button" id="tabCutiForm" onclick="gantiTabCuti('form')" style="padding:8px 16px; border-radius:9px; border:none; background:#059669; color:#fff; font-weight:700; font-size:12.5px; cursor:pointer; box-shadow:0 2px 5px rgba(5,150,105,0.25);">1. Form Pengajuan Cuti</button>
+      <button type="button" id="tabCutiApproval" onclick="gantiTabCuti('approval')" style="padding:8px 16px; border-radius:9px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:700; font-size:12.5px; cursor:pointer;">2. Approval Atasan</button>
+      <button type="button" onclick="muatDataCutiDariServer()" style="margin-left:auto; padding:8px 14px; border-radius:9px; border:none; background:#0284c7; color:#fff; font-weight:700; font-size:12.5px; cursor:pointer;">🔄 Refresh Data</button>
+    </div>
 
   <!-- SUB-HALAMAN 1: FORM PENGAJUAN MENINGGALKAN SITE -->
   <div id="boxCutiForm" style="max-width:860px; margin:0 auto;">
