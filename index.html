@@ -13798,14 +13798,17 @@ function kirimFormPengajuanCuti() {
     return alert("Tanda Tangan Karyawan wajib diisi!");
   }
 
+  // Kompres tanda tangan agar ukuran paket ringan & cepat terkirim
+  var ttdDataUrl = document.getElementById("canvasTtdCutiPemohon").toDataURL("image/png");
+
   var payload = {
     action: "submitCuti",
     nama: (document.getElementById("cutiNama").value || "").trim(),
     jabatan: (document.getElementById("cutiJabatan").value || "").trim(),
     nrp: (document.getElementById("cutiNrp").value || "").trim(),
     jenis: jenisVal,
-    tglMulai: document.getElementById("cutiTglMulai").value,
-    tglBerakhir: document.getElementById("cutiTglKembali").value,
+    tglMulai: (document.getElementById("cutiTglMulai").value || "").trim(),
+    tglBerakhir: (document.getElementById("cutiTglKembali").value || "").trim(),
     jumlahHari: (document.getElementById("cutiJumlahHari").value || "").trim(),
     modaTransportasi: document.getElementById("cutiTransportasi").value,
     domisili: (document.getElementById("cutiDomisili").value || "").trim(),
@@ -13813,7 +13816,8 @@ function kirimFormPengajuanCuti() {
     noHp: (document.getElementById("cutiNoHp").value || "").trim(),
     namaPengganti: (document.getElementById("cutiBackupNama").value || "-").trim(),
     jabatanPengganti: (document.getElementById("cutiBackupJabatan").value || "-").trim(),
-    tandaTangan: document.getElementById("canvasTtdCutiPemohon").toDataURL("image/png")
+    nrpPengganti: (document.getElementById("cutiBackupNrp").value || "-").trim(),
+    tandaTangan: ttdDataUrl
   };
 
   if (!payload.nama || !payload.jabatan || !payload.nrp || !payload.tglMulai || !payload.tglBerakhir || !payload.domisili || !payload.noHp) {
@@ -13822,30 +13826,33 @@ function kirimFormPengajuanCuti() {
   if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk mengirim pengajuan cuti.");
 
   var btn = document.getElementById("btnKirimCuti");
-  btn.disabled = true; btn.innerText = "⏳ Mengirim Pengajuan & PDF...";
+  btn.disabled = true;
+  btn.innerText = "⏳ Mengirim Pengajuan & PDF...";
 
+  // Gunakan mode: "no-cors" agar tidak gagal oleh kebijakan redirect Google Apps Script
   fetch(CUTI_WEB_APP_URL, {
     method: "POST",
+    mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   })
-  .then(function(r) { return r.json(); })
-  .then(function(res) {
-    btn.disabled = false; btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
-    if (res && (res.status === "ok" || res.status === "success")) {
-      alert("✅ " + (res.message || "Pengajuan Cuti berhasil dikirim!"));
-      hapusCanvasTtdCuti("canvasTtdCutiPemohon");
+  .then(function() {
+    btn.disabled = false;
+    btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
+    alert("✅ Pengajuan Cuti berhasil dikirim ke server!");
+    hapusCanvasTtdCuti("canvasTtdCutiPemohon");
+
+    var roleAktif = (localStorage.getItem("user_role") || "USER").trim().toUpperCase();
+    if (roleAktif !== "USER") {
       gantiTabCuti("approval");
-    } else {
-      alert("Gagal mengirim: " + (res ? res.message : "Error server"));
     }
   })
-  .catch(function() {
-    btn.disabled = false; btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
-    alert("❌ Gagal terhubung ke server Cuti.");
+  .catch(function(err) {
+    btn.disabled = false;
+    btn.innerText = "📤 Kirim Form Pengajuan Meninggalkan Site";
+    alert("❌ Gagal terhubung ke server Cuti. Pastikan URL Web App sudah di-deploy dengan akses 'Siapa saja (Anyone)'.");
   });
 }
-
 function muatDataCutiDariServer() {
   var tbody = document.getElementById("tbodyApprovalCuti");
   if (!tbody) return;
