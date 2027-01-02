@@ -13906,9 +13906,14 @@ function renderTabelApprovalCuti() {
     var safeInfo = infoKaryawan.replace(/'/g, "\\'").replace(/"/g, "&quot;");
     var safeSheet = String(item.namaSheet || "").replace(/'/g, "\\'");
 
-    var aksiHtml = (isPending && bolehApprove)
-      ? '<button type="button" onclick="bukaModalApprovalCuti(' + item.row + ', \'' + safeInfo + '\', \'' + safeSheet + '\')" style="padding:6px 11px; border-radius:7px; border:none; background:#0284c7; color:#fff; font-size:11.5px; font-weight:bold; cursor:pointer;">✍️ Proses Approval</button>'
-      : (item.catatanApprover ? '<small style="color:#475569;">' + item.catatanApprover + '</small>' : '-');
+    var btnPdfHtml = '<button type="button" id="btnPdfCuti_' + item.row + '" onclick="cetakPdfFormCuti(' + item.row + ', \'' + safeSheet + '\', \'' + String(item.nama || "Karyawan").replace(/'/g, "\\'") + '\')" style="padding:6px 10px; border-radius:7px; border:none; background:#dc2626; color:#fff; font-size:11.5px; font-weight:bold; cursor:pointer;">🖨️ Cetak PDF</button>';
+
+    var aksiHtml = '<div style="display:flex; flex-direction:column; gap:5px; align-items:center;">' +
+      ((isPending && bolehApprove)
+        ? '<button type="button" onclick="bukaModalApprovalCuti(' + item.row + ', \'' + safeInfo + '\', \'' + safeSheet + '\')" style="padding:6px 11px; border-radius:7px; border:none; background:#0284c7; color:#fff; font-size:11.5px; font-weight:bold; cursor:pointer;">✍️ Proses Approval</button>'
+        : (item.catatanApprover ? '<small style="color:#475569;">' + item.catatanApprover + '</small>' : '')) +
+      btnPdfHtml +
+    '</div>';
 
     return '<tr style="border-bottom:1px solid #e2e8f0;">' +
       '<td style="padding:10px; font-size:11.5px;">' + item.waktu + '</td>' +
@@ -13919,6 +13924,51 @@ function renderTabelApprovalCuti() {
       '<td style="padding:10px; text-align:center;">' + aksiHtml + '</td>' +
     '</tr>';
   }).join("");
+}
+
+function cetakPdfFormCuti(rowNumber, namaSheet, namaKaryawan) {
+  if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk membuat PDF dari template Sheet Form.");
+
+  var btn = document.getElementById("btnPdfCuti_" + rowNumber);
+  var teksAsli = btn ? btn.innerHTML : "🖨️ Cetak PDF";
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = "⏳ Membuat PDF...";
+  }
+
+  window.cbDownloadPdfCuti = function(res) {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = teksAsli;
+    }
+    if (res && res.status === "ok" && res.base64) {
+      var byteChars = atob(res.base64);
+      var byteNums = new Array(byteChars.length);
+      for (var i = 0; i < byteChars.length; i++) {
+        byteNums[i] = byteChars.charCodeAt(i);
+      }
+      var blob = new Blob([new Uint8Array(byteNums)], { type: "application/pdf" });
+      var url = URL.createObjectURL(blob);
+      window.open(url, "_blank");
+    } else {
+      alert("❌ Gagal membuat PDF: " + (res ? res.message : "Error server"));
+    }
+  };
+
+  var scLama = document.getElementById("scPdfCuti");
+  if (scLama) scLama.remove();
+
+  var sc = document.createElement("script");
+  sc.id = "scPdfCuti";
+  sc.onerror = function() {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = teksAsli;
+    }
+    alert("❌ Gagal terhubung ke server PDF Cuti.");
+  };
+  sc.src = CUTI_WEB_APP_URL + "?action=downloadPdfCuti&namaSheet=" + encodeURIComponent(namaSheet || "") + "&callback=cbDownloadPdfCuti&t=" + Date.now();
+  document.body.appendChild(sc);
 }
 
 // =========================================================================
