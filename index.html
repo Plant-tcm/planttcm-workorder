@@ -1760,6 +1760,135 @@
   #pagePapMandiri tbody tr { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 6px 10px !important; background: #fff !important; border: 1px solid #cbd5e1 !important; border-radius: 14px !important; padding: 12px !important; }
   #pagePapMandiri tbody td { display: block !important; border: none !important; padding: 3px 0 !important; white-space: normal !important; font-size: 12.5px !important; }
 }
+/* =========================================================
+   FIX URUTAN KARTU APPROVAL DI HP (SETELAH TAMBAH STATUS UNIT)
+   ========================================================= */
+@media (max-width: 768px) {
+  /* Kolom 7: Status Unit (RFU/BD) */
+  #pageApproval tbody td:nth-child(7) {
+    grid-column: 1 / -1 !important;
+    text-align: left !important;
+  }
+  #pageApproval tbody td:nth-child(7)::before {
+    content: "📌 Status Unit: ";
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  /* Kolom 8: Component */
+  #pageApproval tbody td:nth-child(8) {
+    grid-column: 1 / -1 !important;
+    font-weight: 700 !important;
+    color: #0369a1 !important;
+    background: none !important;
+    border: none !important;
+    padding: 3px 0 !important;
+  }
+  #pageApproval tbody td:nth-child(8)::before {
+    content: "🔧 Component: " !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+  }
+
+  /* Kolom 9: Problem */
+  #pageApproval tbody td:nth-child(9) {
+    grid-column: 1 / -1 !important;
+    color: #334155 !important;
+    background: none !important;
+    border: none !important;
+    padding: 3px 0 !important;
+  }
+  #pageApproval tbody td:nth-child(9)::before {
+    content: "⚠️ Problem: " !important;
+    color: #b91c1c !important;
+    font-weight: 700 !important;
+  }
+
+  /* Kolom 10: Detail Action (Kotak Kuning) */
+  #pageApproval tbody td:nth-child(10) {
+    grid-column: 1 / -1 !important;
+    display: block !important;
+    width: 100% !important;
+    background: #fffbeb !important;
+    border: 1px solid #fcd34d !important;
+    border-left: 4px solid #f59e0b !important;
+    border-radius: 10px !important;
+    padding: 9px 12px !important;
+    color: #78350f !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  #pageApproval tbody td:nth-child(10)::before {
+    content: "🛠️ Action: " !important;
+    font-weight: 700 !important;
+    color: #b45309 !important;
+  }
+
+  /* Kolom 11: Tombol Approve / Reject / Edit (3 Kolom Penuh) */
+  #pageApproval tbody td:nth-child(11) {
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    background: none !important;
+    padding: 4px 0 !important;
+    margin: 4px 0 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  #pageApproval tbody td:nth-child(11)::before {
+    content: none !important;
+  }
+  #pageApproval tbody td:nth-child(11) button {
+    width: 100% !important;
+    padding: 10px 6px !important;
+    border-radius: 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+  }
+
+  /* Kolom 12 - 16: Mekanik 1 s/d 5 */
+  #pageApproval tbody td:nth-child(12),
+  #pageApproval tbody td:nth-child(13),
+  #pageApproval tbody td:nth-child(14),
+  #pageApproval tbody td:nth-child(15),
+  #pageApproval tbody td:nth-child(16) {
+    background: #f1f5f9 !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    color: #334155 !important;
+    font-weight: 600 !important;
+  }
+  #pageApproval tbody td:nth-child(12)::before,
+  #pageApproval tbody td:nth-child(13)::before,
+  #pageApproval tbody td:nth-child(14)::before,
+  #pageApproval tbody td:nth-child(15)::before,
+  #pageApproval tbody td:nth-child(16)::before {
+    content: "👷 " !important;
+  }
+
+  /* Kolom 17: Foto Dokumentasi */
+  #pageApproval tbody td:nth-child(17) {
+    grid-column: 1 / -1 !important;
+  }
+  #pageApproval tbody td:nth-child(17) > div {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+    margin-top: 4px !important;
+  }
+  #pageApproval tbody td:nth-child(17) img {
+    width: 100% !important;
+    height: 68px !important;
+    object-fit: cover !important;
+    border-radius: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+}
 
   </style>
 </head>
