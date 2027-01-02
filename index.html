@@ -3834,7 +3834,7 @@ html, body { overscroll-behavior-y: none; }
 
     <!-- PARETO DELAY DI DALAM KARTU YANG SAMA -->
     <div style="margin-top:18px; padding-top:14px; border-top:2px dashed #cbd5e1;">
-      <div class="sec" style="margin-top:0; border-left-color:#7c3aed;">Pareto Delay (WI, MOB, RP, WM, WP, WTO, REST, CUACA, PS, INSD, RECOM, No OPT)</div>
+      <div class="sec" style="margin-top:0; border-left-color:#7c3aed;">Pareto Delay (Waiting Instruksi, Mobilisasi, Repair, Waiting Manpoer, Waiting Part, Waiting Tools, Rest, Cuaca, Plan Service, Insiden, Recomisioning, No OPT)</div>
       <div id="chartDashDelay" class="grid-kpi-2kolom" style="margin:8px 0;"></div>
       <div class="table-wrap" style="max-height:300px;">
         <table>
@@ -6780,7 +6780,7 @@ function exportCSVTerfilter() {
     "DESCRIPTIONOFPROBLEM", "ACTIONTAKEN(REPAIRACTION)",
     "MECHANIC1", "MECHANIC2", "MECHANIC3", "MECHANIC4", "MECHANIC5", "MECHANIC6",
     "BDAGINGDAYS", "BDAGINGDAYS",
-    "WI", "MOB", "RP", "WM", "WP", "WTO", "REST", "CUACA", "PS", "INSD", "RECOM", "No OPT",
+    "Waiting Instruksi", "Mobilisasi", "Repair", "Waiting Manpoer", "Waiting Part", "Waiting Tools", "Rest", "Cuaca", "Plan Service", "Insiden", "Recomisioning", "No OPT",
     "TOTALHOURS"
   ];
 
@@ -10787,7 +10787,21 @@ function renderDashboardKPI() {
   renderRekapGreasingDashboard(semuaWO, bln, thn, secFilter);
   renderParetoDelayDashboard(semuaWO, bln, thn, periode, secFilter);
 }
-var DAFTAR_NAMA_DELAY = ["WI", "MOB", "RP", "WM", "WP", "WTO", "REST", "CUACA", "PS", "INSD", "RECOM", "No OPT"];
+var DAFTAR_NAMA_DELAY = [
+  "Waiting Instruksi",
+  "Mobilisasi",
+  "Repair",
+  "Waiting Manpoer",
+  "Waiting Part",
+  "Waiting Tools",
+  "Rest",
+  "Cuaca",
+  "Plan Service",
+  "Insiden",
+  "Recomisioning",
+  "No OPT"
+];
+
 
 function ekstrakJamDelayDariWO(w) {
   var hasil = {};
@@ -10799,42 +10813,42 @@ function ekstrakJamDelayDariWO(w) {
   var sUp = String(w.actionType || "").trim().toUpperCase();
   var teksGabung = [w.problemUnit || "", w.detailAction || "", w.typeBreakdown || ""].join(" ").toUpperCase();
 
-  // WM (Kolom AI): Selisih antara Jam BD sampai Jam Start Action
+  // Waiting Manpoer (Kolom AI): Selisih antara Jam BD sampai Jam Start Action
   if (durasiWait > 0) {
-    hasil["WM"] += durasiWait;
+    hasil["Waiting Manpoer"] += durasiWait;
   }
 
   // Durasi utama Breakdown -> RFU
   if (durasiTotal > 0) {
     if ((rUp === "SCM CLOSE" && sUp === "SERVICE") || sUp === "SERVICE") {
-      hasil["PS"] += durasiTotal;
+      hasil["Plan Service"] += durasiTotal;
     } else if (/\bINSIDEN|\bINSD\b|\bACCIDENT|\bTABRAK|\bREBAH|\bTERPEROSOK/.test(teksGabung)) {
-      hasil["INSD"] += durasiTotal;
+      hasil["Insiden"] += durasiTotal;
     } else if (/\bRECOM|\bREKOMENDASI/.test(teksGabung)) {
-      hasil["RECOM"] += durasiTotal;
+      hasil["Recomisioning"] += durasiTotal;
     } else if (/\bNO\s*OPT|\bNO\s*OPERATOR/.test(teksGabung)) {
       hasil["No OPT"] += durasiTotal;
     } else if (/\bCUACA|\bHUJAN|\bRAIN|\bSLIPPERY/.test(teksGabung)) {
-      hasil["CUACA"] += durasiTotal;
+      hasil["Cuaca"] += durasiTotal;
     } else if (/\bREST|\bISTIRAHAT/.test(teksGabung)) {
-      hasil["REST"] += durasiTotal;
+      hasil["Rest"] += durasiTotal;
     } else if (/\bWTO|\bWAIT\s*TOOLS/.test(teksGabung)) {
-      hasil["WTO"] += durasiTotal;
+      hasil["Waiting Tools"] += durasiTotal;
     } else if (rUp === "SCM" || /\bWP\b|\bWAIT\s*PART/.test(teksGabung)) {
-      hasil["WP"] += durasiTotal;
+      hasil["Waiting Part"] += durasiTotal;
     } else if (/\bMOB\b|\bMOBILISASI/.test(teksGabung)) {
-      hasil["MOB"] += durasiTotal;
+      hasil["Mobilisasi"] += durasiTotal;
     } else if (/\bWI\b|\bWAIT\s*INSPECTION/.test(teksGabung)) {
-      hasil["WI"] += durasiTotal;
+      hasil["Waiting Instruksi"] += durasiTotal;
     } else if (rUp === "SCM CLOSE" || rUp === "USM CLOSE" || rUp === "USM" || durasiTotal > 0) {
-      hasil["RP"] += durasiTotal;
+      hasil["Repair"] += durasiTotal;
     }
   }
 
   return hasil;
 }
 
-function renderParetoDelayDashboard(semuaWO, bln, thn, periode, secFilter) {
+  function renderParetoDelayDashboard(semuaWO, bln, thn, periode, secFilter) {
   var tbody = document.getElementById("tbodyDashDelay");
   var chartEl = document.getElementById("chartDashDelay");
   if (!tbody) return;
