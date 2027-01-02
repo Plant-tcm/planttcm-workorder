@@ -4437,112 +4437,60 @@ function sinkronDataDariSheet(manual) {
       jmlDihapus = sebelumHapus - sudahSyncLokal.length;
     }
 
-    // C. Parsing hanya baris WO baru atau yang statusnya berubah dari server
+    // C. Parsing hanya baris WO baru atau yang statusnya berubah dari server (FORMAT DBR)
     var updateMap = {};
     if (res.wo && res.wo.length > 1) {
       for (var k = 1; k < res.wo.length; k++) {
         var row = res.wo[k];
-        var noWO = String(row[1] || "").trim();
+        var noWO = String(row[44] || "").trim(); // Kolom AS = NOMOR_WO
         if (!noWO) continue;
 
         var adaLokal = lokalWO.find(function(item) { return (item.nomorWO || item.noWO) === noWO; });
-        var semuaLinkTTD = [];
-        for (var c2 = 21; c2 <= 28; c2++) {
-          var val2 = String(row[c2] || "").trim();
-          if (val2.startsWith("data:image") || val2.indexOf("http") === 0) {
-            semuaLinkTTD.push(val2);
-          }
-        }
-        var ttd1Sheet = semuaLinkTTD[0] || "";
-        var ttd2Sheet = semuaLinkTTD[1] || "";
-        var jab2Raw = String(row[27] || "").trim();
+        var ttd1Sheet = String(row[52] || "").trim(); // Kolom BA = TTD_1
+        var ttd2Sheet = String(row[56] || "").trim(); // Kolom BE = TTD_2
+        var jab2Raw   = String(row[55] || "").trim(); // Kolom BD = JABATAN_2
         var jab2Clean = (jab2Raw && jab2Raw.indexOf("http") === -1) ? jab2Raw : "Group Leader";
-
+        var mpGabung  = [row[23], row[24], row[25], row[26], row[27]]
+          .map(function(m, idx) { return String(m || "").trim() ? ((idx + 1) + ". " + String(m).trim()) : ""; })
+          .filter(Boolean).join("; ");
 
         updateMap[noWO] = {
           id: adaLokal ? adaLokal.id : (100000 + k),
           nomorWO: noWO,
-          tanggal: String(row[2] || "").slice(0, 10),
-          lokasi: String(row[3] || ""),
-          nomorUnit: String(row[4] || ""),
-          hmUnit: String(row[5] || ""),
-          statusUnit: String(row[6] || ""),
-          shift: String(row[7] || ""),
-          jamBD: (rapikanJamCetak(row[8]) === "-") ? "" : rapikanJamCetak(row[8]),
-          jamStart: (rapikanJamCetak(row[9]) === "-") ? "" : rapikanJamCetak(row[9]),
-          jamRFU: (rapikanJamCetak(row[10]) === "-") ? "" : rapikanJamCetak(row[10]),
-          manPower: String(row[11] || ""),
-          typeBreakdown: String(row[12] || ""),
-          actionType: String(row[13] || ""),
-          component: String(row[14] || ""),
-          subComponent: String(row[31] || ""),
-          problemUnit: String(row[15] || ""),
-          detailAction: String(row[16] || ""),
-          partReplacement: String(row[17] || ""),
-          planBacklog: String(row[18] || ""),
-          nama1: String(row[19] || ""),
-          jabatan1: String(row[20] || ""),
+          tanggal: normalisasiTanggalYMD(row[9] || row[0]), // Kolom J / A
+          lokasi: String(row[45] || ""),                   // Kolom AT = LOKASI
+          nomorUnit: String(row[7] || ""),                 // Kolom H = UNITNUMBER
+          hmUnit: String(row[8] || ""),                    // Kolom I = HM
+          statusUnit: String(row[4] || ""),                // Kolom E = STATUSUNIT
+          shift: String(row[46] || ""),                    // Kolom AU = SHIFT
+          jamBD: (rapikanJamCetak(row[10]) === "-") ? "" : rapikanJamCetak(row[10]),    // Kolom K
+          jamStart: (rapikanJamCetak(row[47]) === "-") ? "" : rapikanJamCetak(row[47]), // Kolom AV
+          jamRFU: (rapikanJamCetak(row[12]) === "-") ? "" : rapikanJamCetak(row[12]),   // Kolom M
+          manPower: mpGabung,
+          typeBreakdown: String(row[17] || ""),            // Kolom R = SCM/USM/NOOPT
+          actionType: String(row[18] || ""),               // Kolom S = TYPE
+          component: String(row[19] || ""),                // Kolom T = COMPONENT
+          subComponent: String(row[20] || ""),             // Kolom U = SUBCOMPONENT
+          problemUnit: String(row[21] || ""),              // Kolom V = DESCRIPTIONOFPROBLEM
+          detailAction: String(row[22] || ""),             // Kolom W = ACTIONTAKEN
+          partReplacement: String(row[48] || ""),          // Kolom AW = PART_REPLACEMENT
+          planBacklog: String(row[49] || ""),              // Kolom AX = PLAN_BACKLOG
+          nama1: String(row[50] || ""),                    // Kolom AY = NAMA_1
+          jabatan1: String(row[51] || ""),                 // Kolom AZ = JABATAN_1
           ttd1: (adaLokal && adaLokal.ttd1 && adaLokal.ttd1.startsWith("data:")) ? adaLokal.ttd1 : ttd1Sheet,
-          statusApproval: String(row[25] || "PENDING").trim().toUpperCase(),
-          nama2: String(row[26] || ""),
+          statusApproval: String(row[53] || "PENDING").trim().toUpperCase(), // Kolom BB
+          nama2: String(row[54] || ""),                    // Kolom BC = NAMA_2
           jabatan2: jab2Clean,
           ttd2: (adaLokal && adaLokal.ttd2 && adaLokal.ttd2.startsWith("data:")) ? adaLokal.ttd2 : ttd2Sheet,
           sudahSyncGS: true,
           fotoList: (function() {
-            var getDriveId = function(str) {
-              var m = String(str || "").match(/[-\w]{25,}/);
-              return m ? m[0] : "";
-            };
-            var idTtd1 = getDriveId(row[21]);
-            var idTtd2 = getDriveId(ttd2Sheet);
-
-            var daftarLink = [];
-
-            // Cek mulai dari kolom W (indeks 22) sampai kolom terakhir di baris ini
-            for (var cFoto = 22; cFoto < row.length; cFoto++) {
-              var val = row[cFoto];
-              if (!val) continue;
-
-              if (Array.isArray(val)) {
-                daftarLink = daftarLink.concat(val);
-              } else {
-                var str = String(val).trim();
-                // 1. Jika formatnya JSON Array: ["https://..."]
-                if (str.charAt(0) === "[") {
-                  try {
-                    var parsed = JSON.parse(str);
-                    if (Array.isArray(parsed)) {
-                      daftarLink = daftarLink.concat(parsed);
-                      continue;
-                    }
-                  } catch (e) {}
-                }
-                // 2. Jika formatnya teks biasa berisi link http (dipisah koma/spasi/enter)
-                if (str.indexOf("http") !== -1) {
-                  var pecah = str.split(/[\s,;|\n]+/);
-                  pecah.forEach(function(item) {
-                    if (item.indexOf("http") === 0) daftarLink.push(item.trim());
-                  });
-                }
-              }
+            var rawF = row[57]; // Kolom BF = FOTO_DOKUMENTASI
+            if (Array.isArray(rawF)) return rawF.map(function(f) { return f.dataUrl || f.url || f; }).filter(Boolean);
+            var strF = String(rawF || "").trim();
+            if (strF.charAt(0) === "[") {
+              try { return JSON.parse(strF).map(function(f) { return f.url || f.dataUrl || f; }).filter(Boolean); } catch (e) {}
             }
-
-            // Saring agar URL tanda tangan tidak ikut masuk sebagai foto dokumentasi
-            var hasil = [];
-            var seenId = {};
-            daftarLink.forEach(function(f) {
-              var u = (typeof f === "string") ? f : (f.url || f.dataUrl || "");
-              if (!u) return;
-              var idFoto = getDriveId(u);
-              if (idFoto && (idFoto === idTtd1 || idFoto === idTtd2)) return;
-              var keyUnik = idFoto || u;
-              if (!seenId[keyUnik]) {
-                seenId[keyUnik] = true;
-                hasil.push(u);
-              }
-            });
-
-            return hasil;
+            return [];
           })()
         };
         jmlBaruUpdate++;
