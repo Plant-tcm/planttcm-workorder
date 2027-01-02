@@ -1889,6 +1889,116 @@
     border: 1px solid #cbd5e1 !important;
   }
 }
+/* =========================================================
+   OVERRIDE FINAL KARTU APPROVAL HP (17 KOLOM SEJAJAR 100%)
+   ========================================================= */
+@media (max-width: 768px) {
+  #pageApproval tbody td:nth-child(7) {
+    grid-column: 1 / -1 !important;
+    text-align: left !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 3px 0 !important;
+  }
+  #pageApproval tbody td:nth-child(7)::before {
+    content: "📌 Status Unit: " !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+  }
+  #pageApproval tbody td:nth-child(8) {
+    grid-column: 1 / -1 !important;
+    font-weight: 700 !important;
+    color: #0369a1 !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 3px 0 !important;
+  }
+  #pageApproval tbody td:nth-child(8)::before {
+    content: "🔧 Component: " !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+  }
+  #pageApproval tbody td:nth-child(9) {
+    grid-column: 1 / -1 !important;
+    background: transparent !important;
+    border: none !important;
+    border-left: none !important;
+    border-radius: 0 !important;
+    padding: 3px 0 !important;
+    color: #334155 !important;
+  }
+  #pageApproval tbody td:nth-child(9)::before {
+    content: "⚠️ Problem: " !important;
+    color: #b91c1c !important;
+    font-weight: 700 !important;
+  }
+  #pageApproval tbody td:nth-child(10) {
+    grid-column: 1 / -1 !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    background: #fffbeb !important;
+    border: 1px solid #fcd34d !important;
+    border-left: 4px solid #f59e0b !important;
+    border-radius: 10px !important;
+    padding: 9px 12px !important;
+    color: #78350f !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  #pageApproval tbody td:nth-child(10)::before {
+    content: "🛠️ Action: " !important;
+    font-weight: 700 !important;
+    color: #b45309 !important;
+  }
+  #pageApproval tbody td:nth-child(11) {
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 4px 0 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  #pageApproval tbody td:nth-child(11)::before { content: none !important; }
+  #pageApproval tbody td:nth-child(11) button {
+    width: 100% !important;
+    padding: 10px 6px !important;
+    border-radius: 10px !important;
+    margin: 0 !important;
+  }
+  #pageApproval tbody td:nth-child(12),
+  #pageApproval tbody td:nth-child(13),
+  #pageApproval tbody td:nth-child(14),
+  #pageApproval tbody td:nth-child(15),
+  #pageApproval tbody td:nth-child(16) {
+    background: #f1f5f9 !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    min-width: 0 !important;
+  }
+  #pageApproval tbody td:nth-child(12)::before,
+  #pageApproval tbody td:nth-child(13)::before,
+  #pageApproval tbody td:nth-child(14)::before,
+  #pageApproval tbody td:nth-child(15)::before,
+  #pageApproval tbody td:nth-child(16)::before { content: "👷 " !important; }
+  #pageApproval tbody td:nth-child(17) { grid-column: 1 / -1 !important; }
+  #pageApproval tbody td:nth-child(17) > div {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+  }
+  #pageApproval tbody td:nth-child(17) img {
+    width: 100% !important;
+    height: 68px !important;
+    object-fit: cover !important;
+    border-radius: 8px !important;
+  }
+}
 
   </style>
 </head>
@@ -12282,15 +12392,22 @@ renderTabelHistory = function() {
       ? '<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:10px; font-weight:bold; font-size:11px;">RFU</span>'
       : '<span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:10px; font-weight:bold; font-size:11px;">' + (w.statusUnit || "-") + '</span>';
 
+    // Di dalam renderTabelHistory (ganti blok tbody.innerHTML += '<tr>' + ...):
+    var btnEditHtml = bolehEdit ? ' <button class="btn-mini" style="background:#f59e0b; color:#fff;" onclick="bukaModalEditHistoryWO(\'' + w.id + '\')">Edit</button>' : '';
+    var btnHapusHtml = bolehHapus ? ' <button class="btn-mini" style="background:#dc3545;" onclick="hapusWO(\'' + w.id + '\')">Hapus</button>' : '';
+
     tbody.innerHTML += '<tr>' +
-      '<td><strong>' + w.nomorWO + '</strong><br>' + formatTanggalDdMmmYy(w.tanggal) + '<br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
+      '<td style="white-space:nowrap; text-align:center;">' + btnEditHtml + ' <button class="btn-mini" style="background:#0d6efd;" onclick="cetakWO(' + w.id + ')">Cetak/PDF</button>' + btnHapusHtml + '</td>' +
+      '<td><strong>' + w.nomorWO + '</strong><br><span style="font-size:10px; background:#e9ecef; padding:2px 6px; border-radius:4px;">' + w._section + '</span></td>' +
+      '<td style="white-space:nowrap;">' + formatTanggalDdMmmYy(w.tanggal) + '</td>' +
       '<td><strong>' + w.nomorUnit + '</strong><br>' + w.lokasi + '</td>' +
-      '<td style="white-space:nowrap;">' + (w.hmUnit || '-') + '</td>' +
+      '<td style="white-space:nowrap;"><strong>' + (w.hmUnit || '-') + '</strong></td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamBD) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamStart) + '</td>' +
       '<td style="white-space:nowrap;">' + rapikanJamCetak(w.jamRFU) + '</td>' +
       '<td style="text-align:center; white-space:nowrap;">' + stUnitBadge + '</td>' +
-      '<td>' + w.component + '</td>' +
+      '<td style="white-space:nowrap; font-weight:600;">' + (w.typeBreakdown || '-') + '</td>' +
+      '<td><strong>' + (w.component || '-') + '</strong></td>' +
       '<td>' + (w.subComponent || '-') + '</td>' +
       '<td>' + (w.problemUnit || '-') + '</td>' +
       '<td style="width:190px; min-width:190px; max-width:190px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">' + (w.detailAction || '-') + '</td>' +
@@ -12394,7 +12511,9 @@ var typeBDBaru = getVal("editHistTypeBD") || "USM CLOSE"; // ✅ TAMBAHKAN INI
   var idx = list.findIndex(function(item) { return String(item.id) === String(idTarget); });
   if (idx === -1) return alert("Data tidak ditemukan!");
 
-list[idx].hmUnit = hmBaru;
+  list[idx].hmUnit = hmBaru;
+  list[idx].statusUnit = stUnitBaru;
+  list[idx].typeBreakdown = typeBDBaru;
   list[idx].jamBD = jamBDBaru;
   list[idx].jamStart = jamStartBaru;
   list[idx].jamRFU = jamRFUBaru;
@@ -12806,7 +12925,7 @@ nav.id="mobileBottomNav";
 nav.innerHTML=
 '<button class="m-nav-item" onclick="kembaliKeMenu()"><span class="ico">🏠</span>Home</button>'+
 '<button class="m-nav-item" onclick="bukaHalamanServiceTCM()"><span class="ico">🔧</span>Service</button>'+
-'<button class="m-nav-item" onclick="bukaHalamanServiceTCM();gantiTabService(\'pap\')"><span class="ico">🧪</span>PAP</button>'+
+'<button class="m-nav-item" onclick="bukaHalamanPapMandiri()"><span class="ico">🧪</span>PAP</button>'+
 '<button class="m-nav-item" id="btnMenuLaci"><span class="ico">☰</span>Menu</button>';
 document.body.appendChild(nav);
 var isi=[
