@@ -3664,216 +3664,211 @@ html, body { overscroll-behavior-y: none; }
      HALAMAN 9: PENGAJUAN CUTI (1. FORM PENGAJUAN CUTI & 2. APPROVAL ATASAN)
      ========================================================================= -->
 <div id="pagePengajuanCuti" class="box" style="display:none; max-width:920px; margin:16px auto; padding:0; border-radius:18px; border:1px solid #e2e8f0; box-shadow:0 12px 30px -10px rgba(15,23,42,0.1); overflow:hidden;">
-  
-  <!-- Header Gelap Elegan Menyatu Penuh -->
+
+  <!-- Header Banner Gelap -->
   <div style="background:linear-gradient(135deg, #0b192c 0%, #162b4d 100%); color:#ffffff; padding:20px 24px;">
-    <h2 style="margin:0 0 4px 0; color:#ffffff; text-align:left; font-size:19px; letter-spacing:0.3px;">🏖️ PENGAJUAN &amp; APPROVAL CUTI KARYAWAN</h2>
+    <h2 style="margin:0 0 4px 0; color:#ffffff; text-align:left; font-size:19px;">🏖️ PENGAJUAN &amp; APPROVAL CUTI KARYAWAN</h2>
     <div style="color:#cbd5e1; font-size:12.5px; text-align:left;">Pengajuan meninggalkan site (Cuti / Jeda Kontrak) &amp; persetujuan atasan langsung</div>
   </div>
 
-  <!-- Isi Konten dengan Padding Rapi -->
+  <!-- Isi Konten -->
   <div style="padding:20px 24px;">
 
-    <!-- Navigasi Sub-Menu Modern -->
+    <!-- Navigasi Sub-Menu -->
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#f1f5f9; padding:8px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:20px;">
-      <button type="button" id="tabCutiForm" onclick="gantiTabCuti('form')" style="padding:8px 16px; border-radius:9px; border:none; background:#059669; color:#fff; font-weight:700; font-size:12.5px; cursor:pointer; box-shadow:0 2px 5px rgba(5,150,105,0.25);">1. Form Pengajuan Cuti</button>
+      <button type="button" id="tabCutiForm" onclick="gantiTabCuti('form')" style="padding:8px 16px; border-radius:9px; border:none; background:#059669; color:#fff; font-weight:700; font-size:12.5px; cursor:pointer;">1. Form Pengajuan Cuti</button>
       <button type="button" id="tabCutiApproval" onclick="gantiTabCuti('approval')" style="padding:8px 16px; border-radius:9px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:700; font-size:12.5px; cursor:pointer;">2. Approval Atasan</button>
       <button type="button" onclick="muatDataCutiDariServer()" style="margin-left:auto; padding:8px 14px; border-radius:9px; border:none; background:#0284c7; color:#fff; font-weight:700; font-size:12.5px; cursor:pointer;">🔄 Refresh Data</button>
     </div>
 
-  <!-- SUB-HALAMAN 1: FORM PENGAJUAN MENINGGALKAN SITE -->
-  <div id="boxCutiForm" style="max-width:860px; margin:0 auto;">
+    <!-- SUB-MENU 1: FORM PENGAJUAN CUTI -->
+    <div id="boxCutiForm">
 
-    <!-- A. DATA KARYAWAN -->
-    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:14px;">
-      <div style="font-weight:bold; color:#001f5b; font-size:13.5px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">A. Data Karyawan</div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px;">
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Nama Lengkap *</label>
-          <input type="text" id="cutiNama" placeholder="Nama Lengkap Karyawan" style="margin:0; background:#f1f5f9; font-weight:600;" readonly>
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jabatan / Departemen *</label>
-          <input type="text" id="cutiJabatan" readonly style="margin:0; font-weight:600;">
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">NRP / Site *</label>
-          <input type="text" id="cutiNrp" readonly style="margin:0; font-weight:600;">
-        </div>
-      </div>
-    </div>
-
-    <!-- B. JENIS PENGAJUAN (DEFAULT DI JEDA KONTRAK) -->
-    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:14px;">
-      <div style="font-weight:bold; color:#001f5b; font-size:13.5px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">B. Jenis Pengajuan</div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
-        <label style="display:flex; align-items:flex-start; gap:10px; background:#fff; border:1px solid #cbd5e1; padding:11px 14px; border-radius:8px; cursor:pointer; font-size:13px; line-height:1.35;">
-          <input type="radio" name="cutiJenisRadio" value="Jeda kontrak" checked style="width:16px; height:16px; margin:2px 0 0 0; cursor:pointer;">
+      <!-- A. DATA KARYAWAN -->
+      <div>
+        <div>A. Data Karyawan</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
           <div>
-            <strong style="color:#0f172a;">Jeda kontrak</strong><br>
-            <span style="font-size:11px; color:#64748b; font-style:italic;">*(dicentang khusus bagi karyawan PKWT)</span>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Nama Lengkap *</label>
+            <input type="text" id="cutiNama" readonly style="width:100%; margin:0; font-weight:600;">
           </div>
-        </label>
-        <label style="display:flex; align-items:flex-start; gap:10px; background:#fff; border:1px solid #cbd5e1; padding:11px 14px; border-radius:8px; cursor:pointer; font-size:13px; line-height:1.35;">
-          <input type="radio" name="cutiJenisRadio" value="Cuti" style="width:16px; height:16px; margin:2px 0 0 0; cursor:pointer;">
           <div>
-            <strong style="color:#0f172a;">Cuti</strong><br>
-            <span style="font-size:11px; color:#64748b; font-style:italic;">*(dicentang khusus bagi karyawan PKWTT)</span>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jabatan / Departemen *</label>
+            <input type="text" id="cutiJabatan" readonly style="width:100%; margin:0; font-weight:600;">
           </div>
-        </label>
-      </div>
-    </div>
-
-    <!-- C. RENCANA MENINGGALKAN SITE -->
-    <div>
-      <div>C. Rencana Meninggalkan Site</div>
-
-      <!-- Baris 1: Tanggal Mulai, Tanggal Berakhir, Jumlah Hari (Sejajar 3 Kolom) -->
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Mulai *</label>
-          <div style="position:relative; display:flex; align-items:center;">
-            <input type="text" id="cutiTglMulai" placeholder="DD/MM/YYYY" maxlength="10" oninput="formatInputTanggalDDMMYYYY(this)" style="width:100%; margin:0; padding-right:34px;">
-            <input type="date" onchange="pilihKalenderKeDDMMYYYY(this, 'cutiTglMulai')" style="position:absolute; right:6px; width:24px; height:24px; opacity:0; cursor:pointer; z-index:2;" title="Pilih dari kalender">
-            <span style="position:absolute; right:10px; pointer-events:none; font-size:14px;">📅</span>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">NRP / Site *</label>
+            <input type="text" id="cutiNrp" readonly style="width:100%; margin:0; font-weight:600;">
           </div>
         </div>
+      </div>
 
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Berakhir (Kembali on site) *</label>
-          <div style="position:relative; display:flex; align-items:center;">
-            <input type="text" id="cutiTglKembali" placeholder="DD/MM/YYYY" maxlength="10" oninput="formatInputTanggalDDMMYYYY(this)" style="width:100%; margin:0; padding-right:34px;">
-            <input type="date" onchange="pilihKalenderKeDDMMYYYY(this, 'cutiTglKembali')" style="position:absolute; right:6px; width:24px; height:24px; opacity:0; cursor:pointer; z-index:2;" title="Pilih dari kalender">
-            <span style="position:absolute; right:10px; pointer-events:none; font-size:14px;">📅</span>
+      <!-- B. JENIS PENGAJUAN -->
+      <div>
+        <div>B. Jenis Pengajuan *</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#1e293b;">
+            <input type="radio" name="cutiJenisRadio" value="Jeda kontrak" checked style="width:16px; height:16px; margin:0;">
+            <span>Jeda kontrak (Khusus karyawan PKWT)</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#1e293b;">
+            <input type="radio" name="cutiJenisRadio" value="Cuti" style="width:16px; height:16px; margin:0;">
+            <span>Cuti (Karyawan tetap / memenuhi syarat)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- C. RENCANA MENINGGALKAN SITE -->
+      <div>
+        <div>C. Rencana Meninggalkan Site</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Mulai *</label>
+            <div style="position:relative; display:flex; align-items:center;">
+              <input type="text" id="cutiTglMulai" placeholder="DD/MM/YYYY" maxlength="10" oninput="formatInputTanggalDDMMYYYY(this)" style="width:100%; margin:0; padding-right:34px;">
+              <input type="date" onchange="pilihKalenderKeDDMMYYYY(this, 'cutiTglMulai')" style="position:absolute; right:6px; width:24px; height:24px; opacity:0; cursor:pointer; z-index:2;" title="Pilih dari kalender">
+              <span style="position:absolute; right:10px; pointer-events:none; font-size:14px;">📅</span>
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Berakhir (Kembali on site) *</label>
+            <div style="position:relative; display:flex; align-items:center;">
+              <input type="text" id="cutiTglKembali" placeholder="DD/MM/YYYY" maxlength="10" oninput="formatInputTanggalDDMMYYYY(this)" style="width:100%; margin:0; padding-right:34px;">
+              <input type="date" onchange="pilihKalenderKeDDMMYYYY(this, 'cutiTglKembali')" style="position:absolute; right:6px; width:24px; height:24px; opacity:0; cursor:pointer; z-index:2;" title="Pilih dari kalender">
+              <span style="position:absolute; right:10px; pointer-events:none; font-size:14px;">📅</span>
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jumlah Hari *</label>
+            <input type="text" id="cutiJumlahHari" placeholder="Otomatis terhitung" readonly style="width:100%; margin:0; font-weight:bold; color:#001f5b;">
           </div>
         </div>
 
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jumlah Hari *</label>
-          <input type="text" id="cutiJumlahHari" placeholder="Otomatis terhitung" readonly style="width:100%; margin:0; font-weight:bold; color:#001f5b;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Moda Transportasi *</label>
+            <select id="cutiTransportasi" style="width:100%; margin:0;">
+              <option value="Pesawat">Pesawat</option>
+              <option value="Travel">Travel</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Domisili *</label>
+            <input type="text" id="cutiDomisili" placeholder="Contoh: Surabaya / BPN" style="width:100%; margin:0;">
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Rute Penerbangan (PP)</label>
+            <input type="text" id="cutiRute" placeholder="Contoh: BPN - SUB - BPN" style="width:100%; margin:0;">
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">No. HP *</label>
+            <input type="tel" id="cutiNoHp" placeholder="Contoh: 081234567890" style="width:100%; margin:0;">
+          </div>
         </div>
       </div>
 
-      <!-- Baris 2: Moda Transportasi, Domisili, Rute PP, No. HP (Dalam Kartu yang Sama) -->
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px;">
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Moda Transportasi *</label>
-          <select id="cutiTransportasi" style="width:100%; margin:0;">
-            <option value="Pesawat">Pesawat</option>
-            <option value="Travel">Travel</option>
-            <option value="Lokal Melak">Lokal Melak</option>
-          </select>
+      <!-- D. PENGGANTI / BACKUP -->
+      <div>
+        <div>D. Pengganti / Backup <span style="font-weight:normal; color:#64748b; font-size:11.5px;">(opsional)</span></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Nama Pengganti</label>
+            <input type="text" id="cutiBackupNama" placeholder="Opsional" style="width:100%; margin:0;">
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jabatan Pengganti</label>
+            <input type="text" id="cutiBackupJabatan" placeholder="Opsional" style="width:100%; margin:0;">
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">NRP Pengganti</label>
+            <input type="text" id="cutiBackupNrp" placeholder="Opsional" style="width:100%; margin:0;">
+          </div>
         </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Domisili *</label>
-          <input type="text" id="cutiDomisili" placeholder="Contoh: Surabaya / BPN" style="width:100%; margin:0;">
+      </div>
+
+      <!-- E. TANDA TANGAN PEMOHON -->
+      <div>
+        <div>E. Tanda Tangan Pemohon (Dibuat Oleh)</div>
+        <div style="max-width:340px; margin:0 auto; text-align:center;">
+          <div style="font-size:12px; font-weight:bold; color:#334155; margin-bottom:6px;">Tanda Tangan Karyawan *</div>
+          <canvas id="canvasTtdCutiPemohon" width="320" height="120" style="border:2px dashed #64748b; border-radius:8px; background:#fff; touch-action:none; cursor:crosshair; width:100%; height:120px;"></canvas>
+          <button type="button" onclick="hapusCanvasTtdCuti('canvasTtdCutiPemohon')" style="margin-top:6px; padding:5px 14px; font-size:11.5px; background:#dc2626; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">🗑️ Hapus TTD</button>
         </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Rute Penerbangan (PP)</label>
-          <input type="text" id="cutiRute" placeholder="Contoh: BPN - SUB - BPN" style="width:100%; margin:0;">
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">No. HP *</label>
-          <input type="tel" id="cutiNoHp" placeholder="Contoh: 081234567890" style="width:100%; margin:0;">
-        </div>
+      </div>
+
+      <button type="button" id="btnKirimCuti" onclick="kirimFormPengajuanCuti()">📤 Kirim Form Pengajuan Meninggalkan Site</button>
+    </div>
+    <!-- SUB-MENU 2: APPROVAL ATASAN -->
+    <div id="boxCutiApproval" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div style="font-weight:bold; color:#0b192c; font-size:14px;">📋 Daftar Pengajuan Meninggalkan Site</div>
+        <select id="filterStatusApprovalCuti" onchange="renderTabelApprovalCuti()" style="padding:7px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px; margin:0; width:auto;">
+          <option value="SEMUA">Semua Status</option>
+          <option value="PENDING">Menunggu Approval (PENDING)</option>
+          <option value="APPROVED">Disetujui (APPROVED)</option>
+          <option value="REJECTED">Ditolak (REJECTED)</option>
+        </select>
+      </div>
+
+      <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:10px; background:#fff;">
+        <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin:0;">
+          <thead>
+            <tr style="background:#0b192c; color:#ffffff; text-align:left;">
+              <th style="padding:10px;">Waktu</th>
+              <th style="padding:10px;">Nama &amp; Jabatan</th>
+              <th style="padding:10px;">Jenis</th>
+              <th style="padding:10px;">Jadwal &amp; Durasi</th>
+              <th style="padding:10px;">Status</th>
+              <th style="padding:10px; text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyApprovalCuti">
+            <tr><td colspan="6" style="padding:16px; text-align:center; color:#64748b;">Klik tab Approval Atasan untuk memuat data...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <!-- D. PENGGANTI / BACKUP (OPTIONAL) -->
-    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:14px;">
-      <div style="font-weight:bold; color:#001f5b; font-size:13.5px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">D. Pengganti / Backup <span style="font-weight:normal; color:#64748b;">(optional)</span></div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px;">
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Nama Pengganti</label>
-          <input type="text" id="cutiBackupNama" placeholder="Opsional" style="margin:0;">
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jabatan Pengganti</label>
-          <input type="text" id="cutiBackupJabatan" placeholder="Opsional" style="margin:0;">
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">NRP Pengganti</label>
-          <input type="text" id="cutiBackupNrp" placeholder="Opsional" style="margin:0;">
-        </div>
-      </div>
-    </div>
-
-    <!-- E. TANDA TANGAN PEMOHON (DIBUAT OLEH - KARYAWAN) -->
-    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:16px;">
-      <div style="font-weight:bold; color:#001f5b; font-size:13.5px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">E. Tanda Tangan Pemohon (Dibuat Oleh)</div>
-      <div style="max-width:340px; margin:0 auto; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px; text-align:center;">
-        <div style="font-size:12px; font-weight:bold; color:#334155; margin-bottom:6px;">Tanda Tangan Karyawan *</div>
-        <canvas id="canvasTtdCutiPemohon" width="300" height="120" style="border:1px dashed #94a3b8; border-radius:6px; background:#fff; width:100%; height:120px; touch-action:none; cursor:crosshair; display:block;"></canvas>
-        <div style="margin-top:6px;">
-          <button type="button" onclick="hapusCanvasTtdCuti('canvasTtdCutiPemohon')" style="padding:4px 12px; font-size:11px; background:#ef4444; color:#fff; border:none; border-radius:4px; cursor:pointer;">🗑️ Hapus TTD</button>
-        </div>
-      </div>
-    </div>
-
-    <button type="button" id="btnKirimCuti" onclick="kirimFormPengajuanCuti()" style="width:100%; padding:13px; background:#059669; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer; box-shadow:0 4px 12px rgba(5,150,105,0.25);">📤 Kirim Form Pengajuan Meninggalkan Site</button>
-  </div>
-
-  <!-- SUB-HALAMAN 2: APPROVAL ATASAN -->
-  <div id="boxCutiApproval" style="display:none;">
-    <div class="table-wrap" style="border:1px solid #cbd5e1; border-radius:8px;">
-      <table style="width:100%; border-collapse:collapse; font-size:12px; background:#fff;">
-        <thead style="background:#001f5b; color:#fff;">
-          <tr>
-            <th style="padding:10px 8px;">No</th>
-            <th style="padding:10px 8px;">Tanggal Ajuan</th>
-            <th style="padding:10px 8px;">NRP &amp; Nama</th>
-            <th style="padding:10px 8px;">Jabatan</th>
-            <th style="padding:10px 8px;">Jenis</th>
-            <th style="padding:10px 8px;">Periode Cuti</th>
-            <th style="padding:10px 8px;">Tujuan</th>
-            <th style="padding:10px 8px; text-align:center;">Status</th>
-            <th style="padding:10px 8px; text-align:center;">Aksi Atasan</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyApprovalCuti">
-          <tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Klik Refresh Data untuk memuat daftar pengajuan cuti...</td></tr>
-        </tbody>
-      </table>
-    </div>
   </div>
 </div>
 
-<!-- MODAL APPROVAL ATASAN CUTI (BAGIAN E TEMPLATE FORM CUTI PLANT) -->
-<div id="modalApprovalCuti" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; justify-content:center; align-items:center; padding:16px;">
-  <div style="background:#fff; padding:20px; border-radius:12px; width:460px; max-width:95%; box-shadow:0 10px 25px rgba(0,0,0,0.25);">
-    <h3 style="margin:0 0 10px 0; color:#001f5b; font-size:16px;">✍️ E. Persetujuan Dept.Head / Sect.Head</h3>
+<!-- MODAL POPUP APPROVAL & TANDA TANGAN ATASAN -->
+<div id="modalApprovalCuti" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:12px;">
+  <div style="background:#ffffff; width:100%; max-width:440px; border-radius:16px; padding:20px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+    <h3 style="margin:0 0 8px 0; color:#0b192c; font-size:17px;">✍️ Proses Persetujuan Cuti</h3>
+    <div id="appCutiInfoKaryawan" style="background:#f1f5f9; padding:10px 12px; border-radius:8px; font-size:12.5px; color:#334155; margin-bottom:12px; line-height:1.4;"></div>
+
     <input type="hidden" id="appCutiRow">
     <input type="hidden" id="appCutiNamaSheet">
-    <div id="appCutiInfoKaryawan" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px; font-size:12px; margin-bottom:12px; color:#334155;"></div>
 
-    <div style="margin-bottom:10px;">
-      <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">Keputusan Persetujuan *</label>
-      <select id="appCutiStatus" style="margin:0;">
-        <option value="APPROVED">☑ Disetujui oleh Dept.Head / Sect.Head</option>
-        <option value="REJECTED">☑ Tidak Disetujui</option>
-      </select>
-    </div>
-    <div style="margin-bottom:10px;">
-      <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">Nama / Jabatan Atasan *</label>
-      <input type="text" id="appCutiNamaJabatan" placeholder="Contoh: Yoyok Yulianto / Section Head Plant" style="margin:0;">
-    </div>
-    <div style="margin-bottom:10px;">
-      <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">Catatan (add information)</label>
-      <input type="text" id="appCutiCatatan" placeholder="Opsional..." style="margin:0;">
-    </div>
-    <div style="margin-bottom:14px; text-align:center;">
-      <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px; text-align:left;">Tanda Tangan Disetujui Oleh (Dept. Head) *</label>
-      <canvas id="canvasTtdCutiAtasan" width="320" height="115" style="border:1px dashed #94a3b8; border-radius:6px; background:#fff; width:100%; height:115px; touch-action:none; cursor:crosshair;"></canvas>
-      <button type="button" onclick="hapusCanvasTtdCuti('canvasTtdCutiAtasan')" style="margin-top:4px; padding:3px 10px; font-size:11px; background:#ef4444; color:#fff; border:none; border-radius:4px; cursor:pointer;">🗑️ Hapus TTD</button>
+    <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Keputusan *</label>
+    <select id="appCutiStatus" style="width:100%; padding:9px; border-radius:8px; border:1.5px solid #cbd5e1; margin-bottom:10px; font-weight:bold;">
+      <option value="APPROVED">✅ SETUJUI (APPROVED)</option>
+      <option value="REJECTED">❌ TOLAK (REJECTED)</option>
+    </select>
+
+    <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Nama / Jabatan Atasan *</label>
+    <input type="text" id="appCutiNamaJabatan" placeholder="Contoh: Widaja / Dept. Head Plant" style="width:100%; padding:9px; border-radius:8px; border:1.5px solid #cbd5e1; margin-bottom:10px; box-sizing:border-box;">
+
+    <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Catatan (Opsional)</label>
+    <input type="text" id="appCutiCatatan" placeholder="Catatan persetujuan..." style="width:100%; padding:9px; border-radius:8px; border:1.5px solid #cbd5e1; margin-bottom:12px; box-sizing:border-box;">
+
+    <div style="text-align:center; margin-bottom:14px;">
+      <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:6px;">Tanda Tangan Persetujuan Atasan *</label>
+      <canvas id="canvasTtdCutiAtasan" width="320" height="120" style="border:2px dashed #64748b; border-radius:8px; background:#fff; touch-action:none; cursor:crosshair; width:100%; max-width:320px; height:120px;"></canvas>
+      <div>
+        <button type="button" onclick="hapusCanvasTtdCuti('canvasTtdCutiAtasan')" style="margin-top:5px; padding:4px 12px; font-size:11px; background:#dc2626; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">🗑️ Hapus TTD</button>
+      </div>
     </div>
 
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button type="button" onclick="document.getElementById('modalApprovalCuti').style.display='none'" style="padding:8px 14px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; font-weight:bold; cursor:pointer;">Batal</button>
-      <button type="button" id="btnSimpanAppCuti" onclick="simpanKeputusanApprovalCuti()" style="padding:8px 16px; border-radius:6px; border:none; background:#059669; color:#fff; font-weight:bold; cursor:pointer;">💾 Simpan Persetujuan</button>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" onclick="document.getElementById('modalApprovalCuti').style.display='none'" style="padding:9px 14px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-weight:bold; cursor:pointer;">Batal</button>
+      <button type="button" id="btnSimpanAppCuti" onclick="simpanKeputusanApprovalCuti()" style="padding:9px 16px; border-radius:8px; border:none; background:#059669; color:#fff; font-weight:bold; cursor:pointer;">💾 Simpan Persetujuan</button>
     </div>
   </div>
 </div>
-
 <!-- =========================================================================
      HALAMAN 7: DASHBOARD KPI PLANT (DOWNTIME & PS COMPLIANCE)
      ========================================================================= -->
