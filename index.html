@@ -3869,6 +3869,25 @@ html, body { overscroll-behavior-y: none; }
     </div>
   </div>
 </div>
+  <!-- MODAL PREVIEW & CETAK PDF CUTI -->
+<div id="modalPreviewPdfCuti" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:10000; align-items:center; justify-content:center; padding:12px;">
+  <div style="background:#ffffff; width:100%; max-width:860px; height:90vh; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.4);">
+    
+    <!-- Header Pop-up PDF -->
+    <div style="background:#0b192c; color:#ffffff; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+      <div id="judulModalPdfCuti" style="font-weight:700; font-size:14px;">📄 Preview Form Pengajuan Cuti (PDF)</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a id="linkDownloadPdfCuti" href="#" download="Form_Cuti.pdf" style="padding:6px 12px; border-radius:7px; background:#059669; color:#fff; text-decoration:none; font-size:12px; font-weight:bold;">⬇️ Unduh PDF</a>
+        <button type="button" onclick="cetakIframePdfCuti()" style="padding:6px 12px; border-radius:7px; border:none; background:#0284c7; color:#fff; font-size:12px; font-weight:bold; cursor:pointer;">🖨️ Print</button>
+        <button type="button" onclick="tutupModalPdfCuti()" style="padding:6px 12px; border-radius:7px; border:none; background:#dc2626; color:#fff; font-size:12px; font-weight:bold; cursor:pointer;">✖ Tutup</button>
+      </div>
+    </div>
+
+    <!-- Area Tampil Dokumen PDF -->
+    <iframe id="iframePdfCuti" src="" style="flex:1; width:100%; border:none; background:#334155;"></iframe>
+  </div>
+</div>
+
 <!-- =========================================================================
      HALAMAN 7: DASHBOARD KPI PLANT (DOWNTIME & PS COMPLIANCE)
      ========================================================================= -->
@@ -13926,6 +13945,8 @@ function renderTabelApprovalCuti() {
   }).join("");
 }
 
+var currentPdfCutiBlobUrl = null;
+
 function cetakPdfFormCuti(rowNumber, namaSheet, namaKaryawan) {
   if (!navigator.onLine) return alert("Perangkat harus ONLINE untuk membuat PDF dari template Sheet Form.");
 
@@ -13942,14 +13963,27 @@ function cetakPdfFormCuti(rowNumber, namaSheet, namaKaryawan) {
       btn.innerHTML = teksAsli;
     }
     if (res && res.status === "ok" && res.base64) {
+      if (currentPdfCutiBlobUrl) {
+        URL.revokeObjectURL(currentPdfCutiBlobUrl);
+      }
+
       var byteChars = atob(res.base64);
       var byteNums = new Array(byteChars.length);
       for (var i = 0; i < byteChars.length; i++) {
         byteNums[i] = byteChars.charCodeAt(i);
       }
       var blob = new Blob([new Uint8Array(byteNums)], { type: "application/pdf" });
-      var url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
+      currentPdfCutiBlobUrl = URL.createObjectURL(blob);
+
+      var namaFile = res.fileName || ("Form_Cuti_" + (namaKaryawan || "Karyawan") + ".pdf");
+      document.getElementById("judulModalPdfCuti").innerText = "📄 " + namaFile;
+      document.getElementById("iframePdfCuti").src = currentPdfCutiBlobUrl;
+
+      var linkDl = document.getElementById("linkDownloadPdfCuti");
+      linkDl.href = currentPdfCutiBlobUrl;
+      linkDl.download = namaFile;
+
+      document.getElementById("modalPreviewPdfCuti").style.display = "flex";
     } else {
       alert("❌ Gagal membuat PDF: " + (res ? res.message : "Error server"));
     }
@@ -13970,6 +14004,20 @@ function cetakPdfFormCuti(rowNumber, namaSheet, namaKaryawan) {
   sc.src = CUTI_WEB_APP_URL + "?action=downloadPdfCuti&namaSheet=" + encodeURIComponent(namaSheet || "") + "&callback=cbDownloadPdfCuti&t=" + Date.now();
   document.body.appendChild(sc);
 }
+
+function cetakIframePdfCuti() {
+  var iframe = document.getElementById("iframePdfCuti");
+  if (iframe && iframe.contentWindow) {
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+  }
+}
+
+function tutupModalPdfCuti() {
+  document.getElementById("modalPreviewPdfCuti").style.display = "none";
+  document.getElementById("iframePdfCuti").src = "";
+}
+
 
 // =========================================================================
 // KANVAS TANDA TANGAN CUTI (PEMOHON & APPROVAL ATASAN)
