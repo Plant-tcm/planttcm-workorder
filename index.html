@@ -10533,6 +10533,39 @@ document.addEventListener("keydown", function(e) {
     }
   }
 });
+function parseTanggalFlexible(val) {
+  if (!val) return null;
+  if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+  var s = String(val).trim();
+  if (!s || s === "-") return null;
+
+  var mIso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  if (mIso) {
+    return new Date(parseInt(mIso[1], 10), parseInt(mIso[2], 10) - 1, parseInt(mIso[3], 10));
+  }
+
+  var mapBln = {
+    jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5,
+    jul: 6, agu: 7, ags: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11
+  };
+  var mTxt = s.match(/^(\d{1,2})[-\/\s]([A-Za-z]{3,})[-\/\s](\d{2,4})/);
+  if (mTxt) {
+    var d = parseInt(mTxt[1], 10);
+    var m = mapBln[mTxt[2].toLowerCase().slice(0, 3)];
+    var y = parseInt(mTxt[3], 10);
+    if (y < 100) y += 2000;
+    if (!isNaN(d) && m !== undefined && !isNaN(y)) return new Date(y, m, d);
+  }
+
+  var mDmy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+  if (mDmy) {
+    return new Date(parseInt(mDmy[3], 10), parseInt(mDmy[2], 10) - 1, parseInt(mDmy[1], 10));
+  }
+
+  var dt = new Date(s);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
 function bukaHalamanDashboardKPI() {
   document.getElementById("dashboardMenu").style.display = "none";
   if (typeof semuaHalamanSembunyi === "function") semuaHalamanSembunyi();
@@ -10542,12 +10575,12 @@ function bukaHalamanDashboardKPI() {
   }
   document.getElementById("pageDashboardKPI").style.display = "block";
 
-  // Cari tanggal terbaru dari data WO yang ada agar Dashboard langsung menampilkan data (tidak kosong di awal bulan baru)
+  // Cari tanggal terbaru dari data WO yang ada agar Dashboard langsung menampilkan data
   var semuaWO = (typeof ambilSemuaWO === "function") ? ambilSemuaWO() : [];
   var tglTerbaru = null;
   semuaWO.forEach(function(w) {
     if (String(w.statusApproval || "").toUpperCase() === "REJECTED") return;
-    var dt = (typeof parseTanggalFlexible === "function") ? parseTanggalFlexible(w.tanggal) : null;
+    var dt = parseTanggalFlexible(w.tanggal);
     if (dt && !isNaN(dt.getTime())) {
       if (!tglTerbaru || dt > tglTerbaru) tglTerbaru = dt;
     }
