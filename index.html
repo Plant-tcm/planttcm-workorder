@@ -3732,13 +3732,22 @@ html, body { overscroll-behavior-y: none; }
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Mulai *</label>
-          <input type="date" id="cutiTglMulai" onchange="hitungHariCutiOtomatis()" oninput="hitungHariCutiOtomatis()" style="margin:0;">
+                  <div>
+          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Mulai *</label>
+          <div style="position:relative; display:flex; align-items:center;">
+            <input type="text" id="cutiTglMulai" placeholder="DD/MM/YYYY" maxlength="10" oninput="formatInputTanggalDDMMYYYY(this)" style="margin:0; padding-right:34px;">
+            <input type="date" onchange="pilihKalenderKeDDMMYYYY(this, 'cutiTglMulai')" style="position:absolute; right:6px; width:24px; height:24px; opacity:0; cursor:pointer; z-index:2;" title="Pilih dari kalender">
+            <span style="position:absolute; right:10px; pointer-events:none; font-size:14px;">📅</span>
+          </div>
         </div>
         <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Berakhir (Kembali on site) *</label>
-          <input type="date" id="cutiTglKembali" onchange="hitungHariCutiOtomatis()" oninput="hitungHariCutiOtomatis()" style="margin:0;">
+          <div style="position:relative; display:flex; align-items:center;">
+            <input type="text" id="cutiTglKembali" placeholder="DD/MM/YYYY" maxlength="10" oninput="formatInputTanggalDDMMYYYY(this)" style="margin:0; padding-right:34px;">
+            <input type="date" onchange="pilihKalenderKeDDMMYYYY(this, 'cutiTglKembali')" style="position:absolute; right:6px; width:24px; height:24px; opacity:0; cursor:pointer; z-index:2;" title="Pilih dari kalender">
+            <span style="position:absolute; right:10px; pointer-events:none; font-size:14px;">📅</span>
+          </div>
         </div>
-        <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Jumlah Hari *</label>
           <input type="text" id="cutiJumlahHari" placeholder="Otomatis terhitung" readonly style="margin:0; background:#f1f5f9; font-weight:bold; color:#001f5b;">
         </div>
