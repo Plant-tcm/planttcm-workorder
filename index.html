@@ -3730,8 +3730,6 @@ html, body { overscroll-behavior-y: none; }
       
       <!-- Baris 1: Tanggal Mulai, Tanggal Berakhir, Jumlah Hari (Otomatis) -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
-        <div>
-          <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Mulai *</label>
                   <div>
           <label style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Tanggal Mulai *</label>
           <div style="position:relative; display:flex; align-items:center;">
@@ -13745,16 +13743,46 @@ function gantiTabCuti(tab) {
 
   if (!isForm) muatDataCutiDariServer();
 }
+function formatInputTanggalDDMMYYYY(el) {
+  var v = el.value.replace(/\D/g, "").slice(0, 8);
+  if (v.length >= 5) {
+    el.value = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
+  } else if (v.length >= 3) {
+    el.value = v.slice(0, 2) + "/" + v.slice(2);
+  } else {
+    el.value = v;
+  }
+  hitungHariCutiOtomatis();
+}
+
+function pilihKalenderKeDDMMYYYY(picker, targetId) {
+  if (!picker.value) return;
+  var p = picker.value.split("-"); // YYYY-MM-DD
+  if (p.length === 3) {
+    document.getElementById(targetId).value = p[2] + "/" + p[1] + "/" + p[0];
+    hitungHariCutiOtomatis();
+  }
+}
+
+function parseTanggalDDMMYYYY(str) {
+  var m = String(str || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return null;
+  var d = parseInt(m[1], 10);
+  var mo = parseInt(m[2], 10) - 1;
+  var y = parseInt(m[3], 10);
+  var dt = new Date(y, mo, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
+  return dt;
+}
+
 function hitungHariCutiOtomatis() {
-  var m = document.getElementById("cutiTglMulai").value;
-  var k = document.getElementById("cutiTglKembali").value;
-  if (m && k) {
-    var d1 = new Date(m);
-    var d2 = new Date(k);
+  var d1 = parseTanggalDDMMYYYY(document.getElementById("cutiTglMulai").value);
+  var d2 = parseTanggalDDMMYYYY(document.getElementById("cutiTglKembali").value);
+  if (d1 && d2) {
     var selisih = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
-    if (selisih >= 0) {
-      document.getElementById("cutiJumlahHari").value = selisih;
-    }
+    document.getElementById("cutiJumlahHari").value = selisih >= 0 ? selisih : "";
+  } else {
+    document.getElementById("cutiJumlahHari").value = "";
   }
 }
 
